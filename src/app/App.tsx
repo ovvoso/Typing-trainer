@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Header } from "./Header";
+import { useRoute, type Route } from "./routes";
 import {
   useTypingEngine,
   type EngineConfig,
@@ -11,7 +13,7 @@ import {
   langPreference,
   type Lang,
 } from "../features/typing/generate";
-import { TypingArea } from "../features/typing/TypingArea";
+import { TypingView } from "../features/typing/TypingView";
 import { Toolbar } from "../features/typing/Toolbar";
 import { Results } from "../features/typing/Results";
 import { LessonList } from "../features/lessons/LessonList";
@@ -25,7 +27,7 @@ import {
   type RunResult,
 } from "../features/stats/history";
 import { StatsPage } from "../features/stats/StatsPage";
-import { ThemePicker } from "../features/settings/ThemePicker";
+import { SettingsPage } from "../features/settings/SettingsPage";
 import { useTheme } from "../features/settings/useTheme";
 import { VirtualKeyboard } from "../features/keyboard/VirtualKeyboard";
 import {
@@ -56,19 +58,14 @@ import {
 
 const LESSON_WORDS = 25;
 
-type Screen = "practice" | "lessons" | "stats";
-
 /** Réglages de l'entraînement libre (la leçon active est gérée à part). */
 type PracticeConfig = Omit<EngineConfig, "lesson" | "focus" | "session"> & {
   /** Mode « touches faibles » activé. */
   weakKeys: boolean;
 };
 
-function showTypingArea(screen: Screen, activeLesson: Lesson | null): boolean {
-  return screen === "practice" || activeLesson !== null;
-}
-
 export default function App() {
+  const route = useRoute();
   const [config, setConfig] = useState<PracticeConfig>(() => ({
     mode: "time",
     amount: 30,
@@ -78,8 +75,15 @@ export default function App() {
     numbers: false,
     weakKeys: false,
   }));
-  const [screen, setScreen] = useState<Screen>("practice");
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
+
+  // Quitter l'onglet Leçons referme la leçon en cours (ajustement pendant le
+  // rendu, recommandé par react.dev plutôt qu'un effet).
+  const [lastRoute, setLastRoute] = useState<Route>(route);
+  if (route !== lastRoute) {
+    setLastRoute(route);
+    if (route !== "lessons") setActiveLesson(null);
+  }
 
   const [history, setHistory] = useState<RunResult[]>(() => loadHistory());
   // Comparaison de la dernière partie avec les précédentes (écran de fin).
@@ -101,6 +105,9 @@ export default function App() {
   );
   const { theme, selectTheme } = useTheme();
   const sound = useSound();
+
+  const typingVisible =
+    route === "practice" || (route === "lessons" && activeLesson !== null);
 
   // Config effective : leçon active OU config d'entraînement libre.
   const engineConfig: EngineConfig = activeLesson
@@ -180,13 +187,15 @@ export default function App() {
   };
 
   const { target, input, status, timeLeft, stats, samples, keyStats, reset } =
-    useTypingEngine(engineConfig, {
-      onType: sound.play,
-      onFinish: handleFinish,
-    });
+    useTypingEngine(
+      engineConfig,
+      { onType: sound.play, onFinish: handleFinish },
+      typingVisible,
+    );
 
   // Tab = recommencer ; Entrée = rejouer sur l'écran de fin.
   useEffect(() => {
+    if (!typingVisible) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Tab") {
         e.preventDefault();
@@ -200,7 +209,7 @@ export default function App() {
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-  }, [reset, status]);
+  }, [reset, status, typingVisible]);
 
   useEffect(() => {
     const onVisible = () => {
@@ -243,17 +252,8 @@ export default function App() {
     }));
   };
 
-  const goPractice = () => {
+  const closeLesson = () => {
     setActiveLesson(null);
-    setScreen("practice");
-  };
-  const goLessons = () => {
-    setActiveLesson(null);
-    setScreen("lessons");
-  };
-  const goStats = () => {
-    setActiveLesson(null);
-    setScreen("stats");
   };
 
   const best = bestWpm(history);
@@ -265,162 +265,119 @@ export default function App() {
 
   // Prochaine touche pour la surbrillance du clavier.
   const nextChar =
-    showTypingArea(screen, activeLesson) && status !== "finished"
+    typingVisible && status !== "finished"
       ? (target[input.length] ?? null)
       : null;
 
-  const showTyping = showTypingArea(screen, activeLesson);
+  const typingHeader = activeLesson ? (
+    <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3">
+      <button
+        onClick={closeLesson}
+        className="text-sm text-subtle transition-colors hover:text-text"
+      >
+        ← toutes les leçons
+      </button>
+      <div className="flex flex-col items-end">
+        <span className="text-xs text-subtle">
+          leçon {lessonIndex + 1}/{lessons.length}
+        </span>
+        <span className="text-text">{activeLesson.name}</span>
+      </div>
+    </div>
+  ) : (
+    <Toolbar
+      mode={config.mode}
+      amount={config.amount}
+      lang={config.lang}
+      punctuation={config.punctuation}
+      accents={config.accents}
+      numbers={config.numbers}
+      onChange={changeConfig}
+      onSetLang={setLang}
+      onTogglePunctuation={togglePunctuation}
+      onToggleAccents={toggleAccents}
+      onToggleNumbers={toggleNumbers}
+      weakKeys={config.weakKeys}
+      onToggleWeakKeys={toggleWeakKeys}
+    />
+  );
+
+  const weakKeysNote =
+    !activeLesson && config.weakKeys ? (
+      Object.keys(focusKeys).length > 0 ? (
+        <>
+          touches ciblées :{" "}
+          <span className="text-accent">
+            {Object.keys(focusKeys).join(" · ")}
+          </span>
+        </>
+      ) : (
+        "joue quelques parties pour repérer tes touches faibles"
+      )
+    ) : null;
 
   return (
-    <div className="mx-auto flex min-h-full max-w-4xl flex-col px-6 py-8">
-      {/* En-tête */}
-      <header className="flex items-center justify-between">
-        <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2 text-xl">
-            <span className="text-accent">⌨</span>
-            <span className="font-semibold">frappe</span>
-          </div>
-          <nav className="flex items-center gap-1 text-sm">
-            <button
-              onClick={goPractice}
-              className={`rounded px-2 py-1 transition-colors ${
-                screen === "practice"
-                  ? "text-accent"
-                  : "text-subtle hover:text-text"
-              }`}
-            >
-              libre
-            </button>
-            <button
-              onClick={goLessons}
-              className={`rounded px-2 py-1 transition-colors ${
-                screen === "lessons"
-                  ? "text-accent"
-                  : "text-subtle hover:text-text"
-              }`}
-            >
-              leçons
-            </button>
-            <button
-              onClick={goStats}
-              className={`rounded px-2 py-1 transition-colors ${
-                screen === "stats"
-                  ? "text-accent"
-                  : "text-subtle hover:text-text"
-              }`}
-            >
-              stats
-            </button>
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-4">
+    <div className="mx-auto flex min-h-full max-w-5xl flex-col gap-8 px-4 py-6 sm:px-6 sm:py-8">
+      <Header
+        route={route}
+        aside={
           <DailyGoal
             summary={dailySummary}
             goalMinutes={daily.goalMinutes}
             onSetGoal={changeGoal}
           />
-          <div className="whitespace-nowrap text-sm text-subtle">
-            record : <span className="text-accent">{best} wpm</span>
-          </div>
-          <button
-            onClick={sound.toggle}
-            aria-pressed={sound.enabled}
-            title={sound.enabled ? "Couper le son" : "Activer le son"}
-            className={`whitespace-nowrap rounded-md bg-surface px-3 py-1.5 text-sm transition-colors ${
-              sound.enabled ? "text-accent" : "text-subtle hover:text-text"
-            }`}
-          >
-            son {sound.enabled ? "on" : "off"}
-          </button>
-          <ThemePicker current={theme} onSelect={selectTheme} />
-        </div>
-      </header>
+        }
+      />
 
-      {/* Zone centrale */}
-      <main className="flex flex-1 flex-col justify-center gap-10">
-        {screen === "lessons" && !activeLesson && (
+      <main
+        className={`flex flex-1 flex-col gap-8 ${typingVisible ? "justify-center" : ""}`}
+      >
+        {route === "lessons" && !activeLesson && (
           <LessonList progress={progress} onSelect={setActiveLesson} />
         )}
 
-        {screen === "stats" && (
+        {route === "stats" && (
           <StatsPage
             history={history}
             progress={progress}
-            onReset={() => {
-              setHistory(clearHistory());
-            }}
+            streak={dailySummary.streak}
+            heatmap={heatmap}
           />
         )}
 
-        {showTyping && status !== "finished" && (
-          <div className="flex flex-col items-center gap-8">
-            {activeLesson ? (
-              <div className="flex flex-col items-center gap-1">
-                <span className="text-sm text-subtle">
-                  leçon {lessonIndex + 1}/{lessons.length}
-                </span>
-                <span className="text-lg text-text">{activeLesson.name}</span>
-                <button
-                  onClick={goLessons}
-                  className="text-xs text-subtle transition-colors hover:text-text"
-                >
-                  ← retour aux leçons
-                </button>
-              </div>
-            ) : (
-              <Toolbar
-                mode={config.mode}
-                amount={config.amount}
-                lang={config.lang}
-                punctuation={config.punctuation}
-                accents={config.accents}
-                numbers={config.numbers}
-                onChange={changeConfig}
-                onSetLang={setLang}
-                onTogglePunctuation={togglePunctuation}
-                onToggleAccents={toggleAccents}
-                onToggleNumbers={toggleNumbers}
-                weakKeys={config.weakKeys}
-                onToggleWeakKeys={toggleWeakKeys}
-              />
-            )}
-
-            {!activeLesson && config.weakKeys && (
-              <p className="-mt-4 text-sm text-subtle">
-                {Object.keys(focusKeys).length > 0 ? (
-                  <>
-                    touches ciblées :{" "}
-                    <span className="text-accent">
-                      {Object.keys(focusKeys).join(" · ")}
-                    </span>
-                  </>
-                ) : (
-                  "joue quelques parties pour repérer tes touches faibles"
-                )}
-              </p>
-            )}
-
-            <div className="h-8 text-3xl text-accent">
-              {status === "running" &&
-                (engineConfig.mode === "time"
-                  ? Math.ceil(timeLeft)
-                  : `${stats.wpm} wpm`)}
-            </div>
-
-            <TypingArea
-              target={target}
-              input={input}
-              dimmed={status === "idle"}
-            />
-
-            <p className="text-sm text-subtle">
-              {status === "idle" ? "commence à taper pour démarrer" : "\u00A0"}
-            </p>
-          </div>
+        {route === "settings" && (
+          <SettingsPage
+            theme={theme}
+            onSelectTheme={selectTheme}
+            sound={sound.enabled}
+            onToggleSound={sound.toggle}
+            goalMinutes={daily.goalMinutes}
+            onSetGoal={changeGoal}
+            hasHistory={history.length > 0}
+            onResetHistory={() => {
+              setHistory(clearHistory());
+            }}
+            hasHeatmap={Object.keys(heatmap).length > 0}
+            onResetHeatmap={resetHeatmap}
+          />
         )}
 
-        {showTyping && status === "finished" && (
+        {typingVisible && status !== "finished" && (
+          <TypingView
+            header={typingHeader}
+            note={weakKeysNote}
+            status={status}
+            live={
+              engineConfig.mode === "time"
+                ? Math.ceil(timeLeft)
+                : `${stats.wpm} wpm`
+            }
+            target={target}
+            input={input}
+          />
+        )}
+
+        {typingVisible && status === "finished" && (
           <div className="flex flex-col gap-6">
             <Results
               stats={stats}
@@ -435,7 +392,7 @@ export default function App() {
             />
 
             {activeLesson && (
-              <div className="flex flex-col gap-3 rounded-lg bg-surface p-4">
+              <div className="flex flex-col gap-3 rounded-xl bg-surface p-4">
                 <span className={lessonPassed ? "text-accent" : "text-error"}>
                   {lessonPassed
                     ? "Leçon validée !"
@@ -443,10 +400,10 @@ export default function App() {
                 </span>
                 <div className="flex gap-3 text-sm">
                   <button
-                    onClick={goLessons}
+                    onClick={closeLesson}
                     className="rounded px-3 py-1.5 text-subtle transition-colors hover:text-text"
                   >
-                    ← leçons
+                    ← toutes les leçons
                   </button>
                   {upcoming && (
                     <button
@@ -470,24 +427,24 @@ export default function App() {
         )}
       </main>
 
-      {/* Clavier virtuel + heatmap des erreurs */}
-      <div className="mb-6 mt-4">
-        <VirtualKeyboard
-          nextChar={nextChar}
-          heatmap={heatmap}
-          onClear={resetHeatmap}
-        />
-      </div>
+      {typingVisible && (
+        <>
+          {/* Clavier virtuel : prochaine touche, doigt et carte des erreurs
+              (masqué sur petit écran, où il ne tient pas en largeur). */}
+          <div className="hidden sm:block">
+            <VirtualKeyboard nextChar={nextChar} heatmap={heatmap} />
+          </div>
 
-      {/* Pied de page */}
-      <footer className="flex justify-center gap-6 text-xs text-muted">
-        <span>
-          <kbd className="text-subtle">Tab</kbd> recommencer
-        </span>
-        <span>
-          <kbd className="text-subtle">Backspace</kbd> corriger
-        </span>
-      </footer>
+          <footer className="flex justify-center gap-6 text-xs text-muted">
+            <span>
+              <kbd className="text-subtle">Tab</kbd> recommencer
+            </span>
+            <span>
+              <kbd className="text-subtle">Backspace</kbd> corriger
+            </span>
+          </footer>
+        </>
+      )}
     </div>
   );
 }

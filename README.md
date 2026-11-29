@@ -34,16 +34,19 @@ La CI GitHub Actions lance formatage, lint, types, tests et build sur chaque pul
 ```
 src/
   main.tsx              point d'entrée
-  app/App.tsx           assemblage des écrans
+  app/App.tsx           assemblage des onglets (état partagé, moteur de frappe)
+  app/Header.tsx        en-tête : logo, onglets, objectif du jour
+  app/routes.ts         onglets liés à l'adresse (#/entrainement, #/lecons, …)
   features/
     typing/             moteur pur (engine.ts), hook React, génération de texte, zone de frappe, résultats
     lessons/            catalogue des leçons, progression, liste
     stats/              historique des parties, page de statistiques
     keyboard/           clavier virtuel et heatmap des erreurs
     goals/              objectif du jour et série de jours
-    settings/           thèmes, son
+    settings/           page Réglages : thèmes, son, objectif, données
   shared/storage.ts     seul accès à localStorage (données versionnées et migrées)
   shared/usePopover.ts  menus déroulants (fermeture au clic extérieur / Échap)
+  shared/ui/            composants d'interface communs (titre de page, carte, interrupteur…)
 ```
 
 Règles :

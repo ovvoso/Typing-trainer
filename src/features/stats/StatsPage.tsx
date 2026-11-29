@@ -1,3 +1,8 @@
+import { Card } from "../../shared/ui/Card";
+import { PageHeader } from "../../shared/ui/PageHeader";
+import { Stat } from "../../shared/ui/Stat";
+import { weakKeys, type Heatmap } from "../keyboard/heatmap";
+import { VirtualKeyboard } from "../keyboard/VirtualKeyboard";
 import type { RunResult } from "./history";
 import { lessons } from "../lessons/catalog";
 import type { LessonProgress } from "../lessons/progress";
@@ -5,14 +10,16 @@ import type { LessonProgress } from "../lessons/progress";
 interface Props {
   history: RunResult[];
   progress: LessonProgress;
-  onReset: () => void;
+  /** Série de jours où l'objectif du jour est atteint. */
+  streak: number;
+  heatmap: Heatmap;
 }
 
 const W = 720;
 const H = 220;
 const PAD = { top: 16, right: 16, bottom: 28, left: 36 };
 
-export function StatsPage({ history, progress, onReset }: Props) {
+export function StatsPage({ history, progress, streak, heatmap }: Props) {
   const count = history.length;
   const best = history.reduce((m, r) => Math.max(m, r.wpm), 0);
   const avgWpm = count
@@ -22,35 +29,71 @@ export function StatsPage({ history, progress, onReset }: Props) {
     ? Math.round(history.reduce((s, r) => s + r.accuracy, 0) / count)
     : 0;
   const passed = lessons.filter((l) => progress[l.id]?.passed).length;
+  const weak = Object.keys(weakKeys(heatmap));
 
   return (
-    <div className="flex flex-col gap-8">
-      <h2 className="text-lg text-subtle">statistiques globales</h2>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Statistiques"
+        description="Ta progression en entraînement libre et dans les leçons."
+      />
 
-      <div className="flex flex-wrap gap-x-12 gap-y-4">
-        <Metric label="parties" value={count} />
-        <Metric label="meilleur wpm" value={best} highlight />
-        <Metric label="wpm moyen" value={avgWpm} />
-        <Metric label="précision moy." value={`${avgAcc}%`} />
-        <Metric label="leçons validées" value={`${passed}/${lessons.length}`} />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <StatTile label="record" value={`${best} wpm`} highlight />
+        <StatTile label="vitesse moyenne" value={`${avgWpm} wpm`} />
+        <StatTile label="précision moyenne" value={`${avgAcc}%`} />
+        <StatTile label="parties" value={count} />
+        <StatTile
+          label="leçons validées"
+          value={`${passed}/${lessons.length}`}
+        />
+        <StatTile label="série" value={`🔥 ${streak} j`} />
       </div>
 
-      {count >= 2 ? (
-        <HistoryChart history={history} />
-      ) : (
-        <p className="text-sm text-subtle">
-          fais quelques parties en mode libre pour voir ta progression ici.
-        </p>
-      )}
+      <Card
+        title="Progression"
+        description="Vitesse de tes 50 dernières parties en entraînement libre."
+      >
+        {count >= 2 ? (
+          <HistoryChart history={history} />
+        ) : (
+          <p className="text-sm text-subtle">
+            Fais quelques parties en entraînement libre pour voir ta courbe ici.
+          </p>
+        )}
+      </Card>
 
-      {count > 0 && (
-        <button
-          onClick={onReset}
-          className="w-fit text-xs text-muted transition-colors hover:text-error"
-        >
-          réinitialiser les statistiques
-        </button>
-      )}
+      <Card
+        title="Carte des erreurs"
+        description={
+          weak.length > 0 ? (
+            <>
+              Plus une touche est rouge, plus tu la rates. Touches à travailler
+              : <span className="text-accent">{weak.join(" · ")}</span>
+            </>
+          ) : (
+            "Plus une touche est rouge, plus tu la rates. Joue quelques parties pour la remplir."
+          )
+        }
+      >
+        <VirtualKeyboard nextChar={null} heatmap={heatmap} />
+      </Card>
+    </div>
+  );
+}
+
+function StatTile({
+  label,
+  value,
+  highlight,
+}: {
+  label: string;
+  value: string | number;
+  highlight?: boolean;
+}) {
+  return (
+    <div className="rounded-xl bg-surface p-4">
+      <Stat label={label} value={value} highlight={highlight} />
     </div>
   );
 }
@@ -86,7 +129,8 @@ function HistoryChart({ history }: { history: RunResult[] }) {
               x2={W - PAD.right}
               y1={y(t)}
               y2={y(t)}
-              stroke="var(--color-surface)"
+              stroke="var(--color-muted)"
+              strokeOpacity={0.5}
             />
             <text
               x={PAD.left - 8}
@@ -142,25 +186,6 @@ function HistoryChart({ history }: { history: RunResult[] }) {
           parties (des plus anciennes aux plus récentes)
         </text>
       </svg>
-    </div>
-  );
-}
-
-function Metric({
-  label,
-  value,
-  highlight,
-}: {
-  label: string;
-  value: string | number;
-  highlight?: boolean;
-}) {
-  return (
-    <div className="flex flex-col">
-      <span className="text-xs text-subtle">{label}</span>
-      <span className={`text-4xl ${highlight ? "text-accent" : "text-text"}`}>
-        {value}
-      </span>
     </div>
   );
 }

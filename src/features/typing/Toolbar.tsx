@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Mode } from "./engine";
 import type { Lang } from "./generate";
 
@@ -38,69 +39,82 @@ export function Toolbar({
   const options = mode === "time" ? TIME_OPTIONS : WORD_OPTIONS;
 
   return (
-    <div className="flex items-center gap-2 rounded-lg bg-surface px-4 py-2 text-sm">
-      <Segment
-        active={lang === "fr"}
-        onClick={() => {
-          onSetLang("fr");
-        }}
-        label="fr"
-      />
-      <Segment
-        active={lang === "en"}
-        onClick={() => {
-          onSetLang("en");
-        }}
-        label="en"
-      />
-
-      <span className="mx-1 h-5 w-px bg-muted" />
-
-      <Segment
-        active={punctuation}
-        onClick={onTogglePunctuation}
-        label="ponctuation"
-      />
-      {lang === "fr" && (
-        <Segment active={accents} onClick={onToggleAccents} label="accents" />
-      )}
-      <Segment active={numbers} onClick={onToggleNumbers} label="chiffres" />
-      <Segment
-        active={weakKeys}
-        onClick={onToggleWeakKeys}
-        label="touches faibles"
-        title="Choisit plus souvent des mots avec les touches que tu rates le plus"
-      />
-
-      <span className="mx-1 h-5 w-px bg-muted" />
-
-      <Segment
-        active={mode === "time"}
-        onClick={() => {
-          onChange("time", 30);
-        }}
-        label="temps"
-      />
-      <Segment
-        active={mode === "words"}
-        onClick={() => {
-          onChange("words", 25);
-        }}
-        label="mots"
-      />
-
-      <span className="mx-1 h-5 w-px bg-muted" />
-
-      {options.map((opt) => (
+    <div className="flex max-w-full flex-wrap items-end justify-center gap-x-5 gap-y-3 rounded-xl bg-surface px-4 py-3 text-sm">
+      <Group label="langue">
         <Segment
-          key={opt}
-          active={amount === opt}
+          active={lang === "fr"}
           onClick={() => {
-            onChange(mode, opt);
+            onSetLang("fr");
           }}
-          label={String(opt)}
+          label="fr"
         />
-      ))}
+        <Segment
+          active={lang === "en"}
+          onClick={() => {
+            onSetLang("en");
+          }}
+          label="en"
+        />
+      </Group>
+
+      <Group label="options">
+        <Segment
+          active={punctuation}
+          onClick={onTogglePunctuation}
+          label="ponctuation"
+        />
+        {lang === "fr" && (
+          <Segment active={accents} onClick={onToggleAccents} label="accents" />
+        )}
+        <Segment active={numbers} onClick={onToggleNumbers} label="chiffres" />
+        <Segment
+          active={weakKeys}
+          onClick={onToggleWeakKeys}
+          label="touches faibles"
+          title="Choisit plus souvent des mots avec les touches que tu rates le plus"
+        />
+      </Group>
+
+      <Group label="mode">
+        <Segment
+          active={mode === "time"}
+          onClick={() => {
+            onChange("time", 30);
+          }}
+          label="temps"
+        />
+        <Segment
+          active={mode === "words"}
+          onClick={() => {
+            onChange("words", 25);
+          }}
+          label="mots"
+        />
+      </Group>
+
+      <Group label={mode === "time" ? "secondes" : "mots"}>
+        {options.map((opt) => (
+          <Segment
+            key={opt}
+            active={amount === opt}
+            onClick={() => {
+              onChange(mode, opt);
+            }}
+            label={String(opt)}
+          />
+        ))}
+      </Group>
+    </div>
+  );
+}
+
+function Group({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-col gap-1">
+      <span className="px-2 text-[11px] tracking-wide text-subtle uppercase">
+        {label}
+      </span>
+      <div className="flex flex-wrap items-center gap-0.5">{children}</div>
     </div>
   );
 }

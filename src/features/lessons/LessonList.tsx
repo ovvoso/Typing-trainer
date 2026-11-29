@@ -1,4 +1,5 @@
-import { lessons, type Lesson } from "./catalog";
+import { PageHeader } from "../../shared/ui/PageHeader";
+import { lessons, PASS_ACCURACY, type Lesson } from "./catalog";
 import { isUnlocked, type LessonProgress } from "./progress";
 
 interface Props {
@@ -7,14 +8,27 @@ interface Props {
 }
 
 export function LessonList({ progress, onSelect }: Props) {
+  const passed = lessons.filter((l) => progress[l.id]?.passed).length;
   return (
-    <div className="flex flex-col gap-4">
-      <h2 className="text-lg text-subtle">
-        leçons progressives —{" "}
-        <span className="text-xs">
-          valide une leçon (≥ 90% de précision) pour débloquer la suivante
-        </span>
-      </h2>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Leçons"
+        description={`Apprends le clavier rangée par rangée. Valide une leçon avec au moins ${PASS_ACCURACY} % de précision pour débloquer la suivante.`}
+        aside={
+          <div className="flex min-w-40 flex-col gap-1.5 text-xs text-subtle">
+            <span>
+              <span className="text-accent">{passed}</span>/{lessons.length}{" "}
+              validées
+            </span>
+            <span className="h-1.5 overflow-hidden rounded-full bg-surface">
+              <span
+                className="block h-full rounded-full bg-accent transition-[width]"
+                style={{ width: `${(passed / lessons.length) * 100}%` }}
+              />
+            </span>
+          </div>
+        }
+      />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {lessons.map((lesson, i) => {
