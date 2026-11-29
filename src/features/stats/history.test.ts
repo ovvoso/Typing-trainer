@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   bestWpm,
   clearHistory,
+  compareRun,
   loadHistory,
   saveRun,
   type RunResult,
@@ -63,5 +64,33 @@ describe("historique : stockage", () => {
       JSON.stringify({ version: 1, data: [run(30), { wpm: "?" }, null] }),
     );
     expect(loadHistory()).toEqual([run(30)]);
+  });
+});
+
+describe("comparaison avec les parties précédentes", () => {
+  it("compare au même mode seulement", () => {
+    const history = [
+      run(40),
+      run(50),
+      { ...run(90), mode: "words" as const, amount: 25 },
+    ];
+    expect(compareRun(history, { mode: "time", amount: 30, wpm: 52 })).toEqual({
+      average: 45,
+      previousBest: 50,
+      isRecord: true,
+    });
+    expect(compareRun(history, { mode: "time", amount: 30, wpm: 44 })).toEqual({
+      average: 45,
+      previousBest: 50,
+      isRecord: false,
+    });
+  });
+
+  it("ne compare rien pour une première partie", () => {
+    expect(compareRun([], { mode: "time", amount: 30, wpm: 40 })).toEqual({
+      average: null,
+      previousBest: null,
+      isRecord: false,
+    });
   });
 });

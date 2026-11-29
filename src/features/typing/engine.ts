@@ -17,6 +17,10 @@ export type KeyStats = Readonly<Record<string, KeyStat>>;
 /** Point de mesure enregistré chaque seconde pour le graphique. */
 export interface Sample {
   second: number;
+  /** Temps écoulé exact depuis le début (ms). */
+  elapsedMs: number;
+  /** Caractères tapés à cet instant (pour la régularité). */
+  typed: number;
   wpm: number;
   raw: number;
   /** Erreurs survenues pendant cette seconde. */
@@ -104,6 +108,8 @@ function takeSample(state: EngineState, elapsedMs: number): EngineState {
   const errorsNow = state.incorrectKeystrokes;
   const sample: Sample = {
     second: Math.round(elapsedMs / 1000),
+    elapsedMs,
+    typed: state.input.length,
     wpm: wordsPerMinute(state.correctInInput, elapsedMs),
     raw: wordsPerMinute(state.input.length, elapsedMs),
     errors: Math.max(0, errorsNow - state.errorsAtLastSample),
