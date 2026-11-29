@@ -14,21 +14,11 @@ import {
   type EngineAction,
   type EngineState,
   type Mode,
-} from "../lib/engine";
-import { createEngineStore } from "../lib/engineStore";
-import {
-  generateWords,
-  type GenerateOptions,
-  type Lang,
-} from "../lib/generate";
+} from "./engine";
+import { createEngineStore } from "./engineStore";
+import { generateWords, type GenerateOptions, type Lang } from "./generate";
 
-export type {
-  EngineState,
-  EngineStats,
-  Mode,
-  Sample,
-  Status,
-} from "../lib/engine";
+export type { EngineState, EngineStats, Mode, Sample, Status } from "./engine";
 
 export interface EngineConfig {
   mode: Mode;

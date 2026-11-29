@@ -1,5 +1,5 @@
-import type { Mode } from "../lib/engine";
-import type { Lang } from "../lib/generate";
+import type { Mode } from "./engine";
+import type { Lang } from "./generate";
 
 interface Props {
   mode: Mode;

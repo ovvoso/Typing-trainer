@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { errorRate, type Heatmap } from "../lib/heatmap";
+import { errorRate, type Heatmap } from "./heatmap";
 
 interface Props {
   nextKey: string | null; // touche à taper (minuscule ou " ")

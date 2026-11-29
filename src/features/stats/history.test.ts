@@ -45,3 +45,23 @@ describe("historique", () => {
     expect(loadHistory()).toEqual([]);
   });
 });
+
+describe("historique : stockage", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("reprend l'historique enregistré par l'ancienne version", () => {
+    localStorage.setItem("frappe.history.v1", JSON.stringify([run(42)]));
+    expect(loadHistory()).toEqual([run(42)]);
+    expect(localStorage.getItem("frappe.history.v1")).toBeNull();
+  });
+
+  it("écarte les entrées abîmées sans perdre les autres", () => {
+    localStorage.setItem(
+      "frappe.history",
+      JSON.stringify({ version: 1, data: [run(30), { wpm: "?" }, null] }),
+    );
+    expect(loadHistory()).toEqual([run(30)]);
+  });
+});

@@ -1,4 +1,4 @@
-import type { EngineStats, Sample } from "../lib/engine";
+import type { EngineStats, Sample } from "./engine";
 import { WpmChart } from "./WpmChart";
 
 interface Props {

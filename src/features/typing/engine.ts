@@ -7,7 +7,7 @@
  * une frappe coûte O(1), quelle que soit la longueur du texte.
  */
 
-import type { KeyStat } from "./heatmap";
+import type { KeyStat } from "../keyboard/heatmap";
 
 export type Mode = "time" | "words";
 export type Status = "idle" | "running" | "finished";

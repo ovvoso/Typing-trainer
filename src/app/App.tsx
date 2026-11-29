@@ -4,43 +4,51 @@ import {
   type EngineConfig,
   type EngineState,
   type Mode,
-} from "./hooks/useTypingEngine";
-import { selectStats } from "./lib/engine";
-import type { Lang } from "./lib/generate";
-import { TypingArea } from "./components/TypingArea";
-import { Toolbar } from "./components/Toolbar";
-import { Results } from "./components/Results";
-import { LessonList } from "./components/LessonList";
+} from "../features/typing/useTypingEngine";
+import { selectStats } from "../features/typing/engine";
+import { langPreference, type Lang } from "../features/typing/generate";
+import { TypingArea } from "../features/typing/TypingArea";
+import { Toolbar } from "../features/typing/Toolbar";
+import { Results } from "../features/typing/Results";
+import { LessonList } from "../features/lessons/LessonList";
 import {
   bestWpm,
   clearHistory,
   loadHistory,
   saveRun,
   type RunResult,
-} from "./lib/history";
-import { StatsPage } from "./components/StatsPage";
-import { ThemePicker } from "./components/ThemePicker";
-import { useTheme } from "./hooks/useTheme";
-import { VirtualKeyboard } from "./components/VirtualKeyboard";
-import { clearHeatmap, loadHeatmap, mergeHeatmap } from "./lib/heatmap";
-import { useSound } from "./hooks/useSound";
-import { lessons, PASS_ACCURACY, type Lesson } from "./data/lessons";
-import { loadProgress, nextLesson, saveLessonResult } from "./lib/lessons";
+} from "../features/stats/history";
+import { StatsPage } from "../features/stats/StatsPage";
+import { ThemePicker } from "../features/settings/ThemePicker";
+import { useTheme } from "../features/settings/useTheme";
+import { VirtualKeyboard } from "../features/keyboard/VirtualKeyboard";
+import {
+  clearHeatmap,
+  loadHeatmap,
+  mergeHeatmap,
+} from "../features/keyboard/heatmap";
+import { useSound } from "../features/settings/useSound";
+import {
+  lessons,
+  PASS_ACCURACY,
+  type Lesson,
+} from "../features/lessons/catalog";
+import {
+  loadProgress,
+  nextLesson,
+  saveLessonResult,
+} from "../features/lessons/progress";
 
 const LESSON_WORDS = 25;
 
 /** Réglages de l'entraînement libre (la leçon active est gérée à part). */
 type PracticeConfig = Omit<EngineConfig, "lesson">;
 
-function loadLang(): Lang {
-  return localStorage.getItem("frappe.lang") === "en" ? "en" : "fr";
-}
-
 export default function App() {
   const [config, setConfig] = useState<PracticeConfig>(() => ({
     mode: "time",
     amount: 30,
-    lang: loadLang(),
+    lang: langPreference.load(),
     punctuation: false,
     accents: false,
     numbers: false,
@@ -143,7 +151,7 @@ export default function App() {
     setConfig((c) => ({ ...c, numbers: !c.numbers }));
   };
   const setLang = (lang: Lang) => {
-    localStorage.setItem("frappe.lang", lang);
+    langPreference.save(lang);
     setConfig((c) => ({
       ...c,
       lang,

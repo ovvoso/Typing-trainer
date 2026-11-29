@@ -1,6 +1,14 @@
-import { enWords, frWords, frWordsAccents } from "../data/words";
+import { createPreference } from "../../shared/storage";
+import { enWords, frWords, frWordsAccents } from "./words";
 
 export type Lang = "fr" | "en";
+
+/** Langue choisie par l'utilisateur, mémorisée entre les visites. */
+export const langPreference = createPreference(
+  "lang",
+  "fr",
+  (value): value is Lang => value === "fr" || value === "en",
+);
 
 export interface GenerateOptions {
   lang?: Lang;
