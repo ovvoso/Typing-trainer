@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Header } from "./Header";
+import { UpdateToast } from "../features/pwa/UpdateToast";
 import { useRoute, type Route } from "./routes";
 import {
   useTypingEngine,
@@ -445,6 +446,8 @@ export default function App() {
           </footer>
         </>
       )}
+
+      <UpdateToast />
     </div>
   );
 }

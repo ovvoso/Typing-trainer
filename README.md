@@ -29,6 +29,28 @@ npm run dev
 
 La CI GitHub Actions lance formatage, lint, types, tests et build sur chaque pull request.
 
+## Application installable (PWA)
+
+frappe s'installe comme une application (Chrome, Edge, Android, iPhone) et
+fonctionne sans connexion. Le service worker est généré par
+[vite-plugin-pwa](https://vite-pwa-org.netlify.app) au moment du build : il
+n'est pas actif avec `npm run dev`.
+
+Pour l'essayer en local :
+
+```bash
+npm run build
+npm run preview
+```
+
+Puis ouvrir l'adresse affichée et cliquer sur « Installer » dans la barre
+d'adresse (ou Réglages → Application). Les mises à jour sont proposées dans
+l'app, jamais imposées pendant une partie.
+
+Les icônes de `public/` ont été générées depuis `public/icon.svg` avec
+[@vite-pwa/assets-generator](https://vite-pwa-org.netlify.app/assets-generator/)
+(préréglage `minimal-2023`, fond `#0f1114` pour les icônes masquables).
+
 ## Architecture
 
 ```
@@ -43,6 +65,7 @@ src/
     stats/              historique des parties, page de statistiques
     keyboard/           clavier virtuel et heatmap des erreurs
     goals/              objectif du jour et série de jours
+    pwa/                installation de l'app, mises à jour du service worker
     settings/           page Réglages : thèmes, son, objectif, données
   shared/storage.ts     seul accès à localStorage (données versionnées et migrées)
   shared/usePopover.ts  menus déroulants (fermeture au clic extérieur / Échap)

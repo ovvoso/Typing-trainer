@@ -4,6 +4,7 @@ import { PageHeader } from "../../shared/ui/PageHeader";
 import { Switch } from "../../shared/ui/Switch";
 import { GoalChoices } from "../goals/DailyGoal";
 import type { GoalMinutes } from "../goals/daily";
+import { useInstallPrompt } from "../pwa/useInstallPrompt";
 import { ThemeGrid } from "./ThemeGrid";
 import type { Theme } from "./themes";
 
@@ -69,6 +70,8 @@ export function SettingsPage({
         </Card>
       </div>
 
+      <InstallCard />
+
       <Card
         title="Données"
         description="Ces actions effacent définitivement les données concernées."
@@ -87,6 +90,38 @@ export function SettingsPage({
         />
       </Card>
     </div>
+  );
+}
+
+function InstallCard() {
+  const { state, install } = useInstallPrompt();
+  return (
+    <Card
+      title="Application"
+      description="Installe frappe sur cet appareil : sa propre fenêtre, son icône, et un fonctionnement sans connexion."
+    >
+      {state === "installed" && (
+        <p className="text-sm text-accent">
+          frappe est installée sur cet appareil.
+        </p>
+      )}
+      {state === "available" && (
+        <button
+          onClick={() => {
+            void install();
+          }}
+          className="w-fit rounded-md bg-accent px-4 py-2 text-sm text-bg transition-opacity hover:opacity-90"
+        >
+          Installer frappe
+        </button>
+      )}
+      {state === "manual" && (
+        <p className="text-sm text-subtle">
+          Utilise le menu de ton navigateur : « Installer frappe » dans Chrome
+          ou Edge, « Ajouter à l'écran d'accueil » sur iPhone et Android.
+        </p>
+      )}
+    </Card>
   );
 }
 
