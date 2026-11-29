@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { lessons } from "../data/lessons";
+import { lessons } from "./catalog";
 import {
   isUnlocked,
   loadProgress,
   nextLesson,
   saveLessonResult,
-} from "./lessons";
+} from "./progress";
 
 describe("progression des leçons", () => {
   beforeEach(() => {

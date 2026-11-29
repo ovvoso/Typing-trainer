@@ -1,4 +1,8 @@
-import { createCollection, isFiniteNumber, isRecord } from "../shared/storage";
+import {
+  createCollection,
+  isFiniteNumber,
+  isRecord,
+} from "../../shared/storage";
 
 export interface KeyStat {
   attempts: number;

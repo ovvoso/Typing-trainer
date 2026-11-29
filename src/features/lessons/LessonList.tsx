@@ -1,5 +1,5 @@
-import { lessons, type Lesson } from "../data/lessons";
-import { isUnlocked, type LessonProgress } from "../lib/lessons";
+import { lessons, type Lesson } from "./catalog";
+import { isUnlocked, type LessonProgress } from "./progress";
 
 interface Props {
   progress: LessonProgress;

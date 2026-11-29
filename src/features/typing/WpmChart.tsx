@@ -1,4 +1,4 @@
-import type { Sample } from "../lib/engine";
+import type { Sample } from "./engine";
 
 interface Props {
   samples: readonly Sample[];

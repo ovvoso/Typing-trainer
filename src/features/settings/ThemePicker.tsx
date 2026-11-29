@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { themes, type Theme } from "../data/themes";
+import { themes, type Theme } from "./themes";
 
 interface Props {
   current: Theme;

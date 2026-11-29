@@ -1,6 +1,6 @@
-import type { RunResult } from "../lib/history";
-import { lessons } from "../data/lessons";
-import type { LessonProgress } from "../lib/lessons";
+import type { RunResult } from "./history";
+import { lessons } from "../lessons/catalog";
+import type { LessonProgress } from "../lessons/progress";
 
 interface Props {
   history: RunResult[];

@@ -28,3 +28,24 @@ npm run dev
 | `npm run test:run`     | Vitest en une passe (utilisé par la CI)      |
 
 La CI GitHub Actions lance formatage, lint, types, tests et build sur chaque pull request.
+
+## Architecture
+
+```
+src/
+  main.tsx              point d'entrée
+  app/App.tsx           assemblage des écrans
+  features/
+    typing/             moteur pur (engine.ts), hook React, génération de texte, zone de frappe, résultats
+    lessons/            catalogue des leçons, progression, liste
+    stats/              historique des parties, page de statistiques
+    keyboard/           clavier virtuel et heatmap des erreurs
+    settings/           thèmes, son
+  shared/storage.ts     seul accès à localStorage (données versionnées et migrées)
+```
+
+Règles :
+
+- Le moteur de frappe (`features/typing/engine.ts`) ne dépend ni de React ni du DOM.
+- Aucun accès direct à `localStorage` en dehors de `shared/storage.ts`.
+- Chaque module pur a ses tests à côté de lui (`*.test.ts`).

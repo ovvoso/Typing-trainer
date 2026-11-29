@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { createPreference } from "../shared/storage";
-import { DEFAULT_THEME_ID, findTheme, type Theme } from "../data/themes";
+import { createPreference } from "../../shared/storage";
+import { DEFAULT_THEME_ID, findTheme, type Theme } from "./themes";
 
 const themePreference = createPreference(
   "theme",

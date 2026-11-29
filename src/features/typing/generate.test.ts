@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enWords, frWords } from "../data/words";
+import { enWords, frWords } from "./words";
 import { generateWords } from "./generate";
 
 describe("generateWords", () => {

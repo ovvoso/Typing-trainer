@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createPreference } from "../shared/storage";
+import { createPreference } from "../../shared/storage";
 
 const soundPreference = createPreference(
   "sound",

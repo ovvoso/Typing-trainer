@@ -1,5 +1,5 @@
-import { createPreference } from "../shared/storage";
-import { enWords, frWords, frWordsAccents } from "../data/words";
+import { createPreference } from "../../shared/storage";
+import { enWords, frWords, frWordsAccents } from "./words";
 
 export type Lang = "fr" | "en";
 

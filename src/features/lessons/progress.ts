@@ -1,5 +1,9 @@
-import { lessons, type Lesson } from "../data/lessons";
-import { createCollection, isFiniteNumber, isRecord } from "../shared/storage";
+import { lessons, type Lesson } from "./catalog";
+import {
+  createCollection,
+  isFiniteNumber,
+  isRecord,
+} from "../../shared/storage";
 
 export interface LessonStat {
   passed: boolean;
