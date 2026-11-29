@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { enWords, frWords } from "./words";
-import { generateWords } from "./generate";
+import { createWeightedPicker, generateWords } from "./generate";
 
 describe("generateWords", () => {
   it("génère exactement le nombre de mots demandé", () => {
@@ -44,5 +44,32 @@ describe("generateWords", () => {
       expect(text.charAt(0)).toBe(text.charAt(0).toUpperCase());
       expect(text).toMatch(/[.?!]$/);
     }
+  });
+});
+
+describe("mode touches faibles", () => {
+  it("tire plus souvent les mots contenant les touches ciblées", () => {
+    const share = (words: string[]) =>
+      words.filter((w) => w.includes("b")).length / words.length;
+
+    const normal = generateWords(3000, { lang: "fr" });
+    const focused = generateWords(3000, { lang: "fr", focus: { b: 1 } });
+
+    expect(share(focused)).toBeGreaterThan(share(normal) * 2);
+  });
+
+  it("respecte les poids : un mot ciblé pèse 5 fois plus", () => {
+    const pick = createWeightedPicker(["ab", "cd"], { a: 1 });
+    let ab = 0;
+    for (let i = 0; i < 6000; i++) if (pick() === "ab") ab++;
+    // Attendu : 5 / 6 ≈ 0,83.
+    expect(ab / 6000).toBeGreaterThan(0.78);
+    expect(ab / 6000).toBeLessThan(0.88);
+  });
+
+  it("se comporte normalement sans touche ciblée", () => {
+    const fr = new Set(frWords);
+    const words = generateWords(100, { lang: "fr", focus: {} });
+    expect(words.every((w) => fr.has(w))).toBe(true);
   });
 });

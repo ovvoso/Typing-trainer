@@ -29,6 +29,12 @@ export interface EngineConfig {
   accents: boolean;
   numbers: boolean;
   lesson: { keys: string; newKeys: string } | null;
+  /**
+   * Mode « touches faibles » : touches ciblées et leur poids, ou `null`.
+   * Seule son activation relance une partie ; les poids sont relus à chaque
+   * nouveau texte (ils évoluent après chaque partie).
+   */
+  focus: Readonly<Record<string, number>> | null;
   /** Identifie la séance (ex. id de leçon) : la changer relance une partie. */
   session?: string;
 }
@@ -52,6 +58,7 @@ function generateOptions(config: EngineConfig): GenerateOptions {
     accents: config.accents,
     numbers: config.numbers,
     lesson: config.lesson,
+    focus: config.focus,
   };
 }
 
@@ -73,6 +80,7 @@ function configKey(config: EngineConfig): string {
     config.lesson?.keys ?? "",
     config.lesson?.newKeys ?? "",
     config.session ?? "",
+    config.focus ? "focus" : "",
   ].join("|");
 }
 

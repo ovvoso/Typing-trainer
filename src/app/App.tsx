@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   useTypingEngine,
   type EngineConfig,
@@ -26,6 +26,7 @@ import {
   clearHeatmap,
   loadHeatmap,
   mergeHeatmap,
+  weakKeys,
 } from "../features/keyboard/heatmap";
 import { useSound } from "../features/settings/useSound";
 import {
@@ -42,7 +43,10 @@ import {
 const LESSON_WORDS = 25;
 
 /** Réglages de l'entraînement libre (la leçon active est gérée à part). */
-type PracticeConfig = Omit<EngineConfig, "lesson">;
+type PracticeConfig = Omit<EngineConfig, "lesson" | "focus" | "session"> & {
+  /** Mode « touches faibles » activé. */
+  weakKeys: boolean;
+};
 
 export default function App() {
   const [config, setConfig] = useState<PracticeConfig>(() => ({
@@ -52,6 +56,7 @@ export default function App() {
     punctuation: false,
     accents: false,
     numbers: false,
+    weakKeys: false,
   }));
   const [screen, setScreen] = useState<"practice" | "lessons" | "stats">(
     "practice",
@@ -61,6 +66,7 @@ export default function App() {
   const [history, setHistory] = useState<RunResult[]>(() => loadHistory());
   const [heatmap, setHeatmap] = useState(() => loadHeatmap());
   const [progress, setProgress] = useState(() => loadProgress());
+  const focusKeys = useMemo(() => weakKeys(heatmap), [heatmap]);
   const { theme, selectTheme } = useTheme();
   const sound = useSound();
 
@@ -76,9 +82,19 @@ export default function App() {
         lesson: activeLesson.useWords
           ? null
           : { keys: activeLesson.keys, newKeys: activeLesson.newKeys },
+        focus: null,
         session: activeLesson.id,
       }
-    : { ...config, lesson: null };
+    : {
+        mode: config.mode,
+        amount: config.amount,
+        lang: config.lang,
+        punctuation: config.punctuation,
+        accents: config.accents,
+        numbers: config.numbers,
+        lesson: null,
+        focus: config.weakKeys ? focusKeys : null,
+      };
 
   const resetHeatmap = useCallback(() => {
     setHeatmap(clearHeatmap());
@@ -146,6 +162,9 @@ export default function App() {
   };
   const toggleAccents = () => {
     setConfig((c) => ({ ...c, accents: !c.accents }));
+  };
+  const toggleWeakKeys = () => {
+    setConfig((c) => ({ ...c, weakKeys: !c.weakKeys }));
   };
   const toggleNumbers = () => {
     setConfig((c) => ({ ...c, numbers: !c.numbers }));
@@ -295,7 +314,24 @@ export default function App() {
                 onTogglePunctuation={togglePunctuation}
                 onToggleAccents={toggleAccents}
                 onToggleNumbers={toggleNumbers}
+                weakKeys={config.weakKeys}
+                onToggleWeakKeys={toggleWeakKeys}
               />
+            )}
+
+            {!activeLesson && config.weakKeys && (
+              <p className="-mt-4 text-sm text-subtle">
+                {Object.keys(focusKeys).length > 0 ? (
+                  <>
+                    touches ciblées :{" "}
+                    <span className="text-accent">
+                      {Object.keys(focusKeys).join(" · ")}
+                    </span>
+                  </>
+                ) : (
+                  "joue quelques parties pour repérer tes touches faibles"
+                )}
+              </p>
             )}
 
             <div className="h-8 text-3xl text-accent">
