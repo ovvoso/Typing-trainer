@@ -10,8 +10,9 @@
   --color-error: #ca4754;
   --color-error-extra: #7e2a33;
 
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "Menlo",
-    "Consolas", monospace;
+  --font-mono:
+    "JetBrains Mono", ui-monospace, "SFMono-Regular", "Menlo", "Consolas",
+    monospace;
 }
 
 @layer base {

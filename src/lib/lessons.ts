@@ -21,7 +21,8 @@ export function loadProgress(): LessonProgress {
 /** Une leçon est débloquée si c'est la première ou si la précédente est validée. */
 export function isUnlocked(index: number, progress: LessonProgress): boolean {
   if (index <= 0) return true;
-  return progress[lessons[index - 1].id]?.passed ?? false;
+  const previous = lessons[index - 1];
+  return previous ? (progress[previous.id]?.passed ?? false) : false;
 }
 
 export function saveLessonResult(
@@ -50,5 +51,5 @@ export function saveLessonResult(
 
 export function nextLesson(current: Lesson): Lesson | null {
   const i = lessons.findIndex((l) => l.id === current.id);
-  return i >= 0 && i < lessons.length - 1 ? lessons[i + 1] : null;
+  return i >= 0 && i < lessons.length - 1 ? (lessons[i + 1] ?? null) : null;
 }

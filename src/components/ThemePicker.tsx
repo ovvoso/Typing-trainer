@@ -31,7 +31,9 @@ export function ThemePicker({ current, onSelect }: Props) {
   return (
     <div ref={ref} className="relative">
       <button
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setOpen((v) => !v);
+        }}
         className="flex items-center gap-2 rounded-md bg-surface px-3 py-1.5 text-sm text-subtle transition-colors hover:text-text"
         aria-haspopup="listbox"
         aria-expanded={open}

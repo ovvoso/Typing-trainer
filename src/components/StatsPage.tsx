@@ -73,7 +73,12 @@ function HistoryChart({ history }: { history: RunResult[] }) {
 
   return (
     <div className="w-full">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Progression du WPM par partie">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="w-full"
+        role="img"
+        aria-label="Progression du WPM par partie"
+      >
         {yTicks.map((t) => (
           <g key={t}>
             <line
@@ -124,15 +129,16 @@ function HistoryChart({ history }: { history: RunResult[] }) {
           strokeLinecap="round"
         />
         {data.map((r, i) => (
-          <circle key={i} cx={x(i)} cy={y(r.wpm)} r={2.5} fill="var(--color-accent)" />
+          <circle
+            key={i}
+            cx={x(i)}
+            cy={y(r.wpm)}
+            r={2.5}
+            fill="var(--color-accent)"
+          />
         ))}
 
-        <text
-          x={PAD.left}
-          y={H - 8}
-          fontSize={12}
-          fill="var(--color-subtle)"
-        >
+        <text x={PAD.left} y={H - 8} fontSize={12} fill="var(--color-subtle)">
           parties (des plus anciennes aux plus récentes)
         </text>
       </svg>
