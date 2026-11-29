@@ -35,6 +35,14 @@ import {
   weakKeys,
 } from "../features/keyboard/heatmap";
 import { useSound } from "../features/settings/useSound";
+import { DailyGoal } from "../features/goals/DailyGoal";
+import {
+  addPractice,
+  loadDaily,
+  setGoal,
+  summarize,
+  type GoalMinutes,
+} from "../features/goals/daily";
 import {
   lessons,
   PASS_ACCURACY,
@@ -79,6 +87,18 @@ export default function App() {
   const [heatmap, setHeatmap] = useState(() => loadHeatmap());
   const [progress, setProgress] = useState(() => loadProgress());
   const focusKeys = useMemo(() => weakKeys(heatmap), [heatmap]);
+  const [daily, setDaily] = useState(() => loadDaily());
+  // Instant de référence pour « aujourd'hui » : mis à jour à chaque fin de
+  // partie et quand l'onglet redevient visible (passage de minuit).
+  const [dailyNow, setDailyNow] = useState(() => Date.now());
+  const dailySummary = useMemo(
+    () => summarize(daily, dailyNow),
+    [daily, dailyNow],
+  );
+  // Série affichée sur l'écran de fin quand la partie valide l'objectif.
+  const [goalReachedStreak, setGoalReachedStreak] = useState<number | null>(
+    null,
+  );
   const { theme, selectTheme } = useTheme();
   const sound = useSound();
 
@@ -116,6 +136,20 @@ export default function App() {
   const handleFinish = (finished: EngineState) => {
     const result = selectStats(finished);
     setHeatmap((prev) => mergeHeatmap(prev, finished.keyStats));
+
+    const now = Date.now();
+    const practiced =
+      finished.startedAt !== null && finished.finishedAt !== null
+        ? finished.finishedAt - finished.startedAt
+        : 0;
+    const before = summarize(daily, now);
+    const nextDaily = addPractice(daily, practiced, now);
+    const after = summarize(nextDaily, now);
+    setDaily(nextDaily);
+    setDailyNow(now);
+    setGoalReachedStreak(
+      !before.metToday && after.metToday ? after.streak : null,
+    );
 
     if (activeLesson) {
       setComparison(null);
@@ -167,6 +201,22 @@ export default function App() {
       window.removeEventListener("keydown", onKey);
     };
   }, [reset, status]);
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") setDailyNow(Date.now());
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+
+  const changeGoal = (minutes: GoalMinutes) => {
+    const now = Date.now();
+    setDaily((prev) => setGoal(prev, minutes, now));
+    setDailyNow(now);
+  };
 
   const changeConfig = (mode: Mode, amount: number) => {
     setConfig((c) => ({ ...c, mode, amount }));
@@ -265,14 +315,19 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="text-sm text-subtle">
+          <DailyGoal
+            summary={dailySummary}
+            goalMinutes={daily.goalMinutes}
+            onSetGoal={changeGoal}
+          />
+          <div className="whitespace-nowrap text-sm text-subtle">
             record : <span className="text-accent">{best} wpm</span>
           </div>
           <button
             onClick={sound.toggle}
             aria-pressed={sound.enabled}
             title={sound.enabled ? "Couper le son" : "Activer le son"}
-            className={`rounded-md bg-surface px-3 py-1.5 text-sm transition-colors ${
+            className={`whitespace-nowrap rounded-md bg-surface px-3 py-1.5 text-sm transition-colors ${
               sound.enabled ? "text-accent" : "text-subtle hover:text-text"
             }`}
           >
@@ -375,6 +430,7 @@ export default function App() {
               best={best}
               comparison={comparison}
               keyStats={keyStats}
+              goalReachedStreak={goalReachedStreak}
               onRestart={reset}
             />
 

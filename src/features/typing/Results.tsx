@@ -14,6 +14,8 @@ interface Props {
   comparison: RunComparison | null;
   /** Stats par touche de cette partie. */
   keyStats: KeyStats;
+  /** Série en cours si cette partie vient de valider l'objectif du jour. */
+  goalReachedStreak: number | null;
   onRestart: () => void;
 }
 
@@ -33,6 +35,7 @@ export function Results({
   best,
   comparison,
   keyStats,
+  goalReachedStreak,
   onRestart,
 }: Props) {
   const regularity = useMemo(() => consistency(samples), [samples]);
@@ -66,8 +69,16 @@ export function Results({
         <Metric label="record" value={best} />
       </div>
 
-      {(comparison !== null || missed.length > 0) && (
+      {(comparison !== null ||
+        missed.length > 0 ||
+        goalReachedStreak !== null) && (
         <div className="flex flex-col gap-1 text-sm">
+          {goalReachedStreak !== null && (
+            <p className="text-accent">
+              Objectif du jour atteint ! 🔥 Série : {goalReachedStreak} jour
+              {goalReachedStreak > 1 ? "s" : ""}
+            </p>
+          )}
           {comparison?.isRecord && (
             <p className="text-accent">
               Nouveau record ! (ancien : {comparison.previousBest} wpm)
