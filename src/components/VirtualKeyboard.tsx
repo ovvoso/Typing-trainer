@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { errorRate, type Heatmap } from "../lib/heatmap";
 
 interface Props {
@@ -20,7 +21,11 @@ function tint(rate: number): string {
   return `color-mix(in srgb, var(--color-error) ${pct}%, var(--color-surface))`;
 }
 
-export function VirtualKeyboard({ nextKey, heatmap, onClear }: Props) {
+export const VirtualKeyboard = memo(function VirtualKeyboard({
+  nextKey,
+  heatmap,
+  onClear,
+}: Props) {
   const hasData = Object.keys(heatmap).length > 0;
 
   const renderKey = (k: string, label?: string, extraClass = "") => {
@@ -80,4 +85,4 @@ export function VirtualKeyboard({ nextKey, heatmap, onClear }: Props) {
       )}
     </div>
   );
-}
+});

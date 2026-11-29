@@ -1,4 +1,4 @@
-import type { Mode } from "../hooks/useTypingEngine";
+import type { Mode } from "../lib/engine";
 import type { Lang } from "../lib/generate";
 
 interface Props {

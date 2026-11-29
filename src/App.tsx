@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   useTypingEngine,
-  type Mode,
   type EngineConfig,
+  type EngineState,
+  type Mode,
 } from "./hooks/useTypingEngine";
+import { selectStats } from "./lib/engine";
 import type { Lang } from "./lib/generate";
 import { TypingArea } from "./components/TypingArea";
 import { Toolbar } from "./components/Toolbar";
@@ -66,34 +68,27 @@ export default function App() {
         lesson: activeLesson.useWords
           ? null
           : { keys: activeLesson.keys, newKeys: activeLesson.newKeys },
+        session: activeLesson.id,
       }
     : { ...config, lesson: null };
 
-  const { target, input, status, timeLeft, stats, samples, keyStats, reset } =
-    useTypingEngine(engineConfig, { onType: sound.play });
+  const resetHeatmap = useCallback(() => {
+    setHeatmap(clearHeatmap());
+  }, []);
 
-  const savedRef = useRef(false);
-
-  useEffect(() => {
-    if (status !== "running") return;
-    savedRef.current = false;
-  }, [status]);
-
-  // Enregistrement une seule fois à la fin.
-  useEffect(() => {
-    if (status !== "finished" || savedRef.current) return;
-    savedRef.current = true;
-
-    setHeatmap((prev) => mergeHeatmap(prev, keyStats.current));
+  // Enregistrement des résultats, une seule fois, à la fin de la partie.
+  const handleFinish = (finished: EngineState) => {
+    const result = selectStats(finished);
+    setHeatmap((prev) => mergeHeatmap(prev, finished.keyStats));
 
     if (activeLesson) {
-      const passed = stats.accuracy >= PASS_ACCURACY;
+      const passed = result.accuracy >= PASS_ACCURACY;
       setProgress((prev) =>
         saveLessonResult(
           prev,
           activeLesson.id,
-          stats.wpm,
-          stats.accuracy,
+          result.wpm,
+          result.accuracy,
           passed,
         ),
       );
@@ -102,15 +97,21 @@ export default function App() {
         date: Date.now(),
         mode: config.mode,
         amount: config.amount,
-        wpm: stats.wpm,
-        raw: stats.raw,
-        accuracy: stats.accuracy,
-        chars: stats.correctChars,
-        errors: stats.incorrectChars,
+        wpm: result.wpm,
+        raw: result.raw,
+        accuracy: result.accuracy,
+        chars: result.correctChars,
+        errors: result.incorrectChars,
       };
       setHistory(saveRun(run));
     }
-  }, [status, stats, config, keyStats, activeLesson]);
+  };
+
+  const { target, input, status, timeLeft, stats, samples, reset } =
+    useTypingEngine(engineConfig, {
+      onType: sound.play,
+      onFinish: handleFinish,
+    });
 
   // Tab = recommencer ; Entrée = rejouer sur l'écran de fin.
   useEffect(() => {
@@ -360,9 +361,7 @@ export default function App() {
         <VirtualKeyboard
           nextKey={nextKey}
           heatmap={heatmap}
-          onClear={() => {
-            setHeatmap(clearHeatmap());
-          }}
+          onClear={resetHeatmap}
         />
       </div>
 

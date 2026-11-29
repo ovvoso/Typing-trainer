@@ -1,9 +1,9 @@
-import type { EngineStats, Sample } from "../hooks/useTypingEngine";
+import type { EngineStats, Sample } from "../lib/engine";
 import { WpmChart } from "./WpmChart";
 
 interface Props {
   stats: EngineStats;
-  samples: Sample[];
+  samples: readonly Sample[];
   mode: string;
   amount: number;
   best: number;

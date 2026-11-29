@@ -1,7 +1,7 @@
-import type { Sample } from "../hooks/useTypingEngine";
+import type { Sample } from "../lib/engine";
 
 interface Props {
-  samples: Sample[];
+  samples: readonly Sample[];
 }
 
 const W = 720;
