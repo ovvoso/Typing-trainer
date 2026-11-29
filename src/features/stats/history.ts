@@ -64,3 +64,29 @@ export function clearHistory(): RunResult[] {
   historyStore.clear();
   return [];
 }
+
+export interface RunComparison {
+  /** Moyenne des parties précédentes du même mode (même durée / nombre de mots). */
+  average: number | null;
+  /** Record précédent sur ce même mode. */
+  previousBest: number | null;
+  isRecord: boolean;
+}
+
+/** Compare une partie aux précédentes du même mode, avant de l'enregistrer. */
+export function compareRun(
+  history: readonly RunResult[],
+  run: Pick<RunResult, "mode" | "amount" | "wpm">,
+): RunComparison {
+  const same = history.filter(
+    (r) => r.mode === run.mode && r.amount === run.amount,
+  );
+  if (same.length === 0) {
+    return { average: null, previousBest: null, isRecord: false };
+  }
+  const average = Math.round(
+    same.reduce((sum, r) => sum + r.wpm, 0) / same.length,
+  );
+  const previousBest = bestWpm(same);
+  return { average, previousBest, isRecord: run.wpm > previousBest };
+}

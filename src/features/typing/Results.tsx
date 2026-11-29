@@ -1,4 +1,7 @@
-import type { EngineStats, Sample } from "./engine";
+import { useMemo } from "react";
+import type { RunComparison } from "../stats/history";
+import type { EngineStats, KeyStats, Sample } from "./engine";
+import { consistency, missedKeys } from "./insights";
 import { WpmChart } from "./WpmChart";
 
 interface Props {
@@ -7,7 +10,19 @@ interface Props {
   mode: string;
   amount: number;
   best: number;
+  /** Comparaison avec les parties précédentes (absente pour les leçons). */
+  comparison: RunComparison | null;
+  /** Stats par touche de cette partie. */
+  keyStats: KeyStats;
   onRestart: () => void;
+}
+
+function modeLabel(mode: string, amount: number): string {
+  return mode === "time" ? `temps ${amount} s` : `${amount} mots`;
+}
+
+function keyName(key: string): string {
+  return key === " " ? "espace" : key;
 }
 
 export function Results({
@@ -16,8 +31,15 @@ export function Results({
   mode,
   amount,
   best,
+  comparison,
+  keyStats,
   onRestart,
 }: Props) {
+  const regularity = useMemo(() => consistency(samples), [samples]);
+  const missed = useMemo(() => missedKeys(keyStats), [keyStats]);
+  const delta =
+    comparison?.average != null ? stats.wpm - comparison.average : null;
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex items-center gap-12">
@@ -37,9 +59,50 @@ export function Results({
           value={`${stats.correctChars}/${stats.incorrectChars}`}
         />
         <Metric label="frappes" value={stats.totalKeystrokes} />
-        <Metric label="mode" value={`${mode} ${amount}`} />
+        {regularity !== null && (
+          <Metric label="régularité" value={`${regularity}%`} />
+        )}
+        <Metric label="mode" value={modeLabel(mode, amount)} />
         <Metric label="record" value={best} />
       </div>
+
+      {(comparison !== null || missed.length > 0) && (
+        <div className="flex flex-col gap-1 text-sm">
+          {comparison?.isRecord && (
+            <p className="text-accent">
+              Nouveau record ! (ancien : {comparison.previousBest} wpm)
+            </p>
+          )}
+          {delta !== null && comparison?.average != null && (
+            <p className="text-subtle">
+              <span className={delta >= 0 ? "text-accent" : "text-error"}>
+                {delta >= 0 ? "+" : ""}
+                {delta} wpm
+              </span>{" "}
+              par rapport à ta moyenne en {modeLabel(mode, amount)} (
+              {comparison.average} wpm)
+            </p>
+          )}
+          {comparison?.average === null && (
+            <p className="text-subtle">
+              Première partie en {modeLabel(mode, amount)} : elle servira de
+              référence.
+            </p>
+          )}
+          {missed.length > 0 && (
+            <p className="text-subtle">
+              touches ratées :{" "}
+              {missed.map((m, i) => (
+                <span key={m.key}>
+                  {i > 0 && " · "}
+                  <span className="text-error">{keyName(m.key)}</span> ×
+                  {m.errors}
+                </span>
+              ))}
+            </p>
+          )}
+        </div>
+      )}
 
       <button
         onClick={onRestart}

@@ -20,6 +20,8 @@ import {
   clearHistory,
   loadHistory,
   saveRun,
+  compareRun,
+  type RunComparison,
   type RunResult,
 } from "../features/stats/history";
 import { StatsPage } from "../features/stats/StatsPage";
@@ -72,6 +74,8 @@ export default function App() {
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
 
   const [history, setHistory] = useState<RunResult[]>(() => loadHistory());
+  // Comparaison de la dernière partie avec les précédentes (écran de fin).
+  const [comparison, setComparison] = useState<RunComparison | null>(null);
   const [heatmap, setHeatmap] = useState(() => loadHeatmap());
   const [progress, setProgress] = useState(() => loadProgress());
   const focusKeys = useMemo(() => weakKeys(heatmap), [heatmap]);
@@ -114,6 +118,7 @@ export default function App() {
     setHeatmap((prev) => mergeHeatmap(prev, finished.keyStats));
 
     if (activeLesson) {
+      setComparison(null);
       const passed = result.accuracy >= PASS_ACCURACY;
       setProgress((prev) =>
         saveLessonResult(
@@ -135,11 +140,12 @@ export default function App() {
         chars: result.correctChars,
         errors: result.incorrectChars,
       };
+      setComparison(compareRun(history, run));
       setHistory(saveRun(run));
     }
   };
 
-  const { target, input, status, timeLeft, stats, samples, reset } =
+  const { target, input, status, timeLeft, stats, samples, keyStats, reset } =
     useTypingEngine(engineConfig, {
       onType: sound.play,
       onFinish: handleFinish,
@@ -367,6 +373,8 @@ export default function App() {
               mode={engineConfig.mode}
               amount={engineConfig.amount}
               best={best}
+              comparison={comparison}
+              keyStats={keyStats}
               onRestart={reset}
             />
 
