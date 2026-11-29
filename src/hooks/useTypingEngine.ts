@@ -150,7 +150,6 @@ export function useTypingEngine(
   // Réinitialise quand le mode / les options changent.
   useEffect(() => {
     reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     config.mode,
     config.amount,
@@ -185,7 +184,9 @@ export function useTypingEngine(
         if (left <= 0) finish();
       }
     }, 100);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+    };
   }, [status, config.mode, config.amount, takeSample, finish]);
 
   const handleKey = useCallback(
@@ -261,7 +262,9 @@ export function useTypingEngine(
 
   useEffect(() => {
     window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
+    return () => {
+      window.removeEventListener("keydown", handleKey);
+    };
   }, [handleKey]);
 
   const stats: EngineStats = useMemo(() => {
@@ -282,7 +285,9 @@ export function useTypingEngine(
     return {
       wpm: Math.round(correctInInput / 5 / elapsedMin),
       raw: Math.round(input.length / 5 / elapsedMin),
-      accuracy: totalKeystrokes ? Math.round((correct / totalKeystrokes) * 100) : 100,
+      accuracy: totalKeystrokes
+        ? Math.round((correct / totalKeystrokes) * 100)
+        : 100,
       correctChars: correctInInput,
       incorrectChars: input.length - correctInInput,
       totalKeystrokes,

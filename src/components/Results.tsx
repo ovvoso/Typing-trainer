@@ -10,7 +10,14 @@ interface Props {
   onRestart: () => void;
 }
 
-export function Results({ stats, samples, mode, amount, best, onRestart }: Props) {
+export function Results({
+  stats,
+  samples,
+  mode,
+  amount,
+  best,
+  onRestart,
+}: Props) {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex items-center gap-12">

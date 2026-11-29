@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { DEFAULT_THEME_ID, themes, type Theme } from "../data/themes";
+import { DEFAULT_THEME_ID, findTheme, type Theme } from "../data/themes";
 
 const KEY = "frappe.theme";
 
@@ -23,14 +23,16 @@ export function useTheme() {
     () => localStorage.getItem(KEY) ?? DEFAULT_THEME_ID,
   );
 
-  const theme = themes.find((t) => t.id === themeId) ?? themes[0];
+  const theme = findTheme(themeId);
 
   useEffect(() => {
     applyTheme(theme);
     localStorage.setItem(KEY, theme.id);
   }, [theme]);
 
-  const selectTheme = useCallback((id: string) => setThemeId(id), []);
+  const selectTheme = useCallback((id: string) => {
+    setThemeId(id);
+  }, []);
 
   return { theme, selectTheme };
 }

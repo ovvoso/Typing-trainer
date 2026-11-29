@@ -35,12 +35,14 @@ export function VirtualKeyboard({ nextKey, heatmap, onClear }: Props) {
             ? `${label ?? k} · ${stat.errors}/${stat.attempts} erreurs (${Math.round(
                 rate * 100,
               )}%)`
-            : label ?? k
+            : (label ?? k)
         }
         className={`flex h-11 items-center justify-center rounded-md text-sm uppercase transition-colors ${
           isNext ? "ring-2 ring-accent text-accent" : "text-subtle"
         } ${extraClass}`}
-        style={{ backgroundColor: isNext ? "var(--color-surface)" : tint(rate) }}
+        style={{
+          backgroundColor: isNext ? "var(--color-surface)" : tint(rate),
+        }}
       >
         {label ?? k}
       </div>

@@ -23,23 +23,26 @@ import { VirtualKeyboard } from "./components/VirtualKeyboard";
 import { clearHeatmap, loadHeatmap, mergeHeatmap } from "./lib/heatmap";
 import { useSound } from "./hooks/useSound";
 import { lessons, PASS_ACCURACY, type Lesson } from "./data/lessons";
-import {
-  loadProgress,
-  nextLesson,
-  saveLessonResult,
-} from "./lib/lessons";
+import { loadProgress, nextLesson, saveLessonResult } from "./lib/lessons";
 
 const LESSON_WORDS = 25;
 
+/** Réglages de l'entraînement libre (la leçon active est gérée à part). */
+type PracticeConfig = Omit<EngineConfig, "lesson">;
+
+function loadLang(): Lang {
+  return localStorage.getItem("frappe.lang") === "en" ? "en" : "fr";
+}
+
 export default function App() {
-  const [config, setConfig] = useState({
-    mode: "time" as Mode,
+  const [config, setConfig] = useState<PracticeConfig>(() => ({
+    mode: "time",
     amount: 30,
-    lang: (localStorage.getItem("frappe.lang") as Lang) ?? "fr",
+    lang: loadLang(),
     punctuation: false,
     accents: false,
     numbers: false,
-  });
+  }));
   const [screen, setScreen] = useState<"practice" | "lessons" | "stats">(
     "practice",
   );
@@ -86,7 +89,13 @@ export default function App() {
     if (activeLesson) {
       const passed = stats.accuracy >= PASS_ACCURACY;
       setProgress((prev) =>
-        saveLessonResult(prev, activeLesson.id, stats.wpm, stats.accuracy, passed),
+        saveLessonResult(
+          prev,
+          activeLesson.id,
+          stats.wpm,
+          stats.accuracy,
+          passed,
+        ),
       );
     } else {
       const run: RunResult = {
@@ -115,18 +124,30 @@ export default function App() {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
   }, [reset, status]);
 
-  const changeConfig = (mode: Mode, amount: number) =>
+  const changeConfig = (mode: Mode, amount: number) => {
     setConfig((c) => ({ ...c, mode, amount }));
-  const togglePunctuation = () =>
+  };
+  const togglePunctuation = () => {
     setConfig((c) => ({ ...c, punctuation: !c.punctuation }));
-  const toggleAccents = () => setConfig((c) => ({ ...c, accents: !c.accents }));
-  const toggleNumbers = () => setConfig((c) => ({ ...c, numbers: !c.numbers }));
+  };
+  const toggleAccents = () => {
+    setConfig((c) => ({ ...c, accents: !c.accents }));
+  };
+  const toggleNumbers = () => {
+    setConfig((c) => ({ ...c, numbers: !c.numbers }));
+  };
   const setLang = (lang: Lang) => {
     localStorage.setItem("frappe.lang", lang);
-    setConfig((c) => ({ ...c, lang, accents: lang === "fr" ? c.accents : false }));
+    setConfig((c) => ({
+      ...c,
+      lang,
+      accents: lang === "fr" ? c.accents : false,
+    }));
   };
 
   const goPractice = () => {
@@ -152,7 +173,11 @@ export default function App() {
   // Prochaine touche pour la surbrillance du clavier.
   const nextChar = status !== "finished" ? target[input.length] : undefined;
   const nextKey =
-    nextChar === undefined ? null : nextChar === " " ? " " : nextChar.toLowerCase();
+    nextChar === undefined
+      ? null
+      : nextChar === " "
+        ? " "
+        : nextChar.toLowerCase();
 
   const showTyping = screen === "practice" || activeLesson !== null;
 
@@ -179,7 +204,9 @@ export default function App() {
             <button
               onClick={goLessons}
               className={`rounded px-2 py-1 transition-colors ${
-                screen === "lessons" ? "text-accent" : "text-subtle hover:text-text"
+                screen === "lessons"
+                  ? "text-accent"
+                  : "text-subtle hover:text-text"
               }`}
             >
               leçons
@@ -187,7 +214,9 @@ export default function App() {
             <button
               onClick={goStats}
               className={`rounded px-2 py-1 transition-colors ${
-                screen === "stats" ? "text-accent" : "text-subtle hover:text-text"
+                screen === "stats"
+                  ? "text-accent"
+                  : "text-subtle hover:text-text"
               }`}
             >
               stats
@@ -223,7 +252,9 @@ export default function App() {
           <StatsPage
             history={history}
             progress={progress}
-            onReset={() => setHistory(clearHistory())}
+            onReset={() => {
+              setHistory(clearHistory());
+            }}
           />
         )}
 
@@ -265,7 +296,11 @@ export default function App() {
                   : `${stats.wpm} wpm`)}
             </div>
 
-            <TypingArea target={target} input={input} dimmed={status === "idle"} />
+            <TypingArea
+              target={target}
+              input={input}
+              dimmed={status === "idle"}
+            />
 
             <p className="text-sm text-subtle">
               {status === "idle" ? "commence à taper pour démarrer" : "\u00A0"}
@@ -286,9 +321,7 @@ export default function App() {
 
             {activeLesson && (
               <div className="flex flex-col gap-3 rounded-lg bg-surface p-4">
-                <span
-                  className={lessonPassed ? "text-accent" : "text-error"}
-                >
+                <span className={lessonPassed ? "text-accent" : "text-error"}>
                   {lessonPassed
                     ? "Leçon validée !"
                     : `Précision ${stats.accuracy}% — il faut ${PASS_ACCURACY}% pour valider`}
@@ -302,7 +335,9 @@ export default function App() {
                   </button>
                   {upcoming && (
                     <button
-                      onClick={() => setActiveLesson(upcoming)}
+                      onClick={() => {
+                        setActiveLesson(upcoming);
+                      }}
                       disabled={!lessonPassed}
                       className={`rounded px-3 py-1.5 transition-colors ${
                         lessonPassed
@@ -325,7 +360,9 @@ export default function App() {
         <VirtualKeyboard
           nextKey={nextKey}
           heatmap={heatmap}
-          onClear={() => setHeatmap(clearHeatmap())}
+          onClear={() => {
+            setHeatmap(clearHeatmap());
+          }}
         />
       </div>
 

@@ -17,9 +17,7 @@ export function useSound() {
   }, [enabled]);
 
   const ensureCtx = useCallback(() => {
-    if (!ctxRef.current) {
-      ctxRef.current = new AudioContext();
-    }
+    ctxRef.current ??= new AudioContext();
     if (ctxRef.current.state === "suspended") {
       void ctxRef.current.resume();
     }
@@ -57,7 +55,9 @@ export function useSound() {
     [enabled, blip],
   );
 
-  const toggle = useCallback(() => setEnabled((v) => !v), []);
+  const toggle = useCallback(() => {
+    setEnabled((v) => !v);
+  }, []);
 
   return { enabled, toggle, play };
 }

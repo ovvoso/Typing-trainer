@@ -117,3 +117,13 @@ export const themes: Theme[] = [
 ];
 
 export const DEFAULT_THEME_ID = "serika";
+
+/** Retourne le thème demandé, ou le thème par défaut s'il est inconnu. */
+export function findTheme(id: string): Theme {
+  const theme =
+    themes.find((t) => t.id === id) ??
+    themes.find((t) => t.id === DEFAULT_THEME_ID);
+  if (!theme)
+    throw new Error(`Thème par défaut introuvable : ${DEFAULT_THEME_ID}`);
+  return theme;
+}

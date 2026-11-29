@@ -20,7 +20,7 @@ export function WpmChart({ samples }: Props) {
   const plotW = W - PAD.left - PAD.right;
   const plotH = H - PAD.top - PAD.bottom;
 
-  const maxSec = samples[samples.length - 1].second;
+  const maxSec = samples[samples.length - 1]?.second ?? 1;
   const rawMax = Math.max(...samples.map((s) => Math.max(s.wpm, s.raw)));
   const maxY = Math.max(20, Math.ceil(rawMax / 20) * 20);
 

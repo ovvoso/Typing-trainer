@@ -11,7 +11,9 @@ export function LessonList({ progress, onSelect }: Props) {
     <div className="flex flex-col gap-4">
       <h2 className="text-lg text-subtle">
         leçons progressives —{" "}
-        <span className="text-xs">valide une leçon (≥ 90% de précision) pour débloquer la suivante</span>
+        <span className="text-xs">
+          valide une leçon (≥ 90% de précision) pour débloquer la suivante
+        </span>
       </h2>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -22,7 +24,9 @@ export function LessonList({ progress, onSelect }: Props) {
             <button
               key={lesson.id}
               disabled={!unlocked}
-              onClick={() => onSelect(lesson)}
+              onClick={() => {
+                onSelect(lesson);
+              }}
               className={`flex flex-col gap-2 rounded-lg border p-4 text-left transition-colors ${
                 unlocked
                   ? "border-muted bg-surface hover:border-accent"
@@ -45,7 +49,9 @@ export function LessonList({ progress, onSelect }: Props) {
               <span className="text-text">{lesson.name}</span>
 
               <code className="truncate text-sm text-subtle">
-                {lesson.useWords ? "mots complets" : lesson.keys.split("").join(" ")}
+                {lesson.useWords
+                  ? "mots complets"
+                  : lesson.keys.split("").join(" ")}
               </code>
 
               {stat && (

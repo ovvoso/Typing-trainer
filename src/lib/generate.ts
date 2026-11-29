@@ -10,15 +10,17 @@ export interface GenerateOptions {
   lesson?: { keys: string; newKeys: string } | null;
 }
 
-function pick<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
+function pick<T>(arr: readonly T[]): T {
+  const item = arr[Math.floor(Math.random() * arr.length)];
+  if (item === undefined) throw new Error("pick() appelé sur un tableau vide");
+  return item;
 }
 
 /** Nombre aléatoire de 1 à 4 chiffres (sans zéro en tête). */
 function randNumber(): string {
   const len = 1 + Math.floor(Math.random() * 4);
   let s = String(1 + Math.floor(Math.random() * 9));
-  for (let i = 1; i < len; i++) s += Math.floor(Math.random() * 10);
+  for (let i = 1; i < len; i++) s += String(Math.floor(Math.random() * 10));
   return s;
 }
 
@@ -34,38 +36,26 @@ function endMark(): string {
 }
 
 /** Ajoute majuscules, virgules et ponctuation de fin à une liste de mots. */
-function punctuate(words: string[]): string[] {
-  const out = [...words];
-  if (out.length === 0) return out;
-
-  out[0] = cap(out[0]);
+function punctuate(words: readonly string[]): string[] {
   let sentenceStart = 0;
 
-  for (let i = 0; i < out.length; i++) {
-    const isLast = i === out.length - 1;
+  return words.map((word, i) => {
+    const w = i === sentenceStart ? cap(word) : word;
+
+    if (i === words.length - 1) return w + endMark().trimStart();
+
     const r = Math.random();
-
-    if (isLast) {
-      out[i] += endMark().trimStart();
-      continue;
-    }
-
     // Fin de phrase (au moins 3 mots depuis le début de la phrase).
     if (r < 0.04 && i - sentenceStart >= 3) {
-      out[i] += endMark().trimStart();
-      out[i + 1] = cap(out[i + 1]);
       sentenceStart = i + 1;
-    } else if (r < 0.14) {
-      out[i] += ",";
-    } else if (r < 0.17) {
-      out[i] += " :";
-    } else if (r < 0.19) {
-      out[i] = `"${out[i]}"`;
-    } else if (r < 0.21) {
-      out[i] = `(${out[i]})`;
+      return w + endMark().trimStart();
     }
-  }
-  return out;
+    if (r < 0.14) return `${w},`;
+    if (r < 0.17) return `${w} :`;
+    if (r < 0.19) return `"${w}"`;
+    if (r < 0.21) return `(${w})`;
+    return w;
+  });
 }
 
 /** Groupes de lettres aléatoires (drills) à partir des touches autorisées. */
@@ -77,7 +67,7 @@ function generateDrill(keys: string, newKeys: string, count: number): string[] {
     for (let j = 0; j < len; j++) {
       // On privilégie les nouvelles touches pour bien les travailler.
       const src = newKeys && Math.random() < 0.55 ? newKeys : keys;
-      g += src[Math.floor(Math.random() * src.length)];
+      g += src.charAt(Math.floor(Math.random() * src.length));
     }
     out.push(g);
   }
@@ -85,7 +75,10 @@ function generateDrill(keys: string, newKeys: string, count: number): string[] {
 }
 
 /** Génère `count` mots selon les options (accents / ponctuation / leçon). */
-export function generateWords(count: number, opts: GenerateOptions = {}): string[] {
+export function generateWords(
+  count: number,
+  opts: GenerateOptions = {},
+): string[] {
   if (opts.lesson) {
     return generateDrill(opts.lesson.keys, opts.lesson.newKeys, count);
   }

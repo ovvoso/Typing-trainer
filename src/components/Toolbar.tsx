@@ -35,8 +35,20 @@ export function Toolbar({
 
   return (
     <div className="flex items-center gap-2 rounded-lg bg-surface px-4 py-2 text-sm">
-      <Segment active={lang === "fr"} onClick={() => onSetLang("fr")} label="fr" />
-      <Segment active={lang === "en"} onClick={() => onSetLang("en")} label="en" />
+      <Segment
+        active={lang === "fr"}
+        onClick={() => {
+          onSetLang("fr");
+        }}
+        label="fr"
+      />
+      <Segment
+        active={lang === "en"}
+        onClick={() => {
+          onSetLang("en");
+        }}
+        label="en"
+      />
 
       <span className="mx-1 h-5 w-px bg-muted" />
 
@@ -54,12 +66,16 @@ export function Toolbar({
 
       <Segment
         active={mode === "time"}
-        onClick={() => onChange("time", 30)}
+        onClick={() => {
+          onChange("time", 30);
+        }}
         label="temps"
       />
       <Segment
         active={mode === "words"}
-        onClick={() => onChange("words", 25)}
+        onClick={() => {
+          onChange("words", 25);
+        }}
         label="mots"
       />
 
@@ -69,7 +85,9 @@ export function Toolbar({
         <Segment
           key={opt}
           active={amount === opt}
-          onClick={() => onChange(mode, opt)}
+          onClick={() => {
+            onChange(mode, opt);
+          }}
           label={String(opt)}
         />
       ))}
