@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { usePopover } from "../../shared/usePopover";
 import { themes, type Theme } from "./themes";
 
 interface Props {
@@ -7,26 +7,7 @@ interface Props {
 }
 
 export function ThemePicker({ current, onSelect }: Props) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("mousedown", onClick);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("mousedown", onClick);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  const { open, setOpen, ref } = usePopover<HTMLDivElement>();
 
   return (
     <div ref={ref} className="relative">
@@ -34,7 +15,7 @@ export function ThemePicker({ current, onSelect }: Props) {
         onClick={() => {
           setOpen((v) => !v);
         }}
-        className="flex items-center gap-2 rounded-md bg-surface px-3 py-1.5 text-sm text-subtle transition-colors hover:text-text"
+        className="flex items-center gap-2 whitespace-nowrap rounded-md bg-surface px-3 py-1.5 text-sm text-subtle transition-colors hover:text-text"
         aria-haspopup="listbox"
         aria-expanded={open}
       >

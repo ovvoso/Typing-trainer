@@ -40,8 +40,10 @@ src/
     lessons/            catalogue des leçons, progression, liste
     stats/              historique des parties, page de statistiques
     keyboard/           clavier virtuel et heatmap des erreurs
+    goals/              objectif du jour et série de jours
     settings/           thèmes, son
   shared/storage.ts     seul accès à localStorage (données versionnées et migrées)
+  shared/usePopover.ts  menus déroulants (fermeture au clic extérieur / Échap)
 ```
 
 Règles :
