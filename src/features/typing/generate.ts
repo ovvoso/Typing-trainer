@@ -3,6 +3,37 @@ import { enWords, frWords, frWordsAccents } from "./words";
 
 export type Lang = "fr" | "en";
 
+/** Option « accents » (français), activée par défaut et mémorisée. */
+export const accentsPreference = createPreference(
+  "accents",
+  "true",
+  (value): value is "true" | "false" => value === "true" || value === "false",
+);
+
+/**
+ * Retire accents, cédilles et trémas, et décompose les ligatures
+ * (« cœur » → « coeur »). Sert quand l'option « accents » est désactivée.
+ */
+export function stripAccents(word: string): string {
+  return word
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/œ/g, "oe")
+    .replace(/Œ/g, "OE")
+    .replace(/æ/g, "ae")
+    .replace(/Æ/g, "AE");
+}
+
+/** Liste sans doublons, normalisée en NFC (la forme que produit le clavier). */
+function uniqueWords(words: readonly string[]): readonly string[] {
+  return [...new Set(words.map((w) => w.normalize("NFC")))];
+}
+
+// Calculés une seule fois au chargement du module.
+const FR_PLAIN = uniqueWords(frWords.map(stripAccents));
+const FR_ACCENTED = uniqueWords([...frWords, ...frWordsAccents]);
+const EN = uniqueWords(enWords);
+
 /** Langue choisie par l'utilisateur, mémorisée entre les visites. */
 export const langPreference = createPreference(
   "lang",
@@ -132,12 +163,7 @@ export function generateWords(
     return generateDrill(opts.lesson.keys, opts.lesson.newKeys, count);
   }
 
-  const pool =
-    opts.lang === "en"
-      ? enWords
-      : opts.accents
-        ? [...frWords, ...frWordsAccents]
-        : frWords;
+  const pool = opts.lang === "en" ? EN : opts.accents ? FR_ACCENTED : FR_PLAIN;
 
   const hasFocus = opts.focus && Object.keys(opts.focus).length > 0;
   const next =

@@ -6,7 +6,11 @@ import {
   type Mode,
 } from "../features/typing/useTypingEngine";
 import { selectStats } from "../features/typing/engine";
-import { langPreference, type Lang } from "../features/typing/generate";
+import {
+  accentsPreference,
+  langPreference,
+  type Lang,
+} from "../features/typing/generate";
 import { TypingArea } from "../features/typing/TypingArea";
 import { Toolbar } from "../features/typing/Toolbar";
 import { Results } from "../features/typing/Results";
@@ -54,7 +58,7 @@ export default function App() {
     amount: 30,
     lang: langPreference.load(),
     punctuation: false,
-    accents: false,
+    accents: accentsPreference.load() === "true",
     numbers: false,
     weakKeys: false,
   }));
@@ -161,7 +165,9 @@ export default function App() {
     setConfig((c) => ({ ...c, punctuation: !c.punctuation }));
   };
   const toggleAccents = () => {
-    setConfig((c) => ({ ...c, accents: !c.accents }));
+    const accents = !config.accents;
+    accentsPreference.save(accents ? "true" : "false");
+    setConfig((c) => ({ ...c, accents }));
   };
   const toggleWeakKeys = () => {
     setConfig((c) => ({ ...c, weakKeys: !c.weakKeys }));
@@ -174,7 +180,6 @@ export default function App() {
     setConfig((c) => ({
       ...c,
       lang,
-      accents: lang === "fr" ? c.accents : false,
     }));
   };
 

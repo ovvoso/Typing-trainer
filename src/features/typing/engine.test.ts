@@ -99,6 +99,18 @@ describe("moteur de frappe", () => {
     expect(partial.keyStats.a).toEqual({ attempts: 1, errors: 0 });
   });
 
+  it("accepte les caractères accentués (heatmap en minuscule)", () => {
+    const state = run(
+      createEngineState("words", 2, ["Été", "où"]),
+      typeText("Étè où", 0),
+    );
+
+    expect(state.status).toBe("finished");
+    expect(state.correctInInput).toBe(5);
+    expect(state.keyStats["é"]).toEqual({ attempts: 2, errors: 1 });
+    expect(state.keyStats["ù"]).toEqual({ attempts: 1, errors: 0 });
+  });
+
   it("prend un échantillon par seconde et termine le mode time à l'heure", () => {
     let state = run(createEngineState("time", 3, ["abc", "def"]), [
       { type: "type", key: "a", now: 0 },
@@ -115,6 +127,19 @@ describe("moteur de frappe", () => {
     expect(state.status).toBe("finished");
     expect(state.finishedAt).toBe(3000);
     expect(selectTimeLeft(state)).toBe(0);
+  });
+
+  it("ne crée jamais deux mesures pour la même seconde", () => {
+    const state = run(createEngineState("words", 1, ["abc"]), [
+      { type: "type", key: "a", now: 0 },
+      { type: "tick", now: 1000 },
+      { type: "type", key: "x", now: 1100 },
+      { type: "type", key: "c", now: 1300 },
+    ]);
+
+    expect(state.status).toBe("finished");
+    expect(state.samples.map((s) => s.second)).toEqual([1]);
+    expect(state.samples[0]?.errors).toBe(1);
   });
 
   it("compte les erreurs survenues pendant chaque seconde", () => {
