@@ -1,0 +1,343 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  useTypingEngine,
+  type Mode,
+  type EngineConfig,
+} from "./hooks/useTypingEngine";
+import type { Lang } from "./lib/generate";
+import { TypingArea } from "./components/TypingArea";
+import { Toolbar } from "./components/Toolbar";
+import { Results } from "./components/Results";
+import { LessonList } from "./components/LessonList";
+import {
+  bestWpm,
+  clearHistory,
+  loadHistory,
+  saveRun,
+  type RunResult,
+} from "./lib/history";
+import { StatsPage } from "./components/StatsPage";
+import { ThemePicker } from "./components/ThemePicker";
+import { useTheme } from "./hooks/useTheme";
+import { VirtualKeyboard } from "./components/VirtualKeyboard";
+import { clearHeatmap, loadHeatmap, mergeHeatmap } from "./lib/heatmap";
+import { useSound } from "./hooks/useSound";
+import { lessons, PASS_ACCURACY, type Lesson } from "./data/lessons";
+import {
+  loadProgress,
+  nextLesson,
+  saveLessonResult,
+} from "./lib/lessons";
+
+const LESSON_WORDS = 25;
+
+export default function App() {
+  const [config, setConfig] = useState({
+    mode: "time" as Mode,
+    amount: 30,
+    lang: (localStorage.getItem("frappe.lang") as Lang) ?? "fr",
+    punctuation: false,
+    accents: false,
+    numbers: false,
+  });
+  const [screen, setScreen] = useState<"practice" | "lessons" | "stats">(
+    "practice",
+  );
+  const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
+
+  const [history, setHistory] = useState<RunResult[]>(() => loadHistory());
+  const [heatmap, setHeatmap] = useState(() => loadHeatmap());
+  const [progress, setProgress] = useState(() => loadProgress());
+  const { theme, selectTheme } = useTheme();
+  const sound = useSound();
+
+  // Config effective : leçon active OU config d'entraînement libre.
+  const engineConfig: EngineConfig = activeLesson
+    ? {
+        mode: "words",
+        amount: LESSON_WORDS,
+        lang: config.lang,
+        punctuation: !!activeLesson.punctuation,
+        accents: false,
+        numbers: !!activeLesson.numbers,
+        lesson: activeLesson.useWords
+          ? null
+          : { keys: activeLesson.keys, newKeys: activeLesson.newKeys },
+      }
+    : { ...config, lesson: null };
+
+  const { target, input, status, timeLeft, stats, samples, keyStats, reset } =
+    useTypingEngine(engineConfig, { onType: sound.play });
+
+  const savedRef = useRef(false);
+
+  useEffect(() => {
+    if (status !== "running") return;
+    savedRef.current = false;
+  }, [status]);
+
+  // Enregistrement une seule fois à la fin.
+  useEffect(() => {
+    if (status !== "finished" || savedRef.current) return;
+    savedRef.current = true;
+
+    setHeatmap((prev) => mergeHeatmap(prev, keyStats.current));
+
+    if (activeLesson) {
+      const passed = stats.accuracy >= PASS_ACCURACY;
+      setProgress((prev) =>
+        saveLessonResult(prev, activeLesson.id, stats.wpm, stats.accuracy, passed),
+      );
+    } else {
+      const run: RunResult = {
+        date: Date.now(),
+        mode: config.mode,
+        amount: config.amount,
+        wpm: stats.wpm,
+        raw: stats.raw,
+        accuracy: stats.accuracy,
+        chars: stats.correctChars,
+        errors: stats.incorrectChars,
+      };
+      setHistory(saveRun(run));
+    }
+  }, [status, stats, config, keyStats, activeLesson]);
+
+  // Tab = recommencer ; Entrée = rejouer sur l'écran de fin.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        reset();
+      } else if (e.key === "Enter" && status === "finished") {
+        e.preventDefault();
+        reset();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [reset, status]);
+
+  const changeConfig = (mode: Mode, amount: number) =>
+    setConfig((c) => ({ ...c, mode, amount }));
+  const togglePunctuation = () =>
+    setConfig((c) => ({ ...c, punctuation: !c.punctuation }));
+  const toggleAccents = () => setConfig((c) => ({ ...c, accents: !c.accents }));
+  const toggleNumbers = () => setConfig((c) => ({ ...c, numbers: !c.numbers }));
+  const setLang = (lang: Lang) => {
+    localStorage.setItem("frappe.lang", lang);
+    setConfig((c) => ({ ...c, lang, accents: lang === "fr" ? c.accents : false }));
+  };
+
+  const goPractice = () => {
+    setActiveLesson(null);
+    setScreen("practice");
+  };
+  const goLessons = () => {
+    setActiveLesson(null);
+    setScreen("lessons");
+  };
+  const goStats = () => {
+    setActiveLesson(null);
+    setScreen("stats");
+  };
+
+  const best = bestWpm(history);
+  const lessonIndex = activeLesson
+    ? lessons.findIndex((l) => l.id === activeLesson.id)
+    : -1;
+  const upcoming = activeLesson ? nextLesson(activeLesson) : null;
+  const lessonPassed = activeLesson ? stats.accuracy >= PASS_ACCURACY : false;
+
+  // Prochaine touche pour la surbrillance du clavier.
+  const nextChar = status !== "finished" ? target[input.length] : undefined;
+  const nextKey =
+    nextChar === undefined ? null : nextChar === " " ? " " : nextChar.toLowerCase();
+
+  const showTyping = screen === "practice" || activeLesson !== null;
+
+  return (
+    <div className="mx-auto flex min-h-full max-w-4xl flex-col px-6 py-8">
+      {/* En-tête */}
+      <header className="flex items-center justify-between">
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2 text-xl">
+            <span className="text-accent">⌨</span>
+            <span className="font-semibold">frappe</span>
+          </div>
+          <nav className="flex items-center gap-1 text-sm">
+            <button
+              onClick={goPractice}
+              className={`rounded px-2 py-1 transition-colors ${
+                screen === "practice"
+                  ? "text-accent"
+                  : "text-subtle hover:text-text"
+              }`}
+            >
+              libre
+            </button>
+            <button
+              onClick={goLessons}
+              className={`rounded px-2 py-1 transition-colors ${
+                screen === "lessons" ? "text-accent" : "text-subtle hover:text-text"
+              }`}
+            >
+              leçons
+            </button>
+            <button
+              onClick={goStats}
+              className={`rounded px-2 py-1 transition-colors ${
+                screen === "stats" ? "text-accent" : "text-subtle hover:text-text"
+              }`}
+            >
+              stats
+            </button>
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <div className="text-sm text-subtle">
+            record : <span className="text-accent">{best} wpm</span>
+          </div>
+          <button
+            onClick={sound.toggle}
+            aria-pressed={sound.enabled}
+            title={sound.enabled ? "Couper le son" : "Activer le son"}
+            className={`rounded-md bg-surface px-3 py-1.5 text-sm transition-colors ${
+              sound.enabled ? "text-accent" : "text-subtle hover:text-text"
+            }`}
+          >
+            son {sound.enabled ? "on" : "off"}
+          </button>
+          <ThemePicker current={theme} onSelect={selectTheme} />
+        </div>
+      </header>
+
+      {/* Zone centrale */}
+      <main className="flex flex-1 flex-col justify-center gap-10">
+        {screen === "lessons" && !activeLesson && (
+          <LessonList progress={progress} onSelect={setActiveLesson} />
+        )}
+
+        {screen === "stats" && (
+          <StatsPage
+            history={history}
+            progress={progress}
+            onReset={() => setHistory(clearHistory())}
+          />
+        )}
+
+        {showTyping && status !== "finished" && (
+          <div className="flex flex-col items-center gap-8">
+            {activeLesson ? (
+              <div className="flex flex-col items-center gap-1">
+                <span className="text-sm text-subtle">
+                  leçon {lessonIndex + 1}/{lessons.length}
+                </span>
+                <span className="text-lg text-text">{activeLesson.name}</span>
+                <button
+                  onClick={goLessons}
+                  className="text-xs text-subtle transition-colors hover:text-text"
+                >
+                  ← retour aux leçons
+                </button>
+              </div>
+            ) : (
+              <Toolbar
+                mode={config.mode}
+                amount={config.amount}
+                lang={config.lang}
+                punctuation={config.punctuation}
+                accents={config.accents}
+                numbers={config.numbers}
+                onChange={changeConfig}
+                onSetLang={setLang}
+                onTogglePunctuation={togglePunctuation}
+                onToggleAccents={toggleAccents}
+                onToggleNumbers={toggleNumbers}
+              />
+            )}
+
+            <div className="h-8 text-3xl text-accent">
+              {status === "running" &&
+                (engineConfig.mode === "time"
+                  ? Math.ceil(timeLeft)
+                  : `${stats.wpm} wpm`)}
+            </div>
+
+            <TypingArea target={target} input={input} dimmed={status === "idle"} />
+
+            <p className="text-sm text-subtle">
+              {status === "idle" ? "commence à taper pour démarrer" : "\u00A0"}
+            </p>
+          </div>
+        )}
+
+        {showTyping && status === "finished" && (
+          <div className="flex flex-col gap-6">
+            <Results
+              stats={stats}
+              samples={samples}
+              mode={engineConfig.mode}
+              amount={engineConfig.amount}
+              best={best}
+              onRestart={reset}
+            />
+
+            {activeLesson && (
+              <div className="flex flex-col gap-3 rounded-lg bg-surface p-4">
+                <span
+                  className={lessonPassed ? "text-accent" : "text-error"}
+                >
+                  {lessonPassed
+                    ? "Leçon validée !"
+                    : `Précision ${stats.accuracy}% — il faut ${PASS_ACCURACY}% pour valider`}
+                </span>
+                <div className="flex gap-3 text-sm">
+                  <button
+                    onClick={goLessons}
+                    className="rounded px-3 py-1.5 text-subtle transition-colors hover:text-text"
+                  >
+                    ← leçons
+                  </button>
+                  {upcoming && (
+                    <button
+                      onClick={() => setActiveLesson(upcoming)}
+                      disabled={!lessonPassed}
+                      className={`rounded px-3 py-1.5 transition-colors ${
+                        lessonPassed
+                          ? "text-accent hover:text-text"
+                          : "cursor-not-allowed text-muted"
+                      }`}
+                    >
+                      leçon suivante →
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+
+      {/* Clavier virtuel + heatmap des erreurs */}
+      <div className="mb-6 mt-4">
+        <VirtualKeyboard
+          nextKey={nextKey}
+          heatmap={heatmap}
+          onClear={() => setHeatmap(clearHeatmap())}
+        />
+      </div>
+
+      {/* Pied de page */}
+      <footer className="flex justify-center gap-6 text-xs text-muted">
+        <span>
+          <kbd className="text-subtle">Tab</kbd> recommencer
+        </span>
+        <span>
+          <kbd className="text-subtle">Backspace</kbd> corriger
+        </span>
+      </footer>
+    </div>
+  );
+}
