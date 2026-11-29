@@ -1,4 +1,5 @@
 import { lessons, type Lesson } from "../data/lessons";
+import { createCollection, isFiniteNumber, isRecord } from "../shared/storage";
 
 export interface LessonStat {
   passed: boolean;
@@ -7,15 +8,32 @@ export interface LessonStat {
 }
 export type LessonProgress = Record<string, LessonStat>;
 
-const KEY = "frappe.lessons.v1";
+function isLessonStat(value: unknown): value is LessonStat {
+  return (
+    isRecord(value) &&
+    typeof value.passed === "boolean" &&
+    isFiniteNumber(value.bestWpm) &&
+    isFiniteNumber(value.bestAcc)
+  );
+}
+
+const progressStore = createCollection<LessonProgress>({
+  name: "lessons",
+  version: 1,
+  legacyKey: "frappe.lessons.v1",
+  defaultValue: () => ({}),
+  parse: (data) => {
+    if (!isRecord(data)) return null;
+    const out: LessonProgress = {};
+    for (const [id, stat] of Object.entries(data)) {
+      if (isLessonStat(stat)) out[id] = stat;
+    }
+    return out;
+  },
+});
 
 export function loadProgress(): LessonProgress {
-  try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as LessonProgress) : {};
-  } catch {
-    return {};
-  }
+  return progressStore.load();
 }
 
 /** Une leçon est débloquée si c'est la première ou si la précédente est validée. */
@@ -45,7 +63,7 @@ export function saveLessonResult(
       bestAcc: Math.max(cur.bestAcc, acc),
     },
   };
-  localStorage.setItem(KEY, JSON.stringify(next));
+  progressStore.save(next);
   return next;
 }
 

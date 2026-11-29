@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
+import { createPreference } from "../shared/storage";
 import { DEFAULT_THEME_ID, findTheme, type Theme } from "../data/themes";
 
-const KEY = "frappe.theme";
+const themePreference = createPreference(
+  "theme",
+  DEFAULT_THEME_ID,
+  (value): value is string => value !== "",
+);
 
 function applyTheme(theme: Theme) {
   const s = document.documentElement.style;
@@ -19,15 +24,13 @@ function applyTheme(theme: Theme) {
 }
 
 export function useTheme() {
-  const [themeId, setThemeId] = useState<string>(
-    () => localStorage.getItem(KEY) ?? DEFAULT_THEME_ID,
-  );
+  const [themeId, setThemeId] = useState<string>(() => themePreference.load());
 
   const theme = findTheme(themeId);
 
   useEffect(() => {
     applyTheme(theme);
-    localStorage.setItem(KEY, theme.id);
+    themePreference.save(theme.id);
   }, [theme]);
 
   const selectTheme = useCallback((id: string) => {

@@ -1,22 +1,43 @@
+import { createCollection, isFiniteNumber, isRecord } from "../shared/storage";
+
 export interface KeyStat {
   attempts: number;
   errors: number;
 }
 export type Heatmap = Record<string, KeyStat>;
 
-const KEY = "frappe.heatmap.v1";
+function isKeyStat(value: unknown): value is KeyStat {
+  return (
+    isRecord(value) &&
+    isFiniteNumber(value.attempts) &&
+    isFiniteNumber(value.errors)
+  );
+}
+
+const heatmapStore = createCollection<Heatmap>({
+  name: "heatmap",
+  version: 1,
+  legacyKey: "frappe.heatmap.v1",
+  defaultValue: () => ({}),
+  parse: (data) => {
+    if (!isRecord(data)) return null;
+    const out: Heatmap = {};
+    for (const [key, stat] of Object.entries(data)) {
+      if (isKeyStat(stat)) out[key] = stat;
+    }
+    return out;
+  },
+});
 
 export function loadHeatmap(): Heatmap {
-  try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as Heatmap) : {};
-  } catch {
-    return {};
-  }
+  return heatmapStore.load();
 }
 
 /** Fusionne les stats d'une partie dans la heatmap cumulée et sauvegarde. */
-export function mergeHeatmap(base: Heatmap, run: Heatmap): Heatmap {
+export function mergeHeatmap(
+  base: Readonly<Heatmap>,
+  run: Readonly<Heatmap>,
+): Heatmap {
   const out: Heatmap = { ...base };
   for (const [k, s] of Object.entries(run)) {
     const cur = out[k] ?? { attempts: 0, errors: 0 };
@@ -25,12 +46,12 @@ export function mergeHeatmap(base: Heatmap, run: Heatmap): Heatmap {
       errors: cur.errors + s.errors,
     };
   }
-  localStorage.setItem(KEY, JSON.stringify(out));
+  heatmapStore.save(out);
   return out;
 }
 
 export function clearHeatmap(): Heatmap {
-  localStorage.removeItem(KEY);
+  heatmapStore.clear();
   return {};
 }
 

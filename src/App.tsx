@@ -6,7 +6,7 @@ import {
   type Mode,
 } from "./hooks/useTypingEngine";
 import { selectStats } from "./lib/engine";
-import type { Lang } from "./lib/generate";
+import { langPreference, type Lang } from "./lib/generate";
 import { TypingArea } from "./components/TypingArea";
 import { Toolbar } from "./components/Toolbar";
 import { Results } from "./components/Results";
@@ -32,15 +32,11 @@ const LESSON_WORDS = 25;
 /** Réglages de l'entraînement libre (la leçon active est gérée à part). */
 type PracticeConfig = Omit<EngineConfig, "lesson">;
 
-function loadLang(): Lang {
-  return localStorage.getItem("frappe.lang") === "en" ? "en" : "fr";
-}
-
 export default function App() {
   const [config, setConfig] = useState<PracticeConfig>(() => ({
     mode: "time",
     amount: 30,
-    lang: loadLang(),
+    lang: langPreference.load(),
     punctuation: false,
     accents: false,
     numbers: false,
@@ -143,7 +139,7 @@ export default function App() {
     setConfig((c) => ({ ...c, numbers: !c.numbers }));
   };
   const setLang = (lang: Lang) => {
-    localStorage.setItem("frappe.lang", lang);
+    langPreference.save(lang);
     setConfig((c) => ({
       ...c,
       lang,

@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPreference } from "../shared/storage";
 
-const KEY = "frappe.sound";
+const soundPreference = createPreference(
+  "sound",
+  "true",
+  (value): value is "true" | "false" => value === "true" || value === "false",
+);
 
 /**
  * Sons de frappe générés à la volée (Web Audio API) — aucun fichier requis.
@@ -8,12 +13,12 @@ const KEY = "frappe.sound";
  */
 export function useSound() {
   const [enabled, setEnabled] = useState(
-    () => (localStorage.getItem(KEY) ?? "true") === "true",
+    () => soundPreference.load() === "true",
   );
   const ctxRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
-    localStorage.setItem(KEY, String(enabled));
+    soundPreference.save(enabled ? "true" : "false");
   }, [enabled]);
 
   const ensureCtx = useCallback(() => {
