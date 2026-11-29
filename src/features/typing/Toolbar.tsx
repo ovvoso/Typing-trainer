@@ -13,6 +13,8 @@ interface Props {
   onTogglePunctuation: () => void;
   onToggleAccents: () => void;
   onToggleNumbers: () => void;
+  weakKeys: boolean;
+  onToggleWeakKeys: () => void;
 }
 
 const TIME_OPTIONS = [15, 30, 60, 120];
@@ -30,6 +32,8 @@ export function Toolbar({
   onTogglePunctuation,
   onToggleAccents,
   onToggleNumbers,
+  weakKeys,
+  onToggleWeakKeys,
 }: Props) {
   const options = mode === "time" ? TIME_OPTIONS : WORD_OPTIONS;
 
@@ -61,6 +65,12 @@ export function Toolbar({
         <Segment active={accents} onClick={onToggleAccents} label="accents" />
       )}
       <Segment active={numbers} onClick={onToggleNumbers} label="chiffres" />
+      <Segment
+        active={weakKeys}
+        onClick={onToggleWeakKeys}
+        label="touches faibles"
+        title="Choisit plus souvent des mots avec les touches que tu rates le plus"
+      />
 
       <span className="mx-1 h-5 w-px bg-muted" />
 
@@ -99,15 +109,19 @@ function Segment({
   active,
   onClick,
   label,
+  title,
 }: {
   active: boolean;
   onClick: () => void;
   label: string;
+  title?: string;
 }) {
   return (
     <button
       onClick={onClick}
-      className={`rounded px-2 py-1 transition-colors ${
+      title={title}
+      aria-pressed={active}
+      className={`whitespace-nowrap rounded px-2 py-1 transition-colors ${
         active ? "text-accent" : "text-subtle hover:text-text"
       }`}
     >

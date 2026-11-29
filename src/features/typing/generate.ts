@@ -16,6 +16,47 @@ export interface GenerateOptions {
   accents?: boolean;
   numbers?: boolean;
   lesson?: { keys: string; newKeys: string } | null;
+  /**
+   * Touches à travailler (minuscule ou " ") → poids entre 0 et 1.
+   * Les mots qui les contiennent sortent plus souvent.
+   */
+  focus?: Readonly<Record<string, number>> | null;
+}
+
+/** Bonus de poids d'un mot par touche ciblée qu'il contient (poids 1 = ×5). */
+const FOCUS_STRENGTH = 4;
+
+/**
+ * Crée un tirage pondéré sur `pool` : un mot pèse
+ * 1 + FOCUS_STRENGTH × (somme des poids de ses lettres distinctes ciblées).
+ * Les poids cumulés sont calculés une fois, puis chaque tirage est en O(log n).
+ */
+export function createWeightedPicker(
+  pool: readonly string[],
+  focus: Readonly<Record<string, number>>,
+): () => string {
+  const cumulative: number[] = [];
+  let total = 0;
+  for (const word of pool) {
+    let bonus = 0;
+    for (const char of new Set(word.toLowerCase())) bonus += focus[char] ?? 0;
+    total += 1 + FOCUS_STRENGTH * bonus;
+    cumulative.push(total);
+  }
+
+  return () => {
+    const r = Math.random() * total;
+    let lo = 0;
+    let hi = cumulative.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if ((cumulative[mid] ?? 0) > r) hi = mid;
+      else lo = mid + 1;
+    }
+    const word = pool[lo];
+    if (word === undefined) throw new Error("tirage sur un tableau vide");
+    return word;
+  };
 }
 
 function pick<T>(arr: readonly T[]): T {
@@ -98,6 +139,12 @@ export function generateWords(
         ? [...frWords, ...frWordsAccents]
         : frWords;
 
+  const hasFocus = opts.focus && Object.keys(opts.focus).length > 0;
+  const next =
+    opts.focus && hasFocus
+      ? createWeightedPicker(pool, opts.focus)
+      : () => pick(pool);
+
   const out: string[] = [];
   let last = "";
   for (let i = 0; i < count; i++) {
@@ -107,8 +154,8 @@ export function generateWords(
       last = "";
       continue;
     }
-    let w = pick(pool);
-    while (w === last && pool.length > 1) w = pick(pool);
+    let w = next();
+    while (w === last && pool.length > 1) w = next();
     out.push(w);
     last = w;
   }

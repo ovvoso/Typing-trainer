@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { clearHeatmap, errorRate, loadHeatmap, mergeHeatmap } from "./heatmap";
+import {
+  clearHeatmap,
+  errorRate,
+  loadHeatmap,
+  mergeHeatmap,
+  weakKeys,
+} from "./heatmap";
 
 describe("heatmap", () => {
   beforeEach(() => {
@@ -36,5 +42,27 @@ describe("heatmap", () => {
     expect(errorRate(undefined)).toBe(0);
     expect(errorRate({ attempts: 2, errors: 2 })).toBe(0);
     expect(errorRate({ attempts: 4, errors: 1 })).toBe(0.25);
+  });
+});
+
+describe("weakKeys", () => {
+  it("garde les touches les plus ratées, avec un poids relatif", () => {
+    const focus = weakKeys(
+      {
+        a: { attempts: 10, errors: 5 },
+        b: { attempts: 10, errors: 1 },
+        c: { attempts: 10, errors: 0 },
+        d: { attempts: 2, errors: 2 }, // trop peu d'essais
+        " ": { attempts: 10, errors: 9 }, // l'espace n'oriente pas le choix des mots
+        e: { attempts: 10, errors: 3 },
+      },
+      2,
+    );
+    expect(focus).toEqual({ a: 1, e: 0.6 });
+  });
+
+  it("ne renvoie rien sans données fiables", () => {
+    expect(weakKeys({})).toEqual({});
+    expect(weakKeys({ a: { attempts: 10, errors: 0 } })).toEqual({});
   });
 });
