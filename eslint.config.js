@@ -38,18 +38,6 @@ export default defineConfig([
     },
   },
   {
-    // Dette connue : le moteur de frappe lit des refs pendant le rendu et
-    // enchaîne des setState dans des effets. Il sera réécrit en module pur
-    // (sans React) à l'étape « moteur + performances » du plan ; ce bloc
-    // sera alors supprimé. Ne pas ajouter d'autres fichiers ici.
-    files: ["src/hooks/useTypingEngine.ts", "src/App.tsx"],
-    rules: {
-      "react-hooks/refs": "off",
-      "react-hooks/set-state-in-effect": "off",
-      "react-hooks/exhaustive-deps": "off",
-    },
-  },
-  {
     files: ["*.config.{js,ts}"],
     languageOptions: { globals: globals.node },
   },
