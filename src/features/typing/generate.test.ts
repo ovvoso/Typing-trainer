@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { enWords, frWords } from "./words";
-import { createWeightedPicker, generateWords } from "./generate";
+import { enWords, frWords, frWordsAccents } from "./words";
+import { createWeightedPicker, generateWords, stripAccents } from "./generate";
+
+const frPlain = new Set(frWords.map(stripAccents));
 
 describe("generateWords", () => {
   it("génère exactement le nombre de mots demandé", () => {
@@ -9,7 +11,7 @@ describe("generateWords", () => {
   });
 
   it("n'utilise que les mots de la langue choisie", () => {
-    const fr = new Set(frWords);
+    const fr = frPlain;
     const en = new Set(enWords);
 
     expect(generateWords(200, { lang: "fr" }).every((w) => fr.has(w))).toBe(
@@ -68,8 +70,46 @@ describe("mode touches faibles", () => {
   });
 
   it("se comporte normalement sans touche ciblée", () => {
-    const fr = new Set(frWords);
+    const fr = frPlain;
     const words = generateWords(100, { lang: "fr", focus: {} });
     expect(words.every((w) => fr.has(w))).toBe(true);
+  });
+});
+
+describe("français accentué", () => {
+  const ACCENTED = /[^\x20-\x7e]/;
+
+  it("écrit les mots correctement quand l'option accents est active", () => {
+    const allowed = new Set([...frWords, ...frWordsAccents]);
+    const words = generateWords(2000, { lang: "fr", accents: true });
+
+    expect(words.every((w) => allowed.has(w))).toBe(true);
+    expect(words.some((w) => ACCENTED.test(w))).toBe(true);
+  });
+
+  it("retire tous les diacritiques sans l'option", () => {
+    const words = generateWords(2000, { lang: "fr", accents: false });
+    expect(words.some((w) => ACCENTED.test(w))).toBe(false);
+  });
+
+  it("stripAccents gère accents, cédilles, trémas et ligatures", () => {
+    expect(stripAccents("été")).toBe("ete");
+    expect(stripAccents("fenêtre")).toBe("fenetre");
+    expect(stripAccents("garçon")).toBe("garcon");
+    expect(stripAccents("naïf")).toBe("naif");
+    expect(stripAccents("cœur")).toBe("coeur");
+    expect(stripAccents("Œuvre")).toBe("OEuvre");
+  });
+
+  it("stocke les mots en NFC, la forme produite par le clavier", () => {
+    for (const w of [...frWords, ...frWordsAccents]) {
+      expect(w).toBe(w.normalize("NFC"));
+    }
+  });
+
+  it("n'a plus de mots français mal orthographiés connus", () => {
+    for (const wrong of ["etre", "tres", "ete", "ecole", "fenetre", "reve"]) {
+      expect(frWords).not.toContain(wrong);
+    }
   });
 });
