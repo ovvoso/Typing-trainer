@@ -108,11 +108,21 @@ function takeSample(state: EngineState, elapsedMs: number): EngineState {
     raw: wordsPerMinute(state.input.length, elapsedMs),
     errors: Math.max(0, errorsNow - state.errorsAtLastSample),
   };
-  return {
-    ...state,
-    samples: [...state.samples, sample],
-    errorsAtLastSample: errorsNow,
-  };
+  // Une seule mesure par seconde : la mesure finale peut tomber sur la même
+  // seconde (arrondie) que le dernier tic ; elle le remplace alors.
+  const last = state.samples[state.samples.length - 1];
+  const samples =
+    last && last.second >= sample.second
+      ? [
+          ...state.samples.slice(0, -1),
+          {
+            ...sample,
+            second: last.second,
+            errors: last.errors + sample.errors,
+          },
+        ]
+      : [...state.samples, sample];
+  return { ...state, samples, errorsAtLastSample: errorsNow };
 }
 
 function finish(state: EngineState, now: number): EngineState {
