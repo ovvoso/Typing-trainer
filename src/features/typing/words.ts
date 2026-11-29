@@ -87,7 +87,7 @@ export const frWords: string[] = [
   "parole",
   "premier",
   "depuis",
-  "cœur",
+  "corps",
   "moment",
   "enfant",
   "arriver",

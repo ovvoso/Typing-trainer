@@ -46,11 +46,17 @@ import {
 
 const LESSON_WORDS = 25;
 
+type Screen = "practice" | "lessons" | "stats";
+
 /** Réglages de l'entraînement libre (la leçon active est gérée à part). */
 type PracticeConfig = Omit<EngineConfig, "lesson" | "focus" | "session"> & {
   /** Mode « touches faibles » activé. */
   weakKeys: boolean;
 };
+
+function showTypingArea(screen: Screen, activeLesson: Lesson | null): boolean {
+  return screen === "practice" || activeLesson !== null;
+}
 
 export default function App() {
   const [config, setConfig] = useState<PracticeConfig>(() => ({
@@ -62,9 +68,7 @@ export default function App() {
     numbers: false,
     weakKeys: false,
   }));
-  const [screen, setScreen] = useState<"practice" | "lessons" | "stats">(
-    "practice",
-  );
+  const [screen, setScreen] = useState<Screen>("practice");
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
 
   const [history, setHistory] = useState<RunResult[]>(() => loadHistory());
@@ -204,15 +208,12 @@ export default function App() {
   const lessonPassed = activeLesson ? stats.accuracy >= PASS_ACCURACY : false;
 
   // Prochaine touche pour la surbrillance du clavier.
-  const nextChar = status !== "finished" ? target[input.length] : undefined;
-  const nextKey =
-    nextChar === undefined
-      ? null
-      : nextChar === " "
-        ? " "
-        : nextChar.toLowerCase();
+  const nextChar =
+    showTypingArea(screen, activeLesson) && status !== "finished"
+      ? (target[input.length] ?? null)
+      : null;
 
-  const showTyping = screen === "practice" || activeLesson !== null;
+  const showTyping = showTypingArea(screen, activeLesson);
 
   return (
     <div className="mx-auto flex min-h-full max-w-4xl flex-col px-6 py-8">
@@ -408,7 +409,7 @@ export default function App() {
       {/* Clavier virtuel + heatmap des erreurs */}
       <div className="mb-6 mt-4">
         <VirtualKeyboard
-          nextKey={nextKey}
+          nextChar={nextChar}
           heatmap={heatmap}
           onClear={resetHeatmap}
         />

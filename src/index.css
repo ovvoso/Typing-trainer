@@ -10,6 +10,13 @@
   --color-error: #ca4754;
   --color-error-extra: #7e2a33;
 
+  /* Couleurs des doigts sur le clavier virtuel (communes à tous les thèmes). */
+  --color-finger-pinky: #a78bfa;
+  --color-finger-ring: #60a5fa;
+  --color-finger-middle: #34d399;
+  --color-finger-index: #f59e0b;
+  --color-finger-thumb: #94a3b8;
+
   --font-mono:
     "JetBrains Mono", ui-monospace, "SFMono-Regular", "Menlo", "Consolas",
     monospace;
