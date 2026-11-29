@@ -74,31 +74,8 @@ export function DailyGoal({ summary, goalMinutes, onSetGoal }: Props) {
             Temps de frappe à atteindre chaque jour, en entraînement libre ou en
             leçon.
           </p>
-          <div
-            role="radiogroup"
-            aria-label="Minutes par jour"
-            className="mt-3 grid grid-cols-4 gap-1"
-          >
-            {GOAL_CHOICES.map((choice) => {
-              const active = choice === goalMinutes;
-              return (
-                <button
-                  key={choice}
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => {
-                    onSetGoal(choice);
-                  }}
-                  className={`rounded-md py-1.5 transition-colors ${
-                    active
-                      ? "bg-bg text-accent"
-                      : "text-subtle hover:bg-bg hover:text-text"
-                  }`}
-                >
-                  {choice} min
-                </button>
-              );
-            })}
+          <div className="mt-3">
+            <GoalChoices value={goalMinutes} onChange={onSetGoal} />
           </div>
           <p className="mt-3 text-xs text-subtle">
             {summary.streak > 0
@@ -107,6 +84,43 @@ export function DailyGoal({ summary, goalMinutes, onSetGoal }: Props) {
           </p>
         </div>
       )}
+    </div>
+  );
+}
+
+interface ChoicesProps {
+  value: GoalMinutes;
+  onChange: (minutes: GoalMinutes) => void;
+}
+
+/** Choix de l'objectif quotidien (menu de l'en-tête et page Réglages). */
+export function GoalChoices({ value, onChange }: ChoicesProps) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Minutes par jour"
+      className="grid grid-cols-4 gap-1"
+    >
+      {GOAL_CHOICES.map((choice) => {
+        const active = choice === value;
+        return (
+          <button
+            key={choice}
+            role="radio"
+            aria-checked={active}
+            onClick={() => {
+              onChange(choice);
+            }}
+            className={`rounded-md py-1.5 text-sm whitespace-nowrap transition-colors ${
+              active
+                ? "bg-bg text-accent"
+                : "text-subtle hover:bg-bg hover:text-text"
+            }`}
+          >
+            {choice} min
+          </button>
+        );
+      })}
     </div>
   );
 }

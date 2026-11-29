@@ -14,7 +14,6 @@ interface Props {
   /** Prochain caractère à taper (tel qu'il apparaît dans le texte). */
   nextChar: string | null;
   heatmap: Heatmap;
-  onClear?: () => void;
   layout?: Layout;
 }
 
@@ -74,11 +73,8 @@ function hintFor(char: string | null, layout: Layout): string | null {
 export const VirtualKeyboard = memo(function VirtualKeyboard({
   nextChar,
   heatmap,
-  onClear,
   layout = AZERTY,
 }: Props) {
-  const hasData = Object.keys(heatmap).length > 0;
-
   // Stats par touche, recalculées seulement quand la heatmap change.
   const stats = useMemo(() => {
     const map = new Map<string, KeyStat>();
@@ -147,15 +143,6 @@ export const VirtualKeyboard = memo(function VirtualKeyboard({
       >
         {hint}
       </p>
-
-      {onClear && hasData && (
-        <button
-          onClick={onClear}
-          className="self-center text-xs text-muted transition-colors hover:text-error"
-        >
-          réinitialiser la heatmap
-        </button>
-      )}
     </div>
   );
 });

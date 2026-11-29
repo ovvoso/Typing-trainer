@@ -94,6 +94,8 @@ function configKey(config: EngineConfig): string {
 export function useTypingEngine(
   config: EngineConfig,
   handlers?: EngineHandlers,
+  /** `false` quand la zone de frappe n'est pas affichée : le clavier est ignoré. */
+  active = true,
 ) {
   const [store] = useState(() =>
     createEngineStore(
@@ -103,9 +105,9 @@ export function useTypingEngine(
   const state = useSyncExternalStore(store.subscribe, store.getState);
 
   // Dernières valeurs des props, lues par les gestionnaires d'événements.
-  const latest = useRef({ config, handlers });
+  const latest = useRef({ config, handlers, active });
   useLayoutEffect(() => {
-    latest.current = { config, handlers };
+    latest.current = { config, handlers, active };
   });
 
   const send = useCallback(
@@ -138,6 +140,11 @@ export function useTypingEngine(
     reset();
   }, [key, reset]);
 
+  // Zone de frappe masquée (autre onglet) : la partie en cours est abandonnée.
+  useLayoutEffect(() => {
+    if (!active) reset();
+  }, [active, reset]);
+
   // Horloge : un tic par seconde écoulée depuis le début de la partie.
   const { status, startedAt } = state;
   useEffect(() => {
@@ -160,6 +167,7 @@ export function useTypingEngine(
   // Clavier.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (!latest.current.active) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const current = store.getState();
       if (current.status === "finished") return;
