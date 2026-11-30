@@ -31,7 +31,14 @@ export function AccountCard({ state, sendCode, verifyCode, signOut }: Props) {
         <p className="text-sm text-subtle">Chargement du compte…</p>
       )}
       {state.status === "signedOut" && (
-        <SignInForm sendCode={sendCode} verifyCode={verifyCode} />
+        <>
+          {state.error && (
+            <p role="alert" className="text-sm text-error">
+              {state.error}
+            </p>
+          )}
+          <SignInForm sendCode={sendCode} verifyCode={verifyCode} />
+        </>
       )}
       {state.status === "signedIn" && (
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -115,7 +122,7 @@ function SignInForm({
             className={`${INPUT} min-w-56 flex-1`}
           />
           <button type="submit" disabled={busy} className={PRIMARY}>
-            {busy ? "Envoi…" : "Recevoir un code"}
+            {busy ? "Envoi…" : "Recevoir un e-mail"}
           </button>
         </form>
       ) : (
@@ -126,8 +133,10 @@ function SignInForm({
           className="flex flex-col gap-2"
         >
           <p className="text-sm text-subtle">
-            Code envoyé à <span className="text-text">{email}</span>. Il peut
-            mettre une minute à arriver (pense aux indésirables).
+            E-mail envoyé à <span className="text-text">{email}</span> (il peut
+            mettre une minute à arriver, pense aux indésirables). Clique sur le
+            lien qu'il contient depuis cet appareil, ou entre le code s'il y en
+            a un.
           </p>
           <div className="flex flex-wrap gap-2">
             <label htmlFor="account-code" className="sr-only">

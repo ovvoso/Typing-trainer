@@ -1,0 +1,36 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { clearAuthCallback, readAuthCallback } from "./client";
+
+function visit(path: string) {
+  window.history.replaceState(null, "", path);
+}
+
+describe("retour d'un lien de connexion", () => {
+  afterEach(() => {
+    visit("/");
+  });
+
+  it("ignore une adresse normale et la navigation par fragment", () => {
+    visit("/#/reglages");
+    expect(readAuthCallback()).toBeNull();
+  });
+
+  it("détecte le code du flux PKCE", () => {
+    visit("/?code=abc#/reglages");
+    expect(readAuthCallback()).toEqual({ error: null });
+  });
+
+  it("récupère l'erreur (requête ou fragment)", () => {
+    visit("/?error=access_denied&error_description=Link+expired");
+    expect(readAuthCallback()).toEqual({ error: "Link expired" });
+    visit("/#error=access_denied&error_description=Other");
+    expect(readAuthCallback()).toEqual({ error: "Other" });
+  });
+
+  it("nettoie l'adresse en gardant l'onglet", () => {
+    visit("/?code=abc&keep=1#/reglages");
+    clearAuthCallback();
+    expect(window.location.search).toBe("?keep=1");
+    expect(window.location.hash).toBe("#/reglages");
+  });
+});
