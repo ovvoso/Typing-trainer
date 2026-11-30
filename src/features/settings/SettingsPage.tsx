@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Card } from "../../shared/ui/Card";
 import { PageHeader } from "../../shared/ui/PageHeader";
 import { Switch } from "../../shared/ui/Switch";
+import { AccountCard } from "../account/AccountCard";
+import type { useAccount } from "../account/useAccount";
 import { GoalChoices } from "../goals/DailyGoal";
 import type { GoalMinutes } from "../goals/daily";
 import { useInstallPrompt } from "../pwa/useInstallPrompt";
@@ -9,6 +11,7 @@ import { ThemeGrid } from "./ThemeGrid";
 import type { Theme } from "./themes";
 
 interface Props {
+  account: ReturnType<typeof useAccount>;
   theme: Theme;
   onSelectTheme: (id: string) => void;
   sound: boolean;
@@ -22,6 +25,7 @@ interface Props {
 }
 
 export function SettingsPage({
+  account,
   theme,
   onSelectTheme,
   sound,
@@ -37,8 +41,10 @@ export function SettingsPage({
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Réglages"
-        description="Tout est enregistré sur cet appareil, aucun compte n'est nécessaire."
+        description="Compte, apparence, objectif du jour, son et données."
       />
+
+      <AccountCard {...account} />
 
       <Card
         title="Apparence"

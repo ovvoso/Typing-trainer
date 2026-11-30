@@ -50,6 +50,20 @@ export function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
+/**
+ * Accès brut, pour une bibliothèque qui gère elle-même ses données (ex. la
+ * session de connexion) : mêmes protections, sous le préfixe `frappe.`.
+ */
+export const rawStorage = {
+  getItem: (name: string): string | null => readRaw(PREFIX + name),
+  setItem: (name: string, value: string): void => {
+    writeRaw(PREFIX + name, value);
+  },
+  removeItem: (name: string): void => {
+    removeRaw(PREFIX + name);
+  },
+};
+
 // ---------------------------------------------------------------------------
 // Collections versionnées
 // ---------------------------------------------------------------------------

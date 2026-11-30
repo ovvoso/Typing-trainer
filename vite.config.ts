@@ -43,10 +43,32 @@ export default defineConfig({
         // Tout le nécessaire est mis en cache à l'installation : l'app
         // fonctionne ensuite sans connexion.
         globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
+        // La bibliothèque des comptes n'est pas préchargée : elle n'est
+        // téléchargée (puis gardée en cache) qu'à la première connexion.
+        globIgnores: ["**/supabase-*.js"],
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/supabase-[\w-]+\.js$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "account-lib",
+              expiration: { maxEntries: 2 },
+            },
+          },
+        ],
         cleanupOutdatedCaches: true,
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        // Nom stable pour le morceau chargé à la demande (voir globIgnores).
+        manualChunks: (id) =>
+          id.includes("node_modules/@supabase/") ? "supabase" : undefined,
+      },
+    },
+  },
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
