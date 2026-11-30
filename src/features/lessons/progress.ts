@@ -75,3 +75,25 @@ export function nextLesson(current: Lesson): Lesson | null {
   const i = lessons.findIndex((l) => l.id === current.id);
   return i >= 0 && i < lessons.length - 1 ? (lessons[i + 1] ?? null) : null;
 }
+
+/**
+ * Fusion de deux progressions (ex. deux appareils) : une leçon validée le
+ * reste, et on garde les meilleurs scores. Commutative et idempotente.
+ */
+export function mergeProgress(
+  a: Readonly<LessonProgress>,
+  b: Readonly<LessonProgress>,
+): LessonProgress {
+  const out: LessonProgress = { ...a };
+  for (const [id, stat] of Object.entries(b)) {
+    const cur = out[id];
+    out[id] = cur
+      ? {
+          passed: cur.passed || stat.passed,
+          bestWpm: Math.max(cur.bestWpm, stat.bestWpm),
+          bestAcc: Math.max(cur.bestAcc, stat.bestAcc),
+        }
+      : stat;
+  }
+  return out;
+}

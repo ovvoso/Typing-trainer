@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { deviceId } from "../../shared/id";
 import {
   addPractice,
   dayKey,
   DAYS_KEPT,
   DEFAULT_GOAL,
   loadDaily,
+  mergeDaily,
   setGoal,
   summarize,
   type DailyState,
@@ -17,7 +19,11 @@ function noon(year: number, month: number, day: number): number {
   return new Date(year, month - 1, day, 12).getTime();
 }
 
-const empty = (): DailyState => ({ goalMinutes: DEFAULT_GOAL, days: {} });
+const empty = (): DailyState => ({
+  goalMinutes: DEFAULT_GOAL,
+  goalUpdatedAt: 0,
+  days: {},
+});
 
 beforeEach(() => {
   localStorage.clear();
@@ -72,11 +78,12 @@ describe("addPractice", () => {
 });
 
 describe("série", () => {
-  const met = { ms: 10 * MINUTE, met: true };
+  const met = { ms: { pc: 10 * MINUTE }, met: true };
 
   it("compte les jours consécutifs jusqu'à aujourd'hui", () => {
     const state: DailyState = {
       goalMinutes: 10,
+      goalUpdatedAt: 0,
       days: { "2026-03-08": met, "2026-03-09": met, "2026-03-10": met },
     };
     expect(summarize(state, noon(2026, 3, 10)).streak).toBe(3);
@@ -85,6 +92,7 @@ describe("série", () => {
   it("reste en cours tant que la journée n'est pas finie", () => {
     const state: DailyState = {
       goalMinutes: 10,
+      goalUpdatedAt: 0,
       days: { "2026-03-08": met, "2026-03-09": met },
     };
     expect(summarize(state, noon(2026, 3, 10)).streak).toBe(2);
@@ -93,9 +101,10 @@ describe("série", () => {
   it("est cassée par un jour manqué", () => {
     const state: DailyState = {
       goalMinutes: 10,
+      goalUpdatedAt: 0,
       days: {
         "2026-03-07": met,
-        "2026-03-08": { ms: MINUTE, met: false },
+        "2026-03-08": { ms: { pc: MINUTE }, met: false },
         "2026-03-09": met,
       },
     };
@@ -106,6 +115,7 @@ describe("série", () => {
   it("traverse les changements de mois et d'année", () => {
     const state: DailyState = {
       goalMinutes: 10,
+      goalUpdatedAt: 0,
       days: { "2025-12-31": met, "2026-01-01": met },
     };
     expect(summarize(state, noon(2026, 1, 1)).streak).toBe(2);
@@ -127,7 +137,7 @@ describe("setGoal", () => {
 });
 
 describe("chargement", () => {
-  it("ignore les jours abîmés et un objectif inconnu", () => {
+  it("migre la version 1 : compteur attribué à cet appareil", () => {
     localStorage.setItem(
       "frappe.daily",
       JSON.stringify({
@@ -144,6 +154,46 @@ describe("chargement", () => {
     );
     const state = loadDaily();
     expect(state.goalMinutes).toBe(DEFAULT_GOAL);
-    expect(Object.keys(state.days)).toEqual(["2026-03-10"]);
+    expect(state.goalUpdatedAt).toBe(0);
+    expect(state.days).toEqual({
+      "2026-03-10": { ms: { [deviceId()]: 1000 }, met: false },
+    });
+  });
+});
+
+describe("fusion entre appareils", () => {
+  const pc: DailyState = {
+    goalMinutes: 10,
+    goalUpdatedAt: 100,
+    days: {
+      "2026-03-10": { ms: { pc: 4 * MINUTE }, met: false },
+      "2026-03-09": { ms: { pc: 10 * MINUTE }, met: true },
+    },
+  };
+  const web: DailyState = {
+    goalMinutes: 15,
+    goalUpdatedAt: 200,
+    days: {
+      // Le web connaît une version plus ancienne du compteur du PC.
+      "2026-03-10": { ms: { pc: 2 * MINUTE, web: 3 * MINUTE }, met: false },
+    },
+  };
+
+  it("additionne les appareils sans compter deux fois", () => {
+    const merged = mergeDaily(pc, web);
+    expect(summarize(merged, noon(2026, 3, 10)).todayMs).toBe(7 * MINUTE);
+    expect(merged.days["2026-03-09"]?.met).toBe(true);
+  });
+
+  it("garde l'objectif choisi le plus récemment", () => {
+    expect(mergeDaily(pc, web).goalMinutes).toBe(15);
+    expect(mergeDaily(web, pc).goalMinutes).toBe(15);
+  });
+
+  it("est commutative et idempotente", () => {
+    const merged = mergeDaily(pc, web);
+    expect(mergeDaily(web, pc)).toEqual(merged);
+    expect(mergeDaily(merged, web)).toEqual(merged);
+    expect(mergeDaily(merged, merged)).toEqual(merged);
   });
 });

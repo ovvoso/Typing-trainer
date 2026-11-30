@@ -4,13 +4,16 @@ import {
   clearHistory,
   compareRun,
   loadHistory,
+  mergeHistory,
   saveRun,
+  type HistoryState,
   type RunResult,
 } from "./history";
 
-function run(wpm: number): RunResult {
+function run(wpm: number, date = 0, id = `r${wpm}-${date}`): RunResult {
   return {
-    date: 0,
+    id,
+    date,
     mode: "time",
     amount: 30,
     wpm,
@@ -21,18 +24,35 @@ function run(wpm: number): RunResult {
   };
 }
 
+/** Partie au format de la version 1 (sans identifiant). */
+function legacyRun(wpm: number, date: number): Omit<RunResult, "id"> {
+  const rest: Partial<RunResult> = { ...run(wpm, date) };
+  delete rest.id;
+  return rest as Omit<RunResult, "id">;
+}
+
+const empty = (): HistoryState => ({ runs: [], clearedAt: 0 });
+
 describe("historique", () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
   it("conserve uniquement les 100 dernières parties", () => {
-    for (let i = 0; i < 105; i++) saveRun(run(i));
-    const history = loadHistory();
+    let state = empty();
+    for (let i = 0; i < 105; i++) state = saveRun(state, run(i, i));
+    const { runs } = loadHistory();
 
-    expect(history).toHaveLength(100);
-    expect(history[0]?.wpm).toBe(5);
-    expect(history[99]?.wpm).toBe(104);
+    expect(runs).toHaveLength(100);
+    expect(runs[0]?.wpm).toBe(5);
+    expect(runs[99]?.wpm).toBe(104);
+  });
+
+  it("donne un identifiant unique à chaque partie", () => {
+    const state = saveRun(saveRun(empty(), run(40)), run(40));
+    const [a, b] = state.runs;
+    expect(a?.id).toBeTruthy();
+    expect(a?.id).not.toBe(b?.id);
   });
 
   it("calcule le record de vitesse", () => {
@@ -40,10 +60,10 @@ describe("historique", () => {
     expect(bestWpm([run(40), run(72), run(55)])).toBe(72);
   });
 
-  it("efface l'historique", () => {
-    saveRun(run(10));
-    expect(clearHistory()).toEqual([]);
-    expect(loadHistory()).toEqual([]);
+  it("efface l'historique en retenant la date", () => {
+    saveRun(empty(), run(10));
+    expect(clearHistory(500)).toEqual({ runs: [], clearedAt: 500 });
+    expect(loadHistory()).toEqual({ runs: [], clearedAt: 500 });
   });
 });
 
@@ -52,18 +72,48 @@ describe("historique : stockage", () => {
     localStorage.clear();
   });
 
-  it("reprend l'historique enregistré par l'ancienne version", () => {
-    localStorage.setItem("frappe.history.v1", JSON.stringify([run(42)]));
-    expect(loadHistory()).toEqual([run(42)]);
+  it("reprend l'historique de l'ancienne version avec des identifiants stables", () => {
+    const legacy = legacyRun(42, 1000);
+    localStorage.setItem("frappe.history.v1", JSON.stringify([legacy]));
+    const first = loadHistory();
+    expect(first.runs).toHaveLength(1);
+    expect(first.runs[0]).toMatchObject({ wpm: 42, date: 1000 });
+    expect(first.runs[0]?.id).toBe("v1-1000-time-30-42");
     expect(localStorage.getItem("frappe.history.v1")).toBeNull();
+    expect(loadHistory()).toEqual(first);
   });
 
-  it("écarte les entrées abîmées sans perdre les autres", () => {
+  it("migre le format version 1 enveloppé", () => {
+    const legacy = legacyRun(30, 7);
     localStorage.setItem(
       "frappe.history",
-      JSON.stringify({ version: 1, data: [run(30), { wpm: "?" }, null] }),
+      JSON.stringify({ version: 1, data: [legacy, { wpm: "?" }, null] }),
     );
-    expect(loadHistory()).toEqual([run(30)]);
+    const { runs } = loadHistory();
+    expect(runs.map((r) => r.wpm)).toEqual([30]);
+  });
+});
+
+describe("fusion des historiques", () => {
+  const a: HistoryState = { runs: [run(40, 1), run(50, 3)], clearedAt: 0 };
+  const b: HistoryState = { runs: [run(45, 2), run(50, 3)], clearedAt: 0 };
+
+  it("réunit les parties sans doublon, dans l'ordre", () => {
+    expect(mergeHistory(a, b).runs.map((r) => r.wpm)).toEqual([40, 45, 50]);
+  });
+
+  it("est commutative et idempotente", () => {
+    const ab = mergeHistory(a, b);
+    expect(mergeHistory(b, a)).toEqual(ab);
+    expect(mergeHistory(ab, b)).toEqual(ab);
+    expect(mergeHistory(ab, ab)).toEqual(ab);
+  });
+
+  it("n'annule pas un effacement fait sur un autre appareil", () => {
+    const cleared: HistoryState = { runs: [run(60, 5)], clearedAt: 4 };
+    const merged = mergeHistory(a, cleared);
+    expect(merged.runs.map((r) => r.wpm)).toEqual([60]);
+    expect(merged.clearedAt).toBe(4);
   });
 });
 

@@ -24,8 +24,8 @@ import {
   loadHistory,
   saveRun,
   compareRun,
+  type HistoryState,
   type RunComparison,
-  type RunResult,
 } from "../features/stats/history";
 import { StatsPage } from "../features/stats/StatsPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
@@ -33,8 +33,9 @@ import { useTheme } from "../features/settings/useTheme";
 import { VirtualKeyboard } from "../features/keyboard/VirtualKeyboard";
 import {
   clearHeatmap,
+  heatmapTotals,
   loadHeatmap,
-  mergeHeatmap,
+  recordKeyStats,
   weakKeys,
 } from "../features/keyboard/heatmap";
 import { useSound } from "../features/settings/useSound";
@@ -86,10 +87,15 @@ export default function App() {
     if (route !== "lessons") setActiveLesson(null);
   }
 
-  const [history, setHistory] = useState<RunResult[]>(() => loadHistory());
+  const [historyState, setHistoryState] = useState<HistoryState>(() =>
+    loadHistory(),
+  );
+  const history = historyState.runs;
   // Comparaison de la dernière partie avec les précédentes (écran de fin).
   const [comparison, setComparison] = useState<RunComparison | null>(null);
-  const [heatmap, setHeatmap] = useState(() => loadHeatmap());
+  const [heatmapState, setHeatmapState] = useState(() => loadHeatmap());
+  // Carte cumulée de tous les appareils (recalculée seulement si elle change).
+  const heatmap = useMemo(() => heatmapTotals(heatmapState), [heatmapState]);
   const [progress, setProgress] = useState(() => loadProgress());
   const focusKeys = useMemo(() => weakKeys(heatmap), [heatmap]);
   const [daily, setDaily] = useState(() => loadDaily());
@@ -137,15 +143,15 @@ export default function App() {
       };
 
   const resetHeatmap = useCallback(() => {
-    setHeatmap(clearHeatmap());
+    setHeatmapState(clearHeatmap(Date.now()));
   }, []);
 
   // Enregistrement des résultats, une seule fois, à la fin de la partie.
   const handleFinish = (finished: EngineState) => {
     const result = selectStats(finished);
-    setHeatmap((prev) => mergeHeatmap(prev, finished.keyStats));
-
     const now = Date.now();
+    setHeatmapState((prev) => recordKeyStats(prev, finished.keyStats, now));
+
     const practiced =
       finished.startedAt !== null && finished.finishedAt !== null
         ? finished.finishedAt - finished.startedAt
@@ -172,8 +178,8 @@ export default function App() {
         ),
       );
     } else {
-      const run: RunResult = {
-        date: Date.now(),
+      const run = {
+        date: now,
         mode: config.mode,
         amount: config.amount,
         wpm: result.wpm,
@@ -183,7 +189,7 @@ export default function App() {
         errors: result.incorrectChars,
       };
       setComparison(compareRun(history, run));
-      setHistory(saveRun(run));
+      setHistoryState(saveRun(historyState, run));
     }
   };
 
@@ -356,7 +362,7 @@ export default function App() {
             onSetGoal={changeGoal}
             hasHistory={history.length > 0}
             onResetHistory={() => {
-              setHistory(clearHistory());
+              setHistoryState(clearHistory(Date.now()));
             }}
             hasHeatmap={Object.keys(heatmap).length > 0}
             onResetHeatmap={resetHeatmap}

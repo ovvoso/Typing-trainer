@@ -68,6 +68,7 @@ src/
     pwa/                installation de l'app, mises à jour du service worker
     settings/           page Réglages : thèmes, son, objectif, données
   shared/storage.ts     seul accès à localStorage (données versionnées et migrées)
+  shared/id.ts          identifiants uniques et identifiant de l'appareil
   shared/usePopover.ts  menus déroulants (fermeture au clic extérieur / Échap)
   shared/ui/            composants d'interface communs (titre de page, carte, interrupteur…)
 ```
@@ -76,4 +77,10 @@ Règles :
 
 - Le moteur de frappe (`features/typing/engine.ts`) ne dépend ni de React ni du DOM.
 - Aucun accès direct à `localStorage` en dehors de `shared/storage.ts`.
+- Données prêtes pour la synchronisation entre appareils : chaque collection a
+  une fonction de fusion commutative et idempotente (`mergeHistory`,
+  `mergeProgress`, `mergeDaily`, `mergeHeatmaps`). Les parties ont un
+  identifiant unique ; les compteurs (temps du jour, erreurs par touche) sont
+  tenus par appareil, pour ne jamais compter deux fois la même frappe ; un
+  effacement est daté pour ne pas être annulé par un autre appareil.
 - Chaque module pur a ses tests à côté de lui (`*.test.ts`).
