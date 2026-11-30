@@ -51,6 +51,25 @@ Les icônes de `public/` ont été générées depuis `public/icon.svg` avec
 [@vite-pwa/assets-generator](https://vite-pwa-org.netlify.app/assets-generator/)
 (préréglage `minimal-2023`, fond `#0f1114` pour les icônes masquables).
 
+## Comptes (facultatif)
+
+La connexion utilise [Supabase Auth](https://supabase.com/docs/guides/auth)
+par code à usage unique envoyé par e-mail (pas de mot de passe ; fonctionne
+aussi dans l'app installée). Sans configuration, les comptes sont désactivés et
+l'app fonctionne sur l'appareil seul.
+
+Copier `.env.example` en `.env` et renseigner :
+
+- `VITE_SUPABASE_URL` : adresse du projet (`https://xxxx.supabase.co`) ;
+- `VITE_SUPABASE_PUBLISHABLE_KEY` : clé publique (« publishable »).
+
+Ces deux valeurs sont publiques par conception (la sécurité repose sur les
+règles d'accès de la base). En production, elles sont définies dans les
+variables d'environnement de Cloudflare Pages.
+
+La bibliothèque Supabase est chargée à la demande, seulement si l'utilisateur
+se connecte : le premier écran n'est pas alourdi.
+
 ## Architecture
 
 ```
@@ -64,6 +83,7 @@ src/
     lessons/            catalogue des leçons, progression, liste
     stats/              historique des parties, page de statistiques
     keyboard/           clavier virtuel et heatmap des erreurs
+    account/            compte : connexion par code e-mail (Supabase, chargé à la demande)
     goals/              objectif du jour et série de jours
     pwa/                installation de l'app, mises à jour du service worker
     settings/           page Réglages : thèmes, son, objectif, données

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Header } from "./Header";
 import { UpdateToast } from "../features/pwa/UpdateToast";
+import { AccountChip } from "../features/account/AccountChip";
+import { useAccount } from "../features/account/useAccount";
 import { useRoute, type Route } from "./routes";
 import {
   useTypingEngine,
@@ -112,6 +114,7 @@ export default function App() {
   );
   const { theme, selectTheme } = useTheme();
   const sound = useSound();
+  const account = useAccount();
 
   const typingVisible =
     route === "practice" || (route === "lessons" && activeLesson !== null);
@@ -328,11 +331,14 @@ export default function App() {
       <Header
         route={route}
         aside={
-          <DailyGoal
-            summary={dailySummary}
-            goalMinutes={daily.goalMinutes}
-            onSetGoal={changeGoal}
-          />
+          <div className="flex items-center gap-2">
+            <DailyGoal
+              summary={dailySummary}
+              goalMinutes={daily.goalMinutes}
+              onSetGoal={changeGoal}
+            />
+            <AccountChip state={account.state} />
+          </div>
         }
       />
 
@@ -354,6 +360,7 @@ export default function App() {
 
         {route === "settings" && (
           <SettingsPage
+            account={account}
             theme={theme}
             onSelectTheme={selectTheme}
             sound={sound.enabled}
