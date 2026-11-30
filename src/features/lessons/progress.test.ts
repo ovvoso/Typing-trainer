@@ -3,6 +3,7 @@ import { lessons } from "./catalog";
 import {
   isUnlocked,
   loadProgress,
+  mergeProgress,
   nextLesson,
   saveLessonResult,
 } from "./progress";
@@ -38,5 +39,30 @@ describe("progression des leçons", () => {
 
     expect(nextLesson(first)).toBe(second);
     expect(nextLesson(last)).toBeNull();
+  });
+});
+
+describe("fusion des progressions", () => {
+  const a = {
+    l1: { passed: true, bestWpm: 30, bestAcc: 92 },
+    l2: { passed: false, bestWpm: 25, bestAcc: 80 },
+  };
+  const b = {
+    l2: { passed: true, bestWpm: 22, bestAcc: 95 },
+    l3: { passed: false, bestWpm: 10, bestAcc: 70 },
+  };
+
+  it("garde les validations et les meilleurs scores", () => {
+    expect(mergeProgress(a, b)).toEqual({
+      l1: { passed: true, bestWpm: 30, bestAcc: 92 },
+      l2: { passed: true, bestWpm: 25, bestAcc: 95 },
+      l3: { passed: false, bestWpm: 10, bestAcc: 70 },
+    });
+  });
+
+  it("est commutative et idempotente", () => {
+    const merged = mergeProgress(a, b);
+    expect(mergeProgress(b, a)).toEqual(merged);
+    expect(mergeProgress(merged, b)).toEqual(merged);
   });
 });
