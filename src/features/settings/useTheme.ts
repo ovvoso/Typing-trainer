@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPreference } from "../../shared/storage";
-import { DEFAULT_THEME_ID, findTheme, type Theme } from "./themes";
+import { DEFAULT_THEME_ID, findTheme, xpInk, type Theme } from "./themes";
 
 const themePreference = createPreference(
   "theme",
@@ -22,6 +22,7 @@ function applyTheme(theme: Theme) {
   s.setProperty("--color-on-accent", c.onAccent);
   s.setProperty("--color-error", c.error);
   s.setProperty("--color-error-extra", c.errorExtra);
+  s.setProperty("--color-xp-ink", xpInk(theme.scheme));
   document.documentElement.style.colorScheme = theme.scheme;
   // Barre d'état du navigateur et de l'app installée.
   document

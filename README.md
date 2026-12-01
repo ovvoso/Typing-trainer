@@ -110,6 +110,22 @@ suppression du compte par l'utilisateur sont créés par
 [`supabase/migrations/20261201020000_profiles.sql`](supabase/migrations/20261201020000_profiles.sql)
 (à exécuter aussi dans le SQL Editor).
 
+L'XP et les quêtes du jour ajoutent la colonne `rewards` :
+[`supabase/migrations/20261201030000_rewards.sql`](supabase/migrations/20261201030000_rewards.sql).
+Tant qu'elle n'existe pas, la synchro continue sans elle (l'XP reste sur
+l'appareil).
+
+## XP et quêtes
+
+- Chaque partie rapporte de l'XP : leçon validée 10, plus 5 par étoile, plus
+  10 la première fois et pour un contrôle (3 si elle est ratée) ; entraînement
+  1 XP pour 20 caractères justes (40 au plus).
+- Trois quêtes par jour, dont une d'XP, tirées d'après la date : tous les
+  appareils proposent les mêmes. Chaque quête terminée rapporte 10 à 20 XP.
+- Niveaux : 50 XP pour le niveau 2, puis 25 de plus à chaque niveau.
+- Compteurs par jour et par appareil, qui ne font qu'augmenter : la fusion
+  prend le maximum de chacun, l'XP totale se recalcule.
+
 ## Design
 
 - **Polices** auto-hébergées ([Fontsource](https://fontsource.org)) : Nunito
@@ -140,6 +156,7 @@ src/
     onboarding/         écran d'accueil de la première visite
     sync/               données de progression partagées et synchronisation avec le compte
     goals/              objectif du jour et série de jours
+    rewards/            XP, quêtes du jour et niveaux
     pwa/                installation de l'app, mises à jour du service worker
     settings/           page Réglages : thèmes, son, objectif, données
   shared/storage.ts     seul accès à localStorage (données versionnées et migrées)

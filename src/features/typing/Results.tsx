@@ -10,6 +10,8 @@ import {
   TrendingUp,
   Trophy,
 } from "lucide-react";
+import { EarnedRewards } from "../rewards/Quests";
+import type { PlayRewards } from "../rewards/rewards";
 import { Button } from "../../shared/ui/Button";
 import { Stat } from "../../shared/ui/Stat";
 import type { RunComparison } from "../stats/history";
@@ -29,6 +31,8 @@ interface Props {
   keyStats: KeyStats;
   /** Série en cours si cette partie vient de valider l'objectif du jour. */
   goalReachedStreak: number | null;
+  /** XP gagnée et quêtes terminées par cette partie. */
+  rewards: PlayRewards | null;
   onRestart: () => void;
 }
 
@@ -49,6 +53,7 @@ export function Results({
   comparison,
   keyStats,
   goalReachedStreak,
+  rewards,
   onRestart,
 }: Props) {
   const regularity = useMemo(() => consistency(samples), [samples]);
@@ -58,6 +63,7 @@ export function Results({
 
   return (
     <div className="flex flex-col gap-6">
+      {rewards && <EarnedRewards rewards={rewards} />}
       <div className="grid gap-4 md:grid-cols-[auto_1fr] md:items-center">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-1">
           <BigMetric

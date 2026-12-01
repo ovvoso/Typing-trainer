@@ -26,6 +26,8 @@
   --color-info: #1cb0f6;
   --color-streak: #ff9600;
   --color-purple: #ce82ff;
+  /** Texte de l'XP : violet lisible sur le fond du thème (voir useTheme). */
+  --color-xp-ink: #dcaaff;
   --color-pink: #ff86d0;
   --color-red: #ff4b4b;
   --color-teal: #2bd2bc;

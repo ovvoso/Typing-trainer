@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Flame, Target } from "lucide-react";
 import { Card } from "../../shared/ui/Card";
 import { Segmented } from "../../shared/ui/Segmented";
@@ -90,7 +91,18 @@ export function GoalChoices({
 }
 
 /** Indicateur compact (barre du haut) : série et objectif, avec un menu. */
-export function DailyGoalButton({ summary, goalMinutes, onSetGoal }: Props) {
+export function DailyGoalButton({
+  summary,
+  goalMinutes,
+  onSetGoal,
+  badge,
+  children,
+}: Props & {
+  /** Indicateur affiché avant la série (ex. XP). */
+  badge?: ReactNode;
+  /** Contenu ajouté sous l'objectif dans le menu (ex. quêtes). */
+  children?: ReactNode;
+}) {
   const { open, setOpen, ref } = usePopover<HTMLDivElement>();
   const done = Math.min(minutes(summary.todayMs), goalMinutes);
   const label = summary.metToday
@@ -109,6 +121,7 @@ export function DailyGoalButton({ summary, goalMinutes, onSetGoal }: Props) {
         aria-expanded={open}
         className="flex min-h-11 items-center gap-3 rounded-2xl px-3 transition-colors hover:bg-surface"
       >
+        {badge}
         <StreakBadge streak={summary.streak} />
         <span className="flex items-center gap-1.5 font-black tabular-nums">
           <GoalRing ratio={summary.ratio} size={22} />
@@ -124,12 +137,13 @@ export function DailyGoalButton({ summary, goalMinutes, onSetGoal }: Props) {
         <div
           role="dialog"
           aria-label="Objectif du jour"
-          className="absolute right-0 z-30 mt-2 w-80 rounded-3xl border-2 border-border bg-surface p-5 shadow-2xl"
+          className="absolute right-0 z-30 mt-2 max-h-[calc(100dvh-5rem)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-3xl border-2 border-border bg-surface p-5 shadow-2xl"
         >
           <GoalSummary summary={summary} goalMinutes={goalMinutes} />
           <div className="mt-4">
             <GoalChoices value={goalMinutes} onChange={onSetGoal} />
           </div>
+          {children}
         </div>
       )}
     </div>

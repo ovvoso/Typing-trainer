@@ -20,6 +20,7 @@ import { List, ListRow } from "../../shared/ui/List";
 import { Stat } from "../../shared/ui/Stat";
 import type { LessonProgress } from "../lessons/progress";
 import { bestWpm, type RunResult } from "../stats/history";
+import { LevelCard } from "../rewards/LevelCard";
 import { SyncStatusLine } from "../sync/SyncStatusLine";
 import { Avatar } from "./Avatar";
 import {
@@ -45,6 +46,7 @@ interface Props {
   progress: LessonProgress;
   history: readonly RunResult[];
   streak: number;
+  xp: number;
 }
 
 const INPUT =
@@ -61,7 +63,7 @@ function explain(error: unknown): string {
 }
 
 /** Page Profil : connexion, ou photo, nom, chiffres clés et sécurité du compte. */
-export function ProfilePage({ account, progress, history, streak }: Props) {
+export function ProfilePage({ account, progress, history, streak, xp }: Props) {
   const { state } = account;
 
   if (state.status === "signedIn") {
@@ -75,6 +77,7 @@ export function ProfilePage({ account, progress, history, streak }: Props) {
         progress={progress}
         history={history}
         streak={streak}
+        xp={xp}
       />
     );
   }
@@ -134,6 +137,7 @@ function SignedInProfile({
   progress,
   history,
   streak,
+  xp,
 }: {
   state: SignedIn;
   account: Account;
@@ -141,6 +145,7 @@ function SignedInProfile({
   progress: LessonProgress;
   history: readonly RunResult[];
   streak: number;
+  xp: number;
 }) {
   const stats = Object.values(progress);
   const stars = stats.reduce((sum, s) => sum + s.stars, 0);
@@ -182,6 +187,8 @@ function SignedInProfile({
       )}
 
       <ProfileHeader state={state} />
+
+      <LevelCard xp={xp} />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat

@@ -7,8 +7,14 @@ import {
   type UserDataKey,
 } from "./userData";
 
-/** Ligne du serveur : une enveloppe versionnée par partie des données. */
-export type RemoteRow = { revision: number } & Record<UserDataKey, unknown>;
+/**
+ * Ligne du serveur : une enveloppe versionnée par partie des données. Une
+ * partie absente de la ligne n'existe pas encore sur le serveur (colonne pas
+ * encore créée) : elle reste sur l'appareil.
+ */
+export type RemoteRow = { revision: number } & Partial<
+  Record<UserDataKey, unknown>
+>;
 
 /** Accès au serveur (Supabase en production, simulé dans les tests). */
 export interface Remote {
@@ -50,6 +56,7 @@ function decodeRow(row: RemoteRow | null): DecodedRow {
     lessons: decodePart("lessons", row.lessons),
     daily: decodePart("daily", row.daily),
     heatmap: decodePart("heatmap", row.heatmap),
+    rewards: decodePart("rewards", row.rewards),
   };
   const newer = Object.values(parts).includes("newer");
   const data: Partial<UserData> = {};
@@ -61,6 +68,8 @@ function decodeRow(row: RemoteRow | null): DecodedRow {
     data.daily = parts.daily;
   if (parts.heatmap !== undefined && parts.heatmap !== "newer")
     data.heatmap = parts.heatmap;
+  if (parts.rewards !== undefined && parts.rewards !== "newer")
+    data.rewards = parts.rewards;
   return { data, newer };
 }
 
@@ -70,6 +79,7 @@ function encodeAll(data: UserData): Record<UserDataKey, unknown> {
     lessons: userDataParts.lessons.store.encode(data.lessons),
     daily: userDataParts.daily.store.encode(data.daily),
     heatmap: userDataParts.heatmap.store.encode(data.heatmap),
+    rewards: userDataParts.rewards.store.encode(data.rewards),
   };
 }
 
@@ -129,7 +139,9 @@ export async function syncOnce(
     const local = encodeAll(userData.get());
     const upToDate =
       row !== null &&
-      USER_DATA_KEYS.every((key) => sameJson(local[key], row[key]));
+      USER_DATA_KEYS.every(
+        (key) => !(key in row) || sameJson(local[key], row[key]),
+      );
     const written =
       upToDate ||
       (row

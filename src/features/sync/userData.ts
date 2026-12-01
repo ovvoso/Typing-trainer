@@ -16,6 +16,11 @@ import {
   mergeHeatmaps,
   type HeatmapState,
 } from "../keyboard/heatmap";
+import {
+  mergeRewards,
+  rewardsStore,
+  type RewardsState,
+} from "../rewards/rewards";
 
 /** Toutes les données de progression d'un utilisateur, synchronisées. */
 export interface UserData {
@@ -23,6 +28,8 @@ export interface UserData {
   lessons: LessonProgress;
   daily: DailyState;
   heatmap: HeatmapState;
+  /** XP et quêtes du jour. */
+  rewards: RewardsState;
 }
 
 export type UserDataKey = keyof UserData;
@@ -32,6 +39,7 @@ export const USER_DATA_KEYS = [
   "lessons",
   "daily",
   "heatmap",
+  "rewards",
 ] as const satisfies readonly UserDataKey[];
 
 /** Stockage local et fusion de chaque partie des données. */
@@ -45,6 +53,7 @@ export const userDataParts: {
   lessons: { store: progressStore, merge: mergeProgress },
   daily: { store: dailyStore, merge: mergeDaily },
   heatmap: { store: heatmapStore, merge: mergeHeatmaps },
+  rewards: { store: rewardsStore, merge: mergeRewards },
 };
 
 function loadAll(): UserData {
@@ -53,6 +62,7 @@ function loadAll(): UserData {
     lessons: progressStore.load(),
     daily: dailyStore.load(),
     heatmap: heatmapStore.load(),
+    rewards: rewardsStore.load(),
   };
 }
 
@@ -145,6 +155,9 @@ export const userData = {
       heatmap: remote.heatmap
         ? mergePart("heatmap", local.heatmap, remote.heatmap)
         : local.heatmap,
+      rewards: remote.rewards
+        ? mergePart("rewards", local.rewards, remote.rewards)
+        : local.rewards,
     });
   },
 
@@ -158,6 +171,7 @@ export const userData = {
       lessons: replacePart("lessons", remote.lessons),
       daily: replacePart("daily", remote.daily),
       heatmap: replacePart("heatmap", remote.heatmap),
+      rewards: replacePart("rewards", remote.rewards),
     });
   },
 

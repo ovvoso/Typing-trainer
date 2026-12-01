@@ -223,3 +223,8 @@ export function contrastRatio(a: string, b: string): number {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
 }
+
+/** Violet de l'XP, assez contrasté pour du texte sur le fond du thème. */
+export function xpInk(scheme: Theme["scheme"]): string {
+  return scheme === "light" ? "#8b3fd1" : "#dcaaff";
+}
