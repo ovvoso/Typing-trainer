@@ -34,6 +34,8 @@ export interface KeyDef {
   base: string;
   /** Caractère produit avec Maj (absent si identique à la majuscule de `base`). */
   shift?: string;
+  /** Caractère produit avec AltGr (ex. « @ » sur la touche « à »). */
+  altGr?: string;
   finger: Finger;
 }
 
@@ -47,21 +49,31 @@ export interface Layout {
   >;
 }
 
+/** Caractère à la position `i`, sauf espace (= rien sur cette touche). */
+function charAt(chars: readonly string[], i: number): string | undefined {
+  const char = chars[i];
+  return char === " " ? undefined : char;
+}
+
 function row(
   keys: string,
   shifts: string | null,
   fingers: readonly Finger[],
+  altGrs = "",
 ): KeyDef[] {
   const chars = Array.from(keys);
   const shiftChars = shifts === null ? [] : Array.from(shifts);
+  const altGrChars = Array.from(altGrs);
   return chars.map((base, i) => {
     const finger = fingers[i];
     if (finger === undefined)
       throw new Error(`Doigt manquant pour « ${base} »`);
-    const shift = shiftChars[i];
-    return shift === undefined || shift === " "
-      ? { id: base, base, finger }
-      : { id: base, base, shift, finger };
+    const key: KeyDef = { id: base, base, finger };
+    const shift = charAt(shiftChars, i);
+    const altGr = charAt(altGrChars, i);
+    if (shift !== undefined) key.shift = shift;
+    if (altGr !== undefined) key.altGr = altGr;
+    return key;
   });
 }
 
@@ -107,35 +119,18 @@ function deadKeys(): Layout["dead"] {
 export const AZERTY: Layout = {
   name: "AZERTY",
   rows: [
-    row("²&é\"'(-è_çà)=", " 1234567890°+", [
-      LP,
-      LP,
-      LR,
-      LM,
-      LI,
-      LI,
-      RI,
-      RI,
-      RM,
-      RR,
-      RP,
-      RP,
-      RP,
-    ]),
-    row("azertyuiop^$", "          ¨£", [
-      LP,
-      LR,
-      LM,
-      LI,
-      LI,
-      RI,
-      RI,
-      RM,
-      RR,
-      RP,
-      RP,
-      RP,
-    ]),
+    row(
+      "²&é\"'(-è_çà)=",
+      " 1234567890°+",
+      [LP, LP, LR, LM, LI, LI, RI, RI, RM, RR, RP, RP, RP],
+      "  ~#{[|`\\^@]}",
+    ),
+    row(
+      "azertyuiop^$",
+      "          ¨£",
+      [LP, LR, LM, LI, LI, RI, RI, RM, RR, RP, RP, RP],
+      "  €",
+    ),
     row("qsdfghjklmù*", "          %µ", [
       LP,
       LR,
@@ -172,19 +167,22 @@ export const AZERTY: Layout = {
 export interface KeyStroke {
   key: KeyDef;
   shift: boolean;
+  /** AltGr à maintenir (ex. « @ », « { »). */
+  altGr?: boolean;
   /** Touche morte à presser avant (ex. ^ pour « ê »). */
   dead?: { key: KeyDef; shift: boolean };
 }
 
 /** Index caractère → touche, construit une fois par disposition. */
-function buildIndex(
-  layout: Layout,
-): Map<string, { key: KeyDef; shift: boolean }> {
-  const index = new Map<string, { key: KeyDef; shift: boolean }>();
+function buildIndex(layout: Layout): Map<string, KeyStroke> {
+  const index = new Map<string, KeyStroke>();
   const all = [...layout.rows.flat(), layout.space];
   for (const key of all) {
     index.set(key.base, { key, shift: false });
     if (key.shift !== undefined) index.set(key.shift, { key, shift: true });
+    if (key.altGr !== undefined && !index.has(key.altGr)) {
+      index.set(key.altGr, { key, shift: false, altGr: true });
+    }
     const upper = key.base.toUpperCase();
     if (key.shift === undefined && upper !== key.base && !index.has(upper)) {
       index.set(upper, { key, shift: true });

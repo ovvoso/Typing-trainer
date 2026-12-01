@@ -40,7 +40,7 @@ describe("catalogue", () => {
   });
 
   it("trouve assez de vrais mots pour chaque leçon de mots", () => {
-    for (const l of lessons.filter((x) => x.words)) {
+    for (const l of lessons.filter((x) => x.words && !x.content)) {
       expect(lessonWordPool(l.keys).length).toBeGreaterThanOrEqual(12);
     }
   });

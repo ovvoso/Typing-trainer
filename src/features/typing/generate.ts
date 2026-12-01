@@ -49,6 +49,13 @@ export interface LessonText {
   words?: boolean;
   /** Une partie des mots commence par une majuscule (touche Maj). */
   capitals?: boolean;
+  /** Mots imposés (thème, adresses, code…) à la place du dictionnaire. */
+  list?: readonly string[];
+  /**
+   * Textes suivis (dictées, citations) : recopiés tels quels, en entier,
+   * jusqu'à atteindre le nombre de mots demandé.
+   */
+  texts?: readonly string[];
 }
 
 /** Part des mots en majuscule dans une leçon « Majuscules ». */
@@ -184,10 +191,24 @@ export function lessonWordPool(keys: string): readonly string[] {
   return pool;
 }
 
+/**
+ * Textes suivis, à partir d'un texte tiré au hasard : on enchaîne les textes
+ * entiers (jamais coupés) jusqu'à avoir au moins `count` mots.
+ */
+function generateTextWords(texts: readonly string[], count: number): string[] {
+  const out: string[] = [];
+  const start = Math.floor(Math.random() * texts.length);
+  for (let i = 0; i < texts.length && out.length < count; i++) {
+    const text = texts[(start + i) % texts.length] ?? "";
+    out.push(...text.split(/\s+/).filter(Boolean));
+  }
+  return out;
+}
+
 /** Vrais mots d'une leçon : les nouvelles touches sortent plus souvent. */
 function generateLessonWords(lesson: LessonText, count: number): string[] {
-  const pool = lessonWordPool(lesson.keys);
-  if (pool.length < MIN_LESSON_POOL) {
+  const pool = lesson.list ?? lessonWordPool(lesson.keys);
+  if (!lesson.list && pool.length < MIN_LESSON_POOL) {
     return generateDrill(lesson.keys, lesson.newKeys, count);
   }
   const focus: Record<string, number> = {};
@@ -197,7 +218,7 @@ function generateLessonWords(lesson: LessonText, count: number): string[] {
   let last = "";
   for (let i = 0; i < count; i++) {
     let w = next();
-    while (w === last) w = next();
+    while (w === last && pool.length > 1) w = next();
     out.push(w);
     last = w;
   }
@@ -209,6 +230,7 @@ export function generateWords(
   count: number,
   opts: GenerateOptions = {},
 ): string[] {
+  if (opts.lesson?.texts) return generateTextWords(opts.lesson.texts, count);
   if (opts.lesson && !opts.lesson.words) {
     return generateDrill(opts.lesson.keys, opts.lesson.newKeys, count);
   }

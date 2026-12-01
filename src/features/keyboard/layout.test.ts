@@ -28,6 +28,18 @@ describe("disposition AZERTY", () => {
     expect(strokeFor("ù")?.key.finger).toBe("right-pinky");
   });
 
+  it("indique AltGr pour @, # et les accolades", () => {
+    expect(strokeFor("@")).toMatchObject({
+      key: { id: "à" },
+      shift: false,
+      altGr: true,
+    });
+    expect(strokeFor("{")?.key.id).toBe("'");
+    expect(strokeFor("}")?.key.id).toBe("=");
+    expect(strokeFor("#")?.altGr).toBe(true);
+    expect(strokeFor("€")?.key.id).toBe("e");
+  });
+
   it("passe par la touche morte pour ê, ô, ë, ï…", () => {
     expect(strokeFor("ê")).toMatchObject({
       key: { id: "e" },
