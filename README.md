@@ -26,8 +26,23 @@ npm run dev
 | `npm run format:check` | Vérifie le formatage (utilisé par la CI)     |
 | `npm test`             | Vitest en mode watch                         |
 | `npm run test:run`     | Vitest en une passe (utilisé par la CI)      |
+| `npm run e2e`          | Tests de bout en bout Playwright             |
 
-La CI GitHub Actions lance formatage, lint, types, tests et build sur chaque pull request.
+La CI GitHub Actions lance formatage, lint, types, tests, build et tests de
+bout en bout sur chaque pull request.
+
+### Tests de bout en bout
+
+Dans `e2e/`, avec [Playwright](https://playwright.dev) : les parcours
+importants (accueil, leçon réussie, entraînement, réglages, rappels, hors
+ligne, inscription et connexion) sur ordinateur et sur mobile. Ils tournent sur
+un build de production (`npm run build:e2e`, comptes activés par `.env.e2e`) ;
+le serveur Supabase est simulé, aucune requête ne sort.
+
+```bash
+npx playwright install chromium   # une fois
+npm run e2e
+```
 
 ## Application installable (PWA)
 

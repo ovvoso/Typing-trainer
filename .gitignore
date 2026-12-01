@@ -3,11 +3,14 @@ node_modules/
 
 # Builds
 dist/
+dist-e2e/
 dist-ssr/
 *.tsbuildinfo
 
 # Tests / couverture
 coverage/
+playwright-report/
+test-results/
 
 # Logs
 *.log
@@ -17,6 +20,7 @@ npm-debug.log*
 .env
 .env.*
 !.env.example
+!.env.e2e
 
 # Éditeurs / OS
 .vscode/*

@@ -11,7 +11,13 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  globalIgnores(["dist", "coverage"]),
+  globalIgnores([
+    "dist",
+    "dist-e2e",
+    "coverage",
+    "playwright-report",
+    "test-results",
+  ]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
@@ -40,6 +46,12 @@ export default defineConfig([
   {
     files: ["*.config.{js,ts}"],
     languageOptions: { globals: globals.node },
+  },
+  {
+    // Tests Playwright : leurs « fixtures » appellent `use`, qui n'est pas
+    // le hook React du même nom.
+    files: ["e2e/**/*.ts"],
+    rules: { "react-hooks/rules-of-hooks": "off" },
   },
   {
     files: ["**/*.js"],
