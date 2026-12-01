@@ -19,7 +19,7 @@ const ITEMS: Readonly<Record<Route, { label: string; Icon: LucideIcon }>> = {
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <a
-      href={hrefFor("practice")}
+      href={hrefFor("lessons")}
       aria-label="frappe, accueil"
       className="flex items-center gap-2.5"
     >

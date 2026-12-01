@@ -40,6 +40,16 @@ describe("generateWords", () => {
     }
   });
 
+  it("met une partie des mots en majuscule dans une leçon Majuscules", () => {
+    const words = generateWords(200, {
+      lesson: { keys: "qsdfghjklm", newKeys: "", words: true, capitals: true },
+      accents: true,
+    });
+    const capitalized = words.filter((w) => /^[A-ZÀ-Ý]/.test(w)).length;
+    expect(capitalized).toBeGreaterThan(40);
+    expect(capitalized).toBeLessThan(160);
+  });
+
   it("commence par une majuscule et finit par une ponctuation", () => {
     for (let run = 0; run < 20; run++) {
       const text = generateWords(30, { punctuation: true }).join(" ");

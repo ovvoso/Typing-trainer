@@ -144,7 +144,9 @@ describe("synchronisation", () => {
 
   it("ne mélange pas les données de deux comptes sur un même appareil", async () => {
     playLocally("a-1", 1);
-    progressStore.save({ l1: { passed: true, bestWpm: 30, bestAcc: 99 } });
+    progressStore.save({
+      l1: { passed: true, bestWpm: 30, bestAcc: 99, stars: 1 },
+    });
     userData.reload();
     await syncOnce(fakeRemote().remote, "user-a");
 

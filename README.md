@@ -115,7 +115,7 @@ src/
   app/routes.ts         onglets liés à l'adresse (#/entrainement, #/lecons, …)
   features/
     typing/             moteur pur (engine.ts), hook React, génération de texte, zone de frappe, résultats
-    lessons/            catalogue des leçons, progression, liste
+    lessons/            parcours en chapitres, étoiles, carte des leçons
     stats/              historique des parties, page de statistiques
     keyboard/           clavier virtuel et heatmap des erreurs
     account/            compte : connexion par code e-mail (Supabase, chargé à la demande)
