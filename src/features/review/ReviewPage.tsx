@@ -1,0 +1,239 @@
+import { useEffect, useState } from "react";
+import { ArrowLeft, BrainCircuit, PartyPopper, X } from "lucide-react";
+import { goBack, hrefFor } from "../../app/routes";
+import { Button } from "../../shared/ui/Button";
+import { ProgressBar } from "../../shared/ui/ProgressBar";
+import type { Heatmap } from "../keyboard/heatmap";
+import { recordPlay, type Earned } from "../session/recordPlay";
+import {
+  accentsPreference,
+  langPreference,
+  wordPool,
+} from "../typing/generate";
+import { Kbd, TypingFooter } from "../typing/TypingFooter";
+import { TypingView } from "../typing/TypingView";
+import {
+  useTypingEngine,
+  type EngineConfig,
+  type EngineState,
+} from "../typing/useTypingEngine";
+import { findWeakKeys, reviewText, type WeakKey } from "./review";
+import { ReviewComplete } from "./ReviewComplete";
+
+interface Props {
+  heatmap: Heatmap;
+  onType: (correct: boolean) => void;
+  /** Une partie vient d'être enregistrée (rafraîchit l'objectif du jour). */
+  onPlayed: (now: number) => void;
+}
+
+/** Une séance : touches travaillées (état avant la séance) et texte. */
+interface Plan {
+  /** Numéro de la séance depuis l'ouverture de la page (0 : la première). */
+  round: number;
+  weak: WeakKey[];
+  words: string[];
+}
+
+function makePlan(heatmap: Heatmap, round: number): Plan {
+  const weak = findWeakKeys(heatmap);
+  const pool = wordPool(
+    langPreference.load(),
+    accentsPreference.load() === "true",
+  );
+  return { round, weak, words: reviewText(weak, pool) };
+}
+
+function keyLabel(key: string): string {
+  return key === " " ? "espace" : key;
+}
+
+const close = () => {
+  goBack(hrefFor("lessons"));
+};
+
+/** Rien à réviser : pas assez de frappes, ou plus aucune touche fragile. */
+function NothingToReview({ afterSession }: { afterSession: boolean }) {
+  return (
+    <section className="flex flex-col items-center gap-6 text-center">
+      <span className="flex size-28 items-center justify-center rounded-full bg-success/15 text-success">
+        {afterSession ? (
+          <PartyPopper size={56} strokeWidth={2.2} aria-hidden="true" />
+        ) : (
+          <BrainCircuit size={56} strokeWidth={2.2} aria-hidden="true" />
+        )}
+      </span>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-black text-text">
+          {afterSession ? "Plus rien à réviser !" : "Rien à réviser"}
+        </h1>
+        <p className="max-w-md text-lg font-semibold text-muted">
+          {afterSession
+            ? "Toutes tes touches sont au niveau de ta moyenne. Continue ton parcours."
+            : "Je n'ai pas repéré de touche fragile. Joue quelques leçons : je te proposerai une révision dès qu'une touche te pose problème."}
+        </p>
+      </div>
+      <Button
+        size="lg"
+        onClick={close}
+        icon={<ArrowLeft size={20} aria-hidden="true" />}
+        autoFocus
+      >
+        Retour aux leçons
+      </Button>
+    </section>
+  );
+}
+
+/** Révision intelligente : une séance sur les touches fragiles, puis le bilan. */
+export function ReviewPage({ heatmap, onType, onPlayed }: Props) {
+  const [plan, setPlan] = useState(() => makePlan(heatmap, 0));
+  const again = () => {
+    setPlan(makePlan(heatmap, plan.round + 1));
+  };
+
+  if (plan.weak.length === 0) {
+    return <NothingToReview afterSession={plan.round > 0} />;
+  }
+  return (
+    <ReviewSession
+      key={plan.round}
+      plan={plan}
+      heatmap={heatmap}
+      onType={onType}
+      onPlayed={onPlayed}
+      onAgain={again}
+    />
+  );
+}
+
+interface SessionProps extends Props {
+  plan: Plan;
+  onAgain: () => void;
+}
+
+interface Finished {
+  goalStreak: number | null;
+  earned: Earned;
+  durationMs: number;
+}
+
+function ReviewSession({
+  plan,
+  heatmap,
+  onType,
+  onPlayed,
+  onAgain,
+}: SessionProps) {
+  const [finished, setFinished] = useState<Finished | null>(null);
+  const keys = plan.weak.map((k) => k.key).join("");
+
+  const config: EngineConfig = {
+    mode: "words",
+    amount: plan.words.length,
+    lang: "fr",
+    punctuation: false,
+    accents: true,
+    numbers: false,
+    lesson: {
+      keys,
+      newKeys: keys,
+      words: true,
+      texts: [plan.words.join(" ")],
+    },
+    focus: null,
+    session: `review-${String(plan.round)}`,
+  };
+
+  const handleFinish = (state: EngineState) => {
+    const now = Date.now();
+    const { goalStreak, rewards, badges } = recordPlay(
+      state,
+      now,
+      undefined,
+      () => ({}),
+    );
+    setFinished({
+      goalStreak,
+      earned: { rewards, badges },
+      durationMs:
+        state.startedAt !== null && state.finishedAt !== null
+          ? state.finishedAt - state.startedAt
+          : 0,
+    });
+    onPlayed(now);
+  };
+
+  const { target, input, status, stats, keyStats, reset } = useTypingEngine(
+    config,
+    { onType, onFinish: handleFinish },
+  );
+
+  // Échap = quitter ; Tab = recommencer la séance.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+      } else if (e.key === "Tab" && status !== "finished") {
+        e.preventDefault();
+        reset();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [reset, status]);
+
+  if (status === "finished" && finished) {
+    return (
+      <ReviewComplete
+        weak={plan.weak}
+        keyStats={keyStats}
+        wpm={stats.wpm}
+        accuracy={stats.accuracy}
+        durationMs={finished.durationMs}
+        goalStreak={finished.goalStreak}
+        earned={finished.earned}
+        onAgain={onAgain}
+        onClose={close}
+      />
+    );
+  }
+
+  return (
+    <>
+      <TypingView
+        header={
+          <div className="flex w-full max-w-3xl items-center gap-4">
+            <Button
+              variant="ghost"
+              onClick={close}
+              aria-label="Quitter la révision"
+              className="!px-2"
+              icon={<X size={26} aria-hidden="true" />}
+            />
+            <ProgressBar
+              label="Avancement de la révision"
+              value={target.length > 0 ? input.length / target.length : 0}
+            />
+          </div>
+        }
+        note={
+          <span className="flex flex-wrap items-center justify-center gap-2 font-bold">
+            Révision des touches
+            {plan.weak.map((k) => (
+              <Kbd key={k.key}>{keyLabel(k.key)}</Kbd>
+            ))}
+          </span>
+        }
+        status={status}
+        live={`${stats.wpm} mpm`}
+        target={target}
+        input={input}
+      />
+      <TypingFooter nextChar={target[input.length] ?? null} heatmap={heatmap} />
+    </>
+  );
+}

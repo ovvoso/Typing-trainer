@@ -40,6 +40,11 @@ const LessonsPage = lazy(() =>
 const PracticePage = lazy(() =>
   loadPractice().then((m) => ({ default: m.PracticePage })),
 );
+const ReviewPage = lazy(() =>
+  import("../features/review/ReviewPage").then((m) => ({
+    default: m.ReviewPage,
+  })),
+);
 const StatsPage = lazy(() =>
   import("../features/stats/StatsPage").then((m) => ({
     default: m.StatsPage,
@@ -143,7 +148,9 @@ export default function App() {
   }, [lessonId, progress]);
   // Écran de frappe (ou de leçon) : toute la place, sans colonne de droite.
   const focused =
-    route === "practice" || (route === "lessons" && lesson !== null);
+    route === "practice" ||
+    route === "review" ||
+    (route === "lessons" && lesson !== null);
 
   const resetHeatmap = useCallback(() => {
     userData.set({ heatmap: clearHeatmap(Date.now()) });
@@ -242,6 +249,14 @@ export default function App() {
               {route === "practice" && (
                 <PracticePage
                   history={history}
+                  heatmap={heatmap}
+                  onType={sound.play}
+                  onPlayed={setDailyNow}
+                />
+              )}
+
+              {route === "review" && (
+                <ReviewPage
                   heatmap={heatmap}
                   onType={sound.play}
                   onPlayed={setDailyNow}

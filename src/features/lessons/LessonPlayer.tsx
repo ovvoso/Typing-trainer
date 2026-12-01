@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { goBack, hrefFor, navigate } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
+import { ProgressBar } from "../../shared/ui/ProgressBar";
 import type { Heatmap } from "../keyboard/heatmap";
 import { recordPlay, type Earned } from "../session/recordPlay";
 import { userData } from "../sync/userData";
@@ -60,26 +61,6 @@ function lessonConfig(lesson: Lesson): EngineConfig {
     focus: null,
     session: lesson.id,
   };
-}
-
-/** Avancement dans le texte (barre du haut, comme une page qui se remplit). */
-function ProgressBar({ value }: { value: number }) {
-  const percent = Math.round(value * 100);
-  return (
-    <div
-      role="progressbar"
-      aria-label="Avancement de la leçon"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={percent}
-      className="h-4 flex-1 overflow-hidden rounded-full bg-border"
-    >
-      <div
-        className="h-full origin-left rounded-full bg-success transition-transform duration-200 ease-out"
-        style={{ transform: `scaleX(${value})` }}
-      />
-    </div>
-  );
 }
 
 /**
@@ -212,6 +193,7 @@ export function LessonPlayer({ lesson, heatmap, onType, onPlayed }: Props) {
               icon={<X size={26} aria-hidden="true" />}
             />
             <ProgressBar
+              label="Avancement de la leçon"
               value={target.length > 0 ? input.length / target.length : 0}
             />
           </div>

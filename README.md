@@ -133,6 +133,20 @@ l'appareil).
   gagné s'affiche en fin de partie ; la collection est dans Statistiques, les
   plus rares sur le profil.
 
+## Révision intelligente
+
+- Les touches fragiles sont repérées dans la carte des erreurs (tous les
+  appareils) : le taux d'erreur de chaque touche est lissé vers la moyenne de
+  l'utilisateur, et seules celles qui la dépassent nettement (4 % au moins)
+  sont retenues, quatre au plus.
+- Une carte « Révision intelligente » apparaît alors au-dessus du parcours
+  (et un bouton « Réviser » dans Statistiques) ; elle ouvre `#/revision`.
+- La séance commence par un échauffement (la touche entourée de lettres
+  fréquentes), puis de vrais mots qui la contiennent, les touches les plus
+  fragiles plus souvent.
+- Le bilan compare, pour chaque touche, le taux d'erreur avant et pendant la
+  séance. La partie compte pour l'XP, les quêtes et l'objectif du jour.
+
 ## Design
 
 - **Polices** auto-hébergées ([Fontsource](https://fontsource.org)) : Nunito

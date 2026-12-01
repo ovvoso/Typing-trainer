@@ -1,5 +1,8 @@
+import { useMemo } from "react";
 import { hrefFor, navigate } from "../../app/routes";
 import type { Heatmap } from "../keyboard/heatmap";
+import { findWeakKeys } from "../review/review";
+import { ReviewCard } from "../review/ReviewCard";
 import type { Lesson } from "./catalog";
 import { LessonMap } from "./LessonMap";
 import { LessonPlayer } from "./LessonPlayer";
@@ -22,6 +25,7 @@ export function LessonsPage({
   onType,
   onPlayed,
 }: Props) {
+  const weak = useMemo(() => findWeakKeys(heatmap), [heatmap]);
   if (lesson) {
     return (
       <LessonPlayer
@@ -34,11 +38,14 @@ export function LessonsPage({
     );
   }
   return (
-    <LessonMap
-      progress={progress}
-      onStart={(next) => {
-        navigate(hrefFor("lessons", next.id));
-      }}
-    />
+    <>
+      <ReviewCard weak={weak} />
+      <LessonMap
+        progress={progress}
+        onStart={(next) => {
+          navigate(hrefFor("lessons", next.id));
+        }}
+      />
+    </>
   );
 }
