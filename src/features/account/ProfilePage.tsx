@@ -5,6 +5,7 @@ import {
   Flame,
   Gauge,
   GraduationCap,
+  KeyRound,
   LogOut,
   MonitorSmartphone,
   Pencil,
@@ -31,7 +32,9 @@ import {
   saveName,
   signOutEverywhere,
 } from "./profile";
-import { SignInForm } from "./SignInForm";
+import { AUTH_TEXTS, type AuthMode } from "./auth";
+import { AuthForm } from "./AuthForm";
+import { NewPasswordForm } from "./NewPasswordForm";
 import type { useAccount } from "./useAccount";
 
 type Account = ReturnType<typeof useAccount>;
@@ -65,6 +68,7 @@ export function ProfilePage({ account, progress, history, streak }: Props) {
     return (
       <SignedInProfile
         state={state}
+        account={account}
         onSignOut={() => {
           void account.signOut();
         }}
@@ -78,26 +82,24 @@ export function ProfilePage({ account, progress, history, streak }: Props) {
   return <SignedOutProfile account={account} />;
 }
 
-/** Hors connexion : créer son profil (nom + e-mail) ou retrouver son compte. */
+/** Hors connexion : créer son profil, se connecter ou retrouver l'accès. */
 function SignedOutProfile({ account }: { account: Account }) {
   const { state } = account;
-  const [mode, setMode] = useState<"create" | "signin">("create");
-  const creating = mode === "create";
+  const [mode, setMode] = useState<AuthMode>("signup");
+  const texts = AUTH_TEXTS[mode];
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6 py-6 text-center">
       <span className="flex size-24 items-center justify-center rounded-full bg-info/15 text-info">
-        <UserRound size={48} aria-hidden="true" />
+        {mode === "forgot" ? (
+          <KeyRound size={48} aria-hidden="true" />
+        ) : (
+          <UserRound size={48} aria-hidden="true" />
+        )}
       </span>
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-black text-text">
-          {creating ? "Crée ton profil" : "Content de te revoir !"}
-        </h1>
-        <p className="text-base text-subtle">
-          {creating
-            ? "Gratuit et sans mot de passe : tes progrès te suivent sur tous tes appareils."
-            : "Entre ton e-mail : tu recevras un lien pour te connecter."}
-        </p>
+        <h1 className="text-3xl font-black text-text">{texts.title}</h1>
+        <p className="text-base text-subtle">{texts.intro}</p>
       </div>
       {state.status === "disabled" ? (
         <p className="font-bold text-subtle">Les comptes arrivent bientôt.</p>
@@ -113,25 +115,12 @@ function SignedOutProfile({ account }: { account: Account }) {
               {state.error}
             </p>
           )}
-          <SignInForm
-            key={mode}
-            sendCode={account.sendCode}
-            verifyCode={account.verifyCode}
+          <AuthForm
+            account={account}
             mode={mode}
-            id={`profile-${mode}`}
+            onModeChange={setMode}
+            id="profile"
           />
-          <p className="text-center text-sm text-subtle">
-            {creating ? "Déjà un compte ?" : "Pas encore de profil ?"}{" "}
-            <button
-              type="button"
-              className="font-bold text-info underline-offset-4 hover:underline"
-              onClick={() => {
-                setMode(creating ? "signin" : "create");
-              }}
-            >
-              {creating ? "Se connecter" : "Créer mon profil"}
-            </button>
-          </p>
         </div>
       )}
     </div>
@@ -140,12 +129,14 @@ function SignedOutProfile({ account }: { account: Account }) {
 
 function SignedInProfile({
   state,
+  account,
   onSignOut,
   progress,
   history,
   streak,
 }: {
   state: SignedIn;
+  account: Account;
   onSignOut: () => void;
   progress: LessonProgress;
   history: readonly RunResult[];
@@ -155,9 +146,41 @@ function SignedInProfile({
   const stars = stats.reduce((sum, s) => sum + s.stars, 0);
   const passed = stats.filter((s) => s.passed).length;
   const best = Math.max(bestWpm(history), ...stats.map((s) => s.bestWpm));
+  const [notice, setNotice] = useState<string | null>(null);
 
   return (
     <div className="flex flex-col gap-8">
+      {account.recovery && (
+        <section
+          aria-labelledby="recovery-title"
+          className="flex flex-col gap-4 rounded-3xl border-2 border-accent bg-surface p-6"
+        >
+          <div className="flex items-center gap-3">
+            <KeyRound size={28} aria-hidden="true" className="text-accent" />
+            <h1 id="recovery-title" className="text-2xl font-black text-text">
+              Choisis ton nouveau mot de passe
+            </h1>
+          </div>
+          <NewPasswordForm
+            id="recovery"
+            askCurrent={false}
+            onSubmit={account.changePassword}
+            onDone={() => {
+              setNotice("Mot de passe enregistré.");
+            }}
+            onCancel={account.cancelRecovery}
+          />
+        </section>
+      )}
+      {notice && (
+        <p
+          role="status"
+          className="rounded-2xl border-2 border-success/50 bg-success/10 p-3 font-bold text-success"
+        >
+          {notice}
+        </p>
+      )}
+
       <ProfileHeader state={state} />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -184,6 +207,7 @@ function SignedInProfile({
       </section>
 
       <List label="Connexion">
+        <PasswordRow onSubmit={account.changePassword} />
         <ListRow
           icon={
             <IconTile color="bg-info">
@@ -362,6 +386,59 @@ function ProfileHeader({ state }: { state: SignedIn }) {
         )}
       </div>
     </section>
+  );
+}
+
+/** Changer de mot de passe (l'actuel est demandé). */
+function PasswordRow({ onSubmit }: { onSubmit: Account["changePassword"] }) {
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(false);
+  return (
+    <ListRow
+      icon={
+        <IconTile color="bg-accent">
+          <KeyRound size={22} />
+        </IconTile>
+      }
+      title="Mot de passe"
+      detail={
+        done ? (
+          <span role="status" className="font-bold text-success">
+            Mot de passe modifié.
+          </span>
+        ) : (
+          "Pas encore de mot de passe ? Déconnecte-toi, puis « Mot de passe oublié »."
+        )
+      }
+      control={
+        !open && (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setOpen(true);
+              setDone(false);
+            }}
+          >
+            Modifier
+          </Button>
+        )
+      }
+    >
+      {open && (
+        <NewPasswordForm
+          id="change-password"
+          askCurrent
+          onSubmit={onSubmit}
+          onDone={() => {
+            setOpen(false);
+            setDone(true);
+          }}
+          onCancel={() => {
+            setOpen(false);
+          }}
+        />
+      )}
+    </ListRow>
   );
 }
 

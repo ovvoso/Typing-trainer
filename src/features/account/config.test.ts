@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isEmail, isOtpCode, readAccountConfig } from "./config";
+import { isEmail, readAccountConfig } from "./config";
 
 describe("configuration des comptes", () => {
   it("désactive les comptes sans variables", () => {
@@ -28,11 +28,8 @@ describe("configuration des comptes", () => {
     });
   });
 
-  it("valide l'e-mail et le code", () => {
+  it("valide l'e-mail", () => {
     expect(isEmail("a@b.co")).toBe(true);
     expect(isEmail("a@b")).toBe(false);
-    expect(isOtpCode("123456")).toBe(true);
-    expect(isOtpCode("12a456")).toBe(false);
-    expect(isOtpCode("123")).toBe(false);
   });
 });
