@@ -66,7 +66,7 @@ function migrateV1(data: unknown): unknown {
   };
 }
 
-const heatmapStore = createCollection<HeatmapState>({
+export const heatmapStore = createCollection<HeatmapState>({
   name: "heatmap",
   version: 2,
   legacyKey: "frappe.heatmap.v1",

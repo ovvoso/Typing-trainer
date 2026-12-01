@@ -82,16 +82,29 @@ export interface CollectionOptions<T> {
   legacyKey?: string;
 }
 
+/** Données enveloppées avec leur version de schéma. */
+export interface Envelope {
+  version: number;
+  data: unknown;
+}
+
+/** Résultat de la lecture d'une enveloppe venue d'ailleurs (ex. serveur). */
+export type Decoded<T> =
+  | { status: "ok"; value: T }
+  /** Écrit par une version plus récente de l'app : à ne pas écraser. */
+  | { status: "newer" }
+  | { status: "invalid" };
+
 export interface Collection<T> {
   readonly key: string;
+  readonly version: number;
   load: () => T;
   save: (value: T) => void;
   clear: () => void;
-}
-
-interface Envelope {
-  version: number;
-  data: unknown;
+  /** Enveloppe à transmettre (même format que le stockage local). */
+  encode: (value: T) => Envelope;
+  /** Valide et migre une enveloppe reçue. */
+  decode: (envelope: unknown) => Decoded<T>;
 }
 
 function isEnvelope(value: unknown): value is Envelope {
@@ -108,9 +121,26 @@ export function createCollection<T>(
 ): Collection<T> {
   const key = PREFIX + options.name;
 
+  const encode = (value: T): Envelope => ({
+    version: options.version,
+    data: value,
+  });
+
   const save = (value: T) => {
-    const envelope: Envelope = { version: options.version, data: value };
-    writeRaw(key, JSON.stringify(envelope));
+    writeRaw(key, JSON.stringify(encode(value)));
+  };
+
+  const decode = (envelope: unknown): Decoded<T> => {
+    if (!isEnvelope(envelope)) return { status: "invalid" };
+    if (envelope.version > options.version) return { status: "newer" };
+    let data = envelope.data;
+    for (let v = envelope.version; v < options.version; v++) {
+      const migrate = options.migrations?.[v];
+      if (!migrate) return { status: "invalid" };
+      data = migrate(data);
+    }
+    const value = options.parse(data);
+    return value === null ? { status: "invalid" } : { status: "ok", value };
   };
 
   /** Lit l'enveloppe actuelle, ou convertit l'ancienne clé si besoin. */
@@ -130,18 +160,11 @@ export function createCollection<T>(
   const load = (): T => {
     const envelope = readEnvelope();
     if (envelope === null) return options.defaultValue();
-    // Données écrites par une version plus récente de l'app : on n'y touche pas.
-    if (envelope.version > options.version) return options.defaultValue();
-
-    let data = envelope.data;
-    for (let v = envelope.version; v < options.version; v++) {
-      const migrate = options.migrations?.[v];
-      if (!migrate) return options.defaultValue();
-      data = migrate(data);
-    }
-
-    const value = options.parse(data);
-    if (value === null) return options.defaultValue();
+    // Données écrites par une version plus récente de l'app : on n'y touche
+    // pas ; données abîmées : valeur par défaut.
+    const decoded = decode(envelope);
+    if (decoded.status !== "ok") return options.defaultValue();
+    const value = decoded.value;
 
     // Réécrit au nouveau format après une migration ou depuis l'ancienne clé.
     if (envelope.version !== options.version || readRaw(key) === null) {
@@ -156,7 +179,7 @@ export function createCollection<T>(
     if (options.legacyKey !== undefined) removeRaw(options.legacyKey);
   };
 
-  return { key, load, save, clear };
+  return { key, version: options.version, load, save, clear, encode, decode };
 }
 
 // ---------------------------------------------------------------------------

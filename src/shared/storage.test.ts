@@ -125,6 +125,36 @@ describe("collections versionnées", () => {
   });
 });
 
+describe("enveloppes reçues d'ailleurs", () => {
+  const store = createCollection({
+    name: "remote",
+    version: 2,
+    defaultValue: () => [] as number[],
+    parse: parseNumbers,
+    migrations: {
+      1: (data: unknown) => (isNumberArray(data) ? [0, ...data] : data),
+    },
+  });
+
+  it("encode au même format que le stockage local", () => {
+    expect(store.encode([1])).toEqual({ version: 2, data: [1] });
+  });
+
+  it("migre, refuse les données abîmées et signale une version plus récente", () => {
+    expect(store.decode({ version: 1, data: [5] })).toEqual({
+      status: "ok",
+      value: [0, 5],
+    });
+    expect(store.decode({ version: 2, data: "x" })).toEqual({
+      status: "invalid",
+    });
+    expect(store.decode("x")).toEqual({ status: "invalid" });
+    expect(store.decode({ version: 3, data: [] })).toEqual({
+      status: "newer",
+    });
+  });
+});
+
 describe("préférences", () => {
   beforeEach(() => {
     localStorage.clear();

@@ -71,7 +71,7 @@ function migrateV1(data: unknown): unknown {
   return { runs, clearedAt: 0 };
 }
 
-const historyStore = createCollection<HistoryState>({
+export const historyStore = createCollection<HistoryState>({
   name: "history",
   version: 2,
   legacyKey: "frappe.history.v1",

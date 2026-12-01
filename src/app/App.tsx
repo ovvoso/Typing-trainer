@@ -3,7 +3,7 @@ import { Header } from "./Header";
 import { UpdateToast } from "../features/pwa/UpdateToast";
 import { AccountChip } from "../features/account/AccountChip";
 import { useAccount } from "../features/account/useAccount";
-import { useRoute, type Route } from "./routes";
+import { useRoute } from "./routes";
 import {
   useTypingEngine,
   type EngineConfig,
@@ -23,10 +23,8 @@ import { LessonList } from "../features/lessons/LessonList";
 import {
   bestWpm,
   clearHistory,
-  loadHistory,
   saveRun,
   compareRun,
-  type HistoryState,
   type RunComparison,
 } from "../features/stats/history";
 import { StatsPage } from "../features/stats/StatsPage";
@@ -36,7 +34,6 @@ import { VirtualKeyboard } from "../features/keyboard/VirtualKeyboard";
 import {
   clearHeatmap,
   heatmapTotals,
-  loadHeatmap,
   recordKeyStats,
   weakKeys,
 } from "../features/keyboard/heatmap";
@@ -44,7 +41,6 @@ import { useSound } from "../features/settings/useSound";
 import { DailyGoal } from "../features/goals/DailyGoal";
 import {
   addPractice,
-  loadDaily,
   setGoal,
   summarize,
   type GoalMinutes,
@@ -54,11 +50,9 @@ import {
   PASS_ACCURACY,
   type Lesson,
 } from "../features/lessons/catalog";
-import {
-  loadProgress,
-  nextLesson,
-  saveLessonResult,
-} from "../features/lessons/progress";
+import { nextLesson, saveLessonResult } from "../features/lessons/progress";
+import { userData, useUserData } from "../features/sync/userData";
+import { useSync } from "../features/sync/useSync";
 
 const LESSON_WORDS = 25;
 
@@ -79,28 +73,27 @@ export default function App() {
     numbers: false,
     weakKeys: false,
   }));
-  const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
+  const [openLesson, setActiveLesson] = useState<Lesson | null>(null);
+  // La leçon n'est active que dans l'onglet Leçons : en le quittant, la
+  // partie s'arrête ; en y revenant, la leçon reprend du début. (Valeur
+  // dérivée plutôt qu'une mise à jour d'état pendant le rendu : avec
+  // `useSyncExternalStore`, celle-ci empêchait de revenir à l'onglet ouvert
+  // au chargement.)
+  const activeLesson = route === "lessons" ? openLesson : null;
 
-  // Quitter l'onglet Leçons referme la leçon en cours (ajustement pendant le
-  // rendu, recommandé par react.dev plutôt qu'un effet).
-  const [lastRoute, setLastRoute] = useState<Route>(route);
-  if (route !== lastRoute) {
-    setLastRoute(route);
-    if (route !== "lessons") setActiveLesson(null);
-  }
-
-  const [historyState, setHistoryState] = useState<HistoryState>(() =>
-    loadHistory(),
-  );
+  // Données de progression (locales, synchronisées si un compte est connecté).
+  const {
+    history: historyState,
+    lessons: progress,
+    daily,
+    heatmap: heatmapState,
+  } = useUserData();
   const history = historyState.runs;
   // Comparaison de la dernière partie avec les précédentes (écran de fin).
   const [comparison, setComparison] = useState<RunComparison | null>(null);
-  const [heatmapState, setHeatmapState] = useState(() => loadHeatmap());
   // Carte cumulée de tous les appareils (recalculée seulement si elle change).
   const heatmap = useMemo(() => heatmapTotals(heatmapState), [heatmapState]);
-  const [progress, setProgress] = useState(() => loadProgress());
   const focusKeys = useMemo(() => weakKeys(heatmap), [heatmap]);
-  const [daily, setDaily] = useState(() => loadDaily());
   // Instant de référence pour « aujourd'hui » : mis à jour à chaque fin de
   // partie et quand l'onglet redevient visible (passage de minuit).
   const [dailyNow, setDailyNow] = useState(() => Date.now());
@@ -115,6 +108,7 @@ export default function App() {
   const { theme, selectTheme } = useTheme();
   const sound = useSound();
   const account = useAccount();
+  useSync(account.state.status === "signedIn" ? account.state.userId : null);
 
   const typingVisible =
     route === "practice" || (route === "lessons" && activeLesson !== null);
@@ -146,23 +140,24 @@ export default function App() {
       };
 
   const resetHeatmap = useCallback(() => {
-    setHeatmapState(clearHeatmap(Date.now()));
+    userData.set({ heatmap: clearHeatmap(Date.now()) });
   }, []);
 
   // Enregistrement des résultats, une seule fois, à la fin de la partie.
   const handleFinish = (finished: EngineState) => {
     const result = selectStats(finished);
     const now = Date.now();
-    setHeatmapState((prev) => recordKeyStats(prev, finished.keyStats, now));
+    // Valeurs à jour (une synchro a pu les modifier depuis le dernier rendu).
+    const data = userData.get();
+    const heatmap = recordKeyStats(data.heatmap, finished.keyStats, now);
 
     const practiced =
       finished.startedAt !== null && finished.finishedAt !== null
         ? finished.finishedAt - finished.startedAt
         : 0;
-    const before = summarize(daily, now);
-    const nextDaily = addPractice(daily, practiced, now);
+    const before = summarize(data.daily, now);
+    const nextDaily = addPractice(data.daily, practiced, now);
     const after = summarize(nextDaily, now);
-    setDaily(nextDaily);
     setDailyNow(now);
     setGoalReachedStreak(
       !before.metToday && after.metToday ? after.streak : null,
@@ -171,15 +166,17 @@ export default function App() {
     if (activeLesson) {
       setComparison(null);
       const passed = result.accuracy >= PASS_ACCURACY;
-      setProgress((prev) =>
-        saveLessonResult(
-          prev,
+      userData.set({
+        heatmap,
+        daily: nextDaily,
+        lessons: saveLessonResult(
+          data.lessons,
           activeLesson.id,
           result.wpm,
           result.accuracy,
           passed,
         ),
-      );
+      });
     } else {
       const run = {
         date: now,
@@ -191,8 +188,12 @@ export default function App() {
         chars: result.correctChars,
         errors: result.incorrectChars,
       };
-      setComparison(compareRun(history, run));
-      setHistoryState(saveRun(historyState, run));
+      setComparison(compareRun(data.history.runs, run));
+      userData.set({
+        heatmap,
+        daily: nextDaily,
+        history: saveRun(data.history, run),
+      });
     }
   };
 
@@ -233,7 +234,7 @@ export default function App() {
 
   const changeGoal = (minutes: GoalMinutes) => {
     const now = Date.now();
-    setDaily((prev) => setGoal(prev, minutes, now));
+    userData.set({ daily: setGoal(userData.get().daily, minutes, now) });
     setDailyNow(now);
   };
 
@@ -369,7 +370,7 @@ export default function App() {
             onSetGoal={changeGoal}
             hasHistory={history.length > 0}
             onResetHistory={() => {
-              setHistoryState(clearHistory(Date.now()));
+              userData.set({ history: clearHistory(Date.now()) });
             }}
             hasHeatmap={Object.keys(heatmap).length > 0}
             onResetHeatmap={resetHeatmap}

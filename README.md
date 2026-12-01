@@ -73,6 +73,27 @@ variables d'environnement de Cloudflare Pages.
 La bibliothèque Supabase est chargée à la demande, seulement si l'utilisateur
 se connecte : le premier écran n'est pas alourdi.
 
+### Synchronisation
+
+Une fois connecté, les progrès (historique, leçons, objectif du jour, carte
+des erreurs) sont les mêmes sur tous les appareils, y compris hors ligne :
+
+- tout est d'abord enregistré sur l'appareil ; l'app ne dépend jamais du
+  réseau pour fonctionner ;
+- à la connexion, après chaque partie, au retour du réseau et quand l'app
+  revient au premier plan, elle lit les données du compte, les **fusionne**
+  avec celles de l'appareil, puis envoie le résultat ;
+- les fusions sont commutatives et idempotentes (parties identifiées,
+  compteurs par appareil, effacements datés) : aucune partie n'est perdue ni
+  comptée deux fois, quel que soit l'ordre des synchronisations ;
+- l'écriture n'a lieu que si les données du compte n'ont pas changé depuis la
+  lecture (numéro de révision) ; sinon l'app relit et recommence.
+
+Les données sont dans la table `user_data` (une ligne par compte, protégée par
+la sécurité au niveau des lignes : chaque compte n'accède qu'à la sienne). Pour
+la créer, exécuter [`supabase/migrations/20261201000000_user_data.sql`](supabase/migrations/20261201000000_user_data.sql)
+dans le SQL Editor du projet Supabase.
+
 ## Architecture
 
 ```
@@ -87,6 +108,7 @@ src/
     stats/              historique des parties, page de statistiques
     keyboard/           clavier virtuel et heatmap des erreurs
     account/            compte : connexion par code e-mail (Supabase, chargé à la demande)
+    sync/               données de progression partagées et synchronisation avec le compte
     goals/              objectif du jour et série de jours
     pwa/                installation de l'app, mises à jour du service worker
     settings/           page Réglages : thèmes, son, objectif, données

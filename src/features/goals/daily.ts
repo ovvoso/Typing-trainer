@@ -85,7 +85,7 @@ function migrateV1(data: unknown): unknown {
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
-const dailyStore = createCollection<DailyState>({
+export const dailyStore = createCollection<DailyState>({
   name: "daily",
   version: 2,
   defaultValue: () => ({
