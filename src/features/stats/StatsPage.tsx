@@ -3,6 +3,7 @@ import { PageHeader } from "../../shared/ui/PageHeader";
 import { Stat } from "../../shared/ui/Stat";
 import {
   BookCheck,
+  BrainCircuit,
   Crosshair,
   Flame,
   Gauge,
@@ -11,9 +12,11 @@ import {
   TrendingUp,
   Trophy,
 } from "lucide-react";
-import { weakKeys, type Heatmap } from "../keyboard/heatmap";
+import { hrefFor } from "../../app/routes";
+import type { Heatmap } from "../keyboard/heatmap";
 import { VirtualKeyboard } from "../keyboard/VirtualKeyboard";
 import { BadgesSection } from "../rewards/BadgesSection";
+import { findWeakKeys } from "../review/review";
 import type { RunResult } from "./history";
 import { lessons } from "../lessons/catalog";
 import type { LessonProgress } from "../lessons/progress";
@@ -40,7 +43,7 @@ export function StatsPage({ history, progress, streak, heatmap }: Props) {
     ? Math.round(history.reduce((s, r) => s + r.accuracy, 0) / count)
     : 0;
   const passed = lessons.filter((l) => progress[l.id]?.passed).length;
-  const weak = Object.keys(weakKeys(heatmap));
+  const weak = findWeakKeys(heatmap).map((k) => k.key);
 
   return (
     <div className="flex flex-col gap-6">
@@ -110,6 +113,17 @@ export function StatsPage({ history, progress, streak, heatmap }: Props) {
       <Card
         title="Carte des erreurs"
         icon={<Crosshair size={22} aria-hidden="true" className="text-error" />}
+        aside={
+          weak.length > 0 && (
+            <a
+              href={hrefFor("review")}
+              className="flex items-center gap-1.5 rounded-xl bg-purple px-3 py-1.5 text-sm font-extrabold text-on-bright hover:brightness-110"
+            >
+              <BrainCircuit size={18} aria-hidden="true" />
+              Réviser
+            </a>
+          )
+        }
         description={
           weak.length > 0 ? (
             <>

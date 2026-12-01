@@ -88,9 +88,16 @@ export function LessonMap({ progress, onStart }: Props) {
   const [openId, setOpenId] = useState<string | null>(null);
   const currentRef = useRef<HTMLLIElement>(null);
 
-  // Arrivée sur la carte : la leçon en cours est centrée à l'écran.
+  // Arrivée sur la carte : la leçon en cours est centrée à l'écran, si elle
+  // n'est pas déjà visible (le haut de la page reste alors en vue).
   useLayoutEffect(() => {
-    currentRef.current?.scrollIntoView({ block: "center" });
+    const current = currentRef.current;
+    if (
+      current &&
+      current.getBoundingClientRect().bottom > window.innerHeight - 96
+    ) {
+      current.scrollIntoView({ block: "center" });
+    }
   }, []);
 
   // Fiche ouverte : clic à l'extérieur ou Échap pour la fermer.

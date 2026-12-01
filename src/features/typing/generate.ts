@@ -41,6 +41,12 @@ export const langPreference = createPreference(
   (value): value is Lang => value === "fr" || value === "en",
 );
 
+/** Dictionnaire utilisé pour une langue et l'option « accents ». */
+export function wordPool(lang: Lang, accents: boolean): readonly string[] {
+  if (lang === "en") return EN;
+  return accents ? FR_ACCENTED : FR_PLAIN;
+}
+
 /** Texte d'une leçon : touches autorisées, nouvelles touches, vrais mots. */
 export interface LessonText {
   keys: string;
@@ -238,7 +244,7 @@ export function generateWords(
   const lessonWords = opts.lesson
     ? generateLessonWords(opts.lesson, count)
     : null;
-  const pool = opts.lang === "en" ? EN : opts.accents ? FR_ACCENTED : FR_PLAIN;
+  const pool = wordPool(opts.lang ?? "fr", !!opts.accents);
 
   const hasFocus = opts.focus && Object.keys(opts.focus).length > 0;
   let index = 0;

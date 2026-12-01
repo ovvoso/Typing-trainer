@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowRight,
   Crosshair,
@@ -13,6 +13,8 @@ import {
   Trophy,
 } from "lucide-react";
 import { Button } from "../../shared/ui/Button";
+import { formatDuration } from "../../shared/format";
+import { Tile } from "../../shared/ui/ResultTile";
 import { EarnedRewards } from "../rewards/EarnedRewards";
 import type { Earned } from "../session/recordPlay";
 import type { KeyStats } from "../typing/engine";
@@ -81,51 +83,6 @@ function Confetti() {
           }}
         />
       ))}
-    </div>
-  );
-}
-
-function formatDuration(ms: number): string {
-  const total = Math.max(0, Math.round(ms / 1000));
-  const minutes = Math.floor(total / 60);
-  const seconds = total % 60;
-  return `${minutes}:${String(seconds).padStart(2, "0")}`;
-}
-
-/** Tuile de résultat : bandeau coloré et grande valeur. */
-function Tile({
-  label,
-  value,
-  icon,
-  color,
-  delay,
-}: {
-  label: string;
-  value: string;
-  icon: ReactNode;
-  color: string;
-  delay: number;
-}) {
-  return (
-    <div
-      className="flex min-w-0 flex-1 animate-pop flex-col overflow-hidden rounded-2xl border-2 bg-[var(--tile)] text-center"
-      style={
-        {
-          "--tile": color,
-          borderColor: color,
-          animationDelay: `${delay}ms`,
-        } as CSSProperties
-      }
-    >
-      <span className="px-2 py-1 text-xs font-extrabold tracking-wider text-on-bright uppercase">
-        {label}
-      </span>
-      <span className="flex flex-1 items-center justify-center gap-2 rounded-t-xl bg-surface px-2 py-3 text-lg font-black whitespace-nowrap text-text tabular-nums sm:text-2xl">
-        <span className="hidden sm:inline" style={{ color }}>
-          {icon}
-        </span>
-        {value}
-      </span>
     </div>
   );
 }
