@@ -21,7 +21,7 @@ function isLessonStat(value: unknown): value is LessonStat {
   );
 }
 
-const progressStore = createCollection<LessonProgress>({
+export const progressStore = createCollection<LessonProgress>({
   name: "lessons",
   version: 1,
   legacyKey: "frappe.lessons.v1",

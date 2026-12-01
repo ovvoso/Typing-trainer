@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Card } from "../../shared/ui/Card";
 import { isEmail, isOtpCode } from "./config";
 import type { AccountState } from "./useAccount";
+import { SyncStatusLine } from "../sync/SyncStatusLine";
 
 interface Props {
   state: AccountState;
@@ -42,10 +43,13 @@ export function AccountCard({ state, sendCode, verifyCode, signOut }: Props) {
       )}
       {state.status === "signedIn" && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-subtle">
-            Connecté en tant que{" "}
-            <span className="text-text">{state.email}</span>
-          </p>
+          <div className="flex flex-col gap-1">
+            <p className="text-sm text-subtle">
+              Connecté en tant que{" "}
+              <span className="text-text">{state.email}</span>
+            </p>
+            <SyncStatusLine />
+          </div>
           <button
             onClick={() => {
               void signOut();
