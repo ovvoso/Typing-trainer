@@ -10,6 +10,7 @@ export const ROUTES = [
   "review",
   "certificate",
   "badges",
+  "leagues",
 ] as const;
 export type Route = (typeof ROUTES)[number];
 
@@ -17,6 +18,7 @@ export type Route = (typeof ROUTES)[number];
 export const NAV_ROUTES = [
   "lessons",
   "practice",
+  "leagues",
   "review",
   "certificate",
   "badges",
@@ -29,7 +31,7 @@ export const NAV_ROUTES = [
 export const TAB_ROUTES = [
   "lessons",
   "practice",
-  "review",
+  "leagues",
   "badges",
 ] as const satisfies readonly Route[];
 
@@ -47,6 +49,7 @@ const HASHES: Readonly<Record<Route, string>> = {
   review: "#/revision",
   certificate: "#/certificat",
   badges: "#/badges",
+  leagues: "#/ligues",
 };
 
 export const DEFAULT_ROUTE: Route = "lessons";
