@@ -147,6 +147,17 @@ l'appareil).
 - Le bilan compare, pour chaque touche, le taux d'erreur avant et pendant la
   séance. La partie compte pour l'XP, les quêtes et l'objectif du jour.
 
+## Test de vitesse certifié
+
+- Dans Statistiques : une minute sur un texte suivi (dictées, fables,
+  citations), accents et ponctuation compris ; les corrections sont permises.
+- À 90 % de précision au moins, un certificat : nom, vitesse, précision,
+  niveau (Débutant, Intermédiaire dès 20 mpm, Confirmé 35, Avancé 50, Expert
+  70), date et code (`FRP-XXXX-XXXX`, calculé à partir du contenu).
+- Imprimable ou enregistrable en PDF : à l'impression, seul le certificat
+  sort, en A4 paysage. Le meilleur certificat est gardé sur l'appareil.
+- Pas encore de vérification en ligne du code (il faudra un serveur).
+
 ## Course contre le fantôme
 
 - Option « Fantôme » de l'entraînement libre (mémorisée) : le record du même

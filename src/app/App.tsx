@@ -45,6 +45,11 @@ const ReviewPage = lazy(() =>
     default: m.ReviewPage,
   })),
 );
+const CertificatePage = lazy(() =>
+  import("../features/certificate/CertificatePage").then((m) => ({
+    default: m.CertificatePage,
+  })),
+);
 const StatsPage = lazy(() =>
   import("../features/stats/StatsPage").then((m) => ({
     default: m.StatsPage,
@@ -150,6 +155,7 @@ export default function App() {
   const focused =
     route === "practice" ||
     route === "review" ||
+    route === "certificate" ||
     (route === "lessons" && lesson !== null);
 
   const resetHeatmap = useCallback(() => {
@@ -258,6 +264,19 @@ export default function App() {
               {route === "review" && (
                 <ReviewPage
                   heatmap={heatmap}
+                  onType={sound.play}
+                  onPlayed={setDailyNow}
+                />
+              )}
+
+              {route === "certificate" && (
+                <CertificatePage
+                  heatmap={heatmap}
+                  accountName={
+                    account.state.status === "signedIn"
+                      ? account.state.name
+                      : null
+                  }
                   onType={sound.play}
                   onPlayed={setDailyNow}
                 />

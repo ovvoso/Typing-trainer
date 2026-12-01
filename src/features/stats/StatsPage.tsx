@@ -15,6 +15,7 @@ import {
 import { hrefFor } from "../../app/routes";
 import type { Heatmap } from "../keyboard/heatmap";
 import { VirtualKeyboard } from "../keyboard/VirtualKeyboard";
+import { CertificateEntry } from "../certificate/CertificateEntry";
 import { BadgesSection } from "../rewards/BadgesSection";
 import { findWeakKeys } from "../review/review";
 import type { RunResult } from "./history";
@@ -48,6 +49,7 @@ export function StatsPage({ history, progress, streak, heatmap }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Statistiques" />
+      <CertificateEntry />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Stat
