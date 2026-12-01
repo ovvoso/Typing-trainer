@@ -13,8 +13,8 @@ import { IconTile } from "../../shared/ui/IconTile";
 import { List, ListRow } from "../../shared/ui/List";
 import { PageHeader } from "../../shared/ui/PageHeader";
 import { Switch } from "../../shared/ui/Switch";
-import { AccountRow } from "../account/AccountRow";
-import type { useAccount } from "../account/useAccount";
+import { ProfileLink } from "../account/AccountMenu";
+import type { AccountState } from "../account/useAccount";
 import { GoalChoices } from "../goals/DailyGoal";
 import type { GoalMinutes } from "../goals/daily";
 import { useInstallPrompt } from "../pwa/useInstallPrompt";
@@ -22,7 +22,7 @@ import { ThemeGrid } from "./ThemeGrid";
 import type { Theme } from "./themes";
 
 interface Props {
-  account: ReturnType<typeof useAccount>;
+  account: AccountState;
   theme: Theme;
   onSelectTheme: (id: string) => void;
   sound: boolean;
@@ -54,9 +54,11 @@ export function SettingsPage({
     <div className="flex flex-col gap-8">
       <PageHeader title="Réglages" />
 
-      <List label="Compte">
-        <AccountRow {...account} />
-      </List>
+      {account.status !== "disabled" && (
+        <List label="Compte">
+          <ProfileLink state={account} />
+        </List>
+      )}
 
       <List label="Apparence">
         <ListRow

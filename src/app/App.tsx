@@ -8,9 +8,9 @@ import {
 } from "react";
 import { BottomNav, Logo, Sidebar } from "./Navigation";
 import { UpdateToast } from "../features/pwa/UpdateToast";
-import { AccountChip, AccountPromo } from "../features/account/AccountChip";
+import { AccountMenu, AccountPromo } from "../features/account/AccountMenu";
 import { useAccount } from "../features/account/useAccount";
-import { useAppLocation } from "./routes";
+import { hrefFor, navigate, useAppLocation } from "./routes";
 import { clearHistory } from "../features/stats/history";
 import { useTheme } from "../features/settings/useTheme";
 import { clearHeatmap, heatmapTotals } from "../features/keyboard/heatmap";
@@ -21,6 +21,7 @@ import { findLesson, lessons } from "../features/lessons/catalog";
 import { isUnlocked } from "../features/lessons/progress";
 import { userData, useUserData } from "../features/sync/userData";
 import { useSync } from "../features/sync/useSync";
+import { welcomedPreference } from "../features/onboarding/welcomed";
 
 // Pages chargées à la demande (préchargées ensuite, et mises en cache par le
 // service worker pour le hors-ligne) : le premier affichage reste léger.
@@ -35,6 +36,16 @@ const PracticePage = lazy(() =>
 const StatsPage = lazy(() =>
   import("../features/stats/StatsPage").then((m) => ({
     default: m.StatsPage,
+  })),
+);
+const ProfilePage = lazy(() =>
+  import("../features/account/ProfilePage").then((m) => ({
+    default: m.ProfilePage,
+  })),
+);
+const Welcome = lazy(() =>
+  import("../features/onboarding/Welcome").then((m) => ({
+    default: m.Welcome,
   })),
 );
 const SettingsPage = lazy(() =>
@@ -88,6 +99,28 @@ export default function App() {
   const account = useAccount();
   useSync(account.state.status === "signedIn" ? account.state.userId : null);
   usePrefetchPages();
+  const signOut = useCallback(() => {
+    void account.signOut();
+  }, [account]);
+
+  // Première visite : écran d'accueil, sauf si l'appareil a déjà des
+  // progrès ou une session (anciens utilisateurs, retour d'un lien).
+  const [welcomed, setWelcomed] = useState(
+    () => welcomedPreference.load() === "true",
+  );
+  const isNewDevice =
+    history.length === 0 && Object.keys(progress).length === 0;
+  const showWelcome =
+    !welcomed &&
+    isNewDevice &&
+    (account.state.status === "signedOut" ||
+      account.state.status === "disabled");
+  useEffect(() => {
+    // Connecté ou déjà actif : l'accueil ne reviendra plus sur cet appareil.
+    if (!welcomed && !showWelcome && account.state.status !== "loading") {
+      welcomedPreference.save("true");
+    }
+  }, [welcomed, showWelcome, account.state.status]);
 
   // Leçon ouverte par l'adresse, seulement si elle est débloquée.
   const lesson = useMemo(() => {
@@ -124,11 +157,33 @@ export default function App() {
     onSetGoal: changeGoal,
   };
 
+  if (showWelcome) {
+    return (
+      <Suspense fallback={null}>
+        <Welcome
+          account={account}
+          onStart={() => {
+            welcomedPreference.save("true");
+            setWelcomed(true);
+            navigate(hrefFor("lessons"), true);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
   return (
     <div className="flex min-h-full">
       <Sidebar
         route={route}
-        footer={<AccountChip state={account.state} expanded />}
+        footer={
+          <AccountMenu
+            state={account.state}
+            onSignOut={signOut}
+            expanded
+            placement="up"
+          />
+        }
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -143,7 +198,7 @@ export default function App() {
           <div className="flex items-center gap-1">
             <DailyGoalButton {...goalProps} />
             <span className="md:hidden">
-              <AccountChip state={account.state} />
+              <AccountMenu state={account.state} onSignOut={signOut} />
             </span>
           </div>
         </header>
@@ -181,9 +236,18 @@ export default function App() {
                 />
               )}
 
+              {route === "profile" && (
+                <ProfilePage
+                  account={account}
+                  progress={progress}
+                  history={history}
+                  streak={dailySummary.streak}
+                />
+              )}
+
               {route === "settings" && (
                 <SettingsPage
-                  account={account}
+                  account={account.state}
                   theme={theme}
                   onSelectTheme={selectTheme}
                   sound={sound.enabled}

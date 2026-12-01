@@ -94,6 +94,13 @@ la sécurité au niveau des lignes : chaque compte n'accède qu'à la sienne). P
 la créer, exécuter [`supabase/migrations/20261201000000_user_data.sql`](supabase/migrations/20261201000000_user_data.sql)
 dans le SQL Editor du projet Supabase.
 
+Le profil (nom affiché, photo) est gardé dans les métadonnées du compte ; les
+photos, réduites à 256 px en WebP dans le navigateur, vont dans le dossier
+public `avatars` de Supabase Storage. Le dossier, ses règles d'accès et la
+suppression du compte par l'utilisateur sont créés par
+[`supabase/migrations/20261201020000_profiles.sql`](supabase/migrations/20261201020000_profiles.sql)
+(à exécuter aussi dans le SQL Editor).
+
 ## Design
 
 - **Polices** auto-hébergées ([Fontsource](https://fontsource.org)) : Nunito
@@ -120,7 +127,8 @@ src/
     session/            enregistrement d'une partie terminée (carte des touches, objectif du jour)
     stats/              historique des parties, page de statistiques
     keyboard/           clavier virtuel et heatmap des erreurs
-    account/            compte : connexion par code e-mail (Supabase, chargé à la demande)
+    account/            compte et profil : connexion par code e-mail, photo, nom, suppression (Supabase, chargé à la demande)
+    onboarding/         écran d'accueil de la première visite
     sync/               données de progression partagées et synchronisation avec le compte
     goals/              objectif du jour et série de jours
     pwa/                installation de l'app, mises à jour du service worker
