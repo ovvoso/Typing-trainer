@@ -7,6 +7,8 @@ interface Props {
   header: ReactNode;
   /** Ligne d'information sous l'en-tête (ex. touches ciblées). */
   note?: ReactNode;
+  /** Course contre le fantôme, au-dessus du texte. */
+  race?: ReactNode;
   status: Status;
   /** Compte à rebours ou vitesse en direct, affiché pendant la partie. */
   live: ReactNode;
@@ -18,6 +20,7 @@ interface Props {
 export function TypingView({
   header,
   note,
+  race,
   status,
   live,
   target,
@@ -27,6 +30,7 @@ export function TypingView({
     <div className="flex flex-col items-center gap-6">
       {header}
       {note && <p className="-mt-2 text-sm text-subtle">{note}</p>}
+      {race}
 
       <div
         className="h-8 text-3xl text-accent-ink tabular-nums"

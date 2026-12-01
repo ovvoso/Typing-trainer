@@ -14,6 +14,8 @@ export type Moment =
   | "badge"
   | "record"
   | "practice"
+  | "ghostBeaten"
+  | "ghostLost"
   | "reviewMastered"
   | "reviewPartial"
   | "nothingToReview"
@@ -88,6 +90,20 @@ const LINES: Readonly<Record<Moment, Line>> = {
       "Tes doigts s'échauffent bien !",
     ],
   },
+  ghostBeaten: {
+    mood: "cheer",
+    texts: [
+      "Fantôme battu ! Tu vas plus vite que ton ancien toi.",
+      "Ton fantôme n'a rien pu faire, bravo !",
+    ],
+  },
+  ghostLost: {
+    mood: "encourage",
+    texts: [
+      "Ton fantôme t'a devancé. Revanche ?",
+      "Pas loin ! Encore une course et tu le rattrapes.",
+    ],
+  },
   reviewMastered: {
     mood: "cheer",
     texts: ["Ces touches ne te font plus peur !", "Révision réussie, bravo !"],
@@ -143,8 +159,12 @@ export function practiceMoment(o: {
   record: boolean;
   badges: number;
   goalReached: boolean;
+  /** Écart avec le fantôme (positif : battu), s'il y avait une course. */
+  ghostDelta?: number | null;
 }): Moment {
   if (o.badges > 0) return "badge";
+  if (o.ghostDelta != null)
+    return o.ghostDelta > 0 ? "ghostBeaten" : "ghostLost";
   if (o.record) return "record";
   if (o.goalReached) return "goalReached";
   return "practice";

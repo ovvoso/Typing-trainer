@@ -4,12 +4,14 @@ import {
   Flag,
   Flame,
   Gauge,
+  Ghost as GhostIcon,
   RotateCcw,
   Target,
   TrendingDown,
   TrendingUp,
   Trophy,
 } from "lucide-react";
+import { ghostDelta, type Ghost } from "../ghost/ghost";
 import { MascotMoment } from "../mascot/Mascot";
 import { practiceMoment } from "../mascot/messages";
 import { EarnedRewards } from "../rewards/EarnedRewards";
@@ -35,6 +37,8 @@ interface Props {
   goalReachedStreak: number | null;
   /** XP, quêtes et badges gagnés par cette partie. */
   earned: Earned | null;
+  /** Fantôme de la course, s'il y en avait une. */
+  ghost?: Ghost | null;
   onRestart: () => void;
 }
 
@@ -56,8 +60,10 @@ export function Results({
   keyStats,
   goalReachedStreak,
   earned,
+  ghost = null,
   onRestart,
 }: Props) {
+  const raceDelta = ghost ? ghostDelta(stats.wpm, ghost) : null;
   const regularity = useMemo(() => consistency(samples), [samples]);
   const missed = useMemo(() => missedKeys(keyStats), [keyStats]);
   const delta =
@@ -71,6 +77,7 @@ export function Results({
           record: comparison?.isRecord === true,
           badges: earned?.badges.length ?? 0,
           goalReached: goalReachedStreak !== null,
+          ghostDelta: raceDelta,
         })}
       />
       {earned && <EarnedRewards earned={earned} />}
@@ -114,8 +121,21 @@ export function Results({
 
       {(comparison !== null ||
         missed.length > 0 ||
+        raceDelta !== null ||
         goalReachedStreak !== null) && (
         <ul className="flex flex-col gap-2">
+          {raceDelta !== null && (
+            <Callout
+              tone={raceDelta > 0 ? "success" : "neutral"}
+              icon={<GhostIcon size={22} />}
+            >
+              {raceDelta > 0
+                ? `Fantôme battu de ${String(raceDelta)} mpm !`
+                : raceDelta === 0
+                  ? "Égalité parfaite avec ton fantôme."
+                  : `Ton fantôme a gagné de ${String(-raceDelta)} mpm.`}
+            </Callout>
+          )}
           {goalReachedStreak !== null && (
             <Callout tone="streak" icon={<Flame size={22} />}>
               Objectif du jour atteint ! Série de {goalReachedStreak} jour

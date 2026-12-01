@@ -1,4 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import {
+  ghostFor,
+  ghostPreference,
+  raceLength,
+  type Ghost,
+} from "../ghost/ghost";
+import { GhostTrack } from "../ghost/GhostTrack";
 import { weakKeys, type Heatmap } from "../keyboard/heatmap";
 import { recordPlay, type Earned } from "../session/recordPlay";
 import {
@@ -29,6 +36,8 @@ import {
 type PracticeConfig = Omit<EngineConfig, "lesson" | "focus" | "session"> & {
   /** Mode « touches faibles » activé. */
   weakKeys: boolean;
+  /** Course contre le fantôme (record du même mode). */
+  ghost: boolean;
 };
 
 interface Props {
@@ -49,6 +58,7 @@ export function PracticePage({ history, heatmap, onType, onPlayed }: Props) {
     accents: accentsPreference.load() === "true",
     numbers: false,
     weakKeys: false,
+    ghost: ghostPreference.load() === "true",
   }));
   // Comparaison de la dernière partie avec les précédentes (écran de fin).
   const [comparison, setComparison] = useState<RunComparison | null>(null);
@@ -56,6 +66,13 @@ export function PracticePage({ history, heatmap, onType, onPlayed }: Props) {
   const [goalStreak, setGoalStreak] = useState<number | null>(null);
   const [earned, setEarned] = useState<Earned | null>(null);
   const focusKeys = useMemo(() => weakKeys(heatmap), [heatmap]);
+  // Fantôme figé pendant la partie : le record qu'on cherche à battre.
+  const ghost = useMemo(
+    () => (config.ghost ? ghostFor(history, config.mode, config.amount) : null),
+    [config.ghost, history, config.mode, config.amount],
+  );
+  // Fantôme de la partie qui vient de se terminer (avant le nouveau record).
+  const [raced, setRaced] = useState<Ghost | null>(null);
 
   const engineConfig: EngineConfig = {
     mode: config.mode,
@@ -85,13 +102,23 @@ export function PracticePage({ history, heatmap, onType, onPlayed }: Props) {
       setComparison(compareRun(data.history.runs, run));
       return { history: saveRun(data.history, run) };
     });
+    setRaced(ghost);
     setGoalStreak(outcome.goalStreak);
     setEarned({ rewards: outcome.rewards, badges: outcome.badges });
     onPlayed(now);
   };
 
-  const { target, input, status, timeLeft, stats, samples, keyStats, reset } =
-    useTypingEngine(engineConfig, { onType, onFinish: handleFinish });
+  const {
+    target,
+    input,
+    status,
+    timeLeft,
+    stats,
+    samples,
+    keyStats,
+    startedAt,
+    reset,
+  } = useTypingEngine(engineConfig, { onType, onFinish: handleFinish });
 
   // Tab = recommencer ; Entrée = rejouer sur l'écran de fin.
   useEffect(() => {
@@ -123,10 +150,16 @@ export function PracticePage({ history, heatmap, onType, onPlayed }: Props) {
         keyStats={keyStats}
         goalReachedStreak={goalStreak}
         earned={earned}
+        ghost={raced}
         onRestart={reset}
       />
     );
   }
+
+  const ghostNote =
+    config.ghost && !ghost
+      ? `Termine une partie en ${config.mode === "time" ? `${String(config.amount)} secondes` : `${String(config.amount)} mots`} : elle deviendra ton fantôme.`
+      : null;
 
   const weakKeysNote = config.weakKeys ? (
     Object.keys(focusKeys).length > 0 ? (
@@ -173,9 +206,38 @@ export function PracticePage({ history, heatmap, onType, onPlayed }: Props) {
             onToggleWeakKeys={() => {
               update({ weakKeys: !config.weakKeys });
             }}
+            ghost={config.ghost}
+            onToggleGhost={() => {
+              ghostPreference.save(config.ghost ? "false" : "true");
+              update({ ghost: !config.ghost });
+            }}
           />
         }
-        note={weakKeysNote}
+        note={
+          weakKeysNote || ghostNote ? (
+            <>
+              {weakKeysNote}
+              {weakKeysNote && ghostNote && " · "}
+              {ghostNote}
+            </>
+          ) : null
+        }
+        race={
+          ghost && (
+            <GhostTrack
+              ghost={ghost}
+              length={raceLength(
+                config.mode,
+                config.amount,
+                ghost.wpm,
+                target.length,
+              )}
+              typed={stats.correctChars}
+              status={status}
+              startedAt={startedAt}
+            />
+          )
+        }
         status={status}
         live={
           engineConfig.mode === "time"
