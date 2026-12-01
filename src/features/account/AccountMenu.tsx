@@ -1,0 +1,187 @@
+import { ChevronRight, Cloud, LogOut, UserRound } from "lucide-react";
+import { usePopover } from "../../shared/usePopover";
+import { Avatar } from "./Avatar";
+import type { AccountState } from "./useAccount";
+
+const PROFILE_HREF = "#/profil";
+
+interface Props {
+  state: AccountState;
+  onSignOut: () => void;
+  /** Affiche aussi le nom (barre latérale large). */
+  expanded?: boolean;
+  /** Le menu s'ouvre au-dessus (bas de la barre latérale) ou en dessous. */
+  placement?: "up" | "down";
+}
+
+const ITEM =
+  "flex min-h-11 w-full items-center gap-3 rounded-2xl px-3 text-left font-bold text-text transition-colors hover:bg-border/40";
+
+/**
+ * Compte dans la navigation : photo et nom, avec un menu (profil,
+ * déconnexion). Déconnecté : accès à la connexion.
+ */
+export function AccountMenu({
+  state,
+  onSignOut,
+  expanded = false,
+  placement = "down",
+}: Props) {
+  const { open, setOpen, ref } = usePopover<HTMLDivElement>();
+  if (state.status === "disabled") return null;
+  if (state.status === "loading") {
+    return (
+      <span
+        aria-hidden="true"
+        className="mx-auto h-9 w-9 animate-pulse rounded-full bg-border lg:mx-2"
+      />
+    );
+  }
+
+  if (state.status === "signedOut") {
+    return (
+      <a
+        href={PROFILE_HREF}
+        aria-label="Se connecter"
+        title="Se connecter"
+        className="flex min-h-11 items-center justify-center gap-3 rounded-2xl px-2 font-bold text-subtle transition-colors hover:bg-surface hover:text-text lg:justify-start"
+      >
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-border">
+          <UserRound size={20} aria-hidden="true" />
+        </span>
+        {expanded && (
+          <span className="hidden text-sm lg:inline">Se connecter</span>
+        )}
+      </a>
+    );
+  }
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => {
+          setOpen((v) => !v);
+        }}
+        aria-label={`Compte de ${state.name}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="flex min-h-11 w-full items-center justify-center gap-3 rounded-2xl px-2 font-bold text-text transition-colors hover:bg-surface lg:justify-start"
+      >
+        <Avatar name={state.name} url={state.avatarUrl} size={36} />
+        {expanded && (
+          <span className="hidden min-w-0 truncate text-sm lg:inline">
+            {state.name}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          aria-label="Compte"
+          className={`absolute z-30 w-72 rounded-3xl border-2 border-border bg-surface p-3 shadow-2xl ${
+            placement === "up"
+              ? "bottom-full left-0 mb-2"
+              : "top-full right-0 mt-2"
+          }`}
+        >
+          <div className="flex items-center gap-3 px-2 pt-1 pb-3">
+            <Avatar name={state.name} url={state.avatarUrl} size={48} />
+            <div className="flex min-w-0 flex-col">
+              <span className="truncate font-extrabold text-text">
+                {state.name}
+              </span>
+              <span className="truncate text-sm text-subtle">
+                {state.email}
+              </span>
+            </div>
+          </div>
+          <a
+            role="menuitem"
+            href={PROFILE_HREF}
+            className={ITEM}
+            onClick={() => {
+              setOpen(false);
+            }}
+          >
+            <UserRound size={20} aria-hidden="true" className="text-info" />
+            Mon profil
+          </a>
+          <button
+            type="button"
+            role="menuitem"
+            className={ITEM}
+            onClick={() => {
+              setOpen(false);
+              onSignOut();
+            }}
+          >
+            <LogOut size={20} aria-hidden="true" className="text-error" />
+            Se déconnecter
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Invitation à créer un compte (colonne de droite, si déconnecté). */
+export function AccountPromo({ state }: { state: AccountState }) {
+  if (state.status !== "signedOut") return null;
+  return (
+    <section className="flex flex-col gap-4 rounded-3xl border-2 border-border bg-surface p-6">
+      <div className="flex items-center gap-3">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-info text-white">
+          <Cloud size={26} aria-hidden="true" />
+        </span>
+        <h2 className="text-lg leading-tight font-extrabold text-text">
+          Garde tes progrès partout
+        </h2>
+      </div>
+      <p className="text-sm text-subtle">
+        Crée ton profil pour retrouver ta série et tes leçons sur tous tes
+        appareils.
+      </p>
+      <a
+        href={PROFILE_HREF}
+        className="press flex min-h-11 items-center justify-center rounded-2xl bg-info px-4 text-sm font-extrabold tracking-wide text-white uppercase [--press:color-mix(in_oklab,var(--color-info),black_30%)]"
+      >
+        Créer un profil
+      </a>
+    </section>
+  );
+}
+
+/** Ligne « Profil » des réglages : mène à la page Profil. */
+export function ProfileLink({ state }: { state: AccountState }) {
+  if (state.status === "disabled") return null;
+  const signedIn = state.status === "signedIn";
+  return (
+    <li>
+      <a
+        href={PROFILE_HREF}
+        className="flex items-center gap-4 p-4 transition-colors hover:bg-border/30 sm:px-5"
+      >
+        {signedIn ? (
+          <Avatar name={state.name} url={state.avatarUrl} size={40} />
+        ) : (
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-info text-white">
+            <UserRound size={22} aria-hidden="true" />
+          </span>
+        )}
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-bold text-text">
+            {signedIn ? state.name : "Ton profil"}
+          </span>
+          <span className="truncate text-sm text-subtle">
+            {signedIn
+              ? state.email
+              : "Connecte-toi pour retrouver tes progrès partout."}
+          </span>
+        </span>
+        <ChevronRight size={22} aria-hidden="true" className="text-subtle" />
+      </a>
+    </li>
+  );
+}

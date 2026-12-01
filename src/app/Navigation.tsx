@@ -6,9 +6,11 @@ import {
   Settings,
   type LucideIcon,
 } from "lucide-react";
-import { hrefFor, ROUTES, type Route } from "./routes";
+import { hrefFor, NAV_ROUTES, type Route } from "./routes";
 
-const ITEMS: Readonly<Record<Route, { label: string; Icon: LucideIcon }>> = {
+const ITEMS: Readonly<
+  Record<(typeof NAV_ROUTES)[number], { label: string; Icon: LucideIcon }>
+> = {
   practice: { label: "Entraînement", Icon: Keyboard },
   lessons: { label: "Leçons", Icon: MapIcon },
   stats: { label: "Statistiques", Icon: ChartColumn },
@@ -55,7 +57,7 @@ export function Sidebar({
         </span>
       </div>
       <nav aria-label="Sections" className="flex flex-1 flex-col gap-2">
-        {ROUTES.map((r) => {
+        {NAV_ROUTES.map((r) => {
           const { label, Icon } = ITEMS[r];
           const active = r === route;
           return (
@@ -88,7 +90,7 @@ export function BottomNav({ route }: { route: Route }) {
       aria-label="Sections"
       className="sticky bottom-0 z-20 flex border-t-2 border-border bg-bg pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      {ROUTES.map((r) => {
+      {NAV_ROUTES.map((r) => {
         const { label, Icon } = ITEMS[r];
         const active = r === route;
         return (

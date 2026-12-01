@@ -6,6 +6,7 @@ import {
   loadClient,
   readAuthCallback,
 } from "./client";
+import { profileFromUser, type Profile } from "./profile";
 
 export type AccountState =
   /** Comptes non configurés pour cette version de l'app. */
@@ -14,7 +15,7 @@ export type AccountState =
   | { status: "loading" }
   /** `error` : retour d'un lien de connexion qui n'a pas fonctionné. */
   | { status: "signedOut"; error?: string }
-  | { status: "signedIn"; email: string; userId: string };
+  | ({ status: "signedIn"; email: string; userId: string } & Profile);
 
 /** Le client doit être chargé : session existante ou retour d'un lien. */
 function needsClient(): boolean {
@@ -72,6 +73,7 @@ export function useAccount() {
                 status: "signedIn",
                 email: session.user.email,
                 userId: session.user.id,
+                ...profileFromUser(session.user),
               }
             : { status: "signedOut" },
         );

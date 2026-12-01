@@ -1,8 +1,22 @@
 import { useMemo, useSyncExternalStore } from "react";
 
-/** Onglets de l'application, dans l'ordre d'affichage. */
-export const ROUTES = ["lessons", "practice", "stats", "settings"] as const;
+/** Pages de l'application. */
+export const ROUTES = [
+  "lessons",
+  "practice",
+  "stats",
+  "settings",
+  "profile",
+] as const;
 export type Route = (typeof ROUTES)[number];
+
+/** Onglets de la navigation, dans l'ordre d'affichage (le profil est dans le menu du compte). */
+export const NAV_ROUTES = [
+  "lessons",
+  "practice",
+  "stats",
+  "settings",
+] as const satisfies readonly Route[];
 
 /** Adresse de chaque onglet (`#/lecons`, …) : un rechargement garde l'onglet. */
 const HASHES: Readonly<Record<Route, string>> = {
@@ -10,6 +24,7 @@ const HASHES: Readonly<Record<Route, string>> = {
   lessons: "#/lecons",
   stats: "#/statistiques",
   settings: "#/reglages",
+  profile: "#/profil",
 };
 
 export const DEFAULT_ROUTE: Route = "lessons";

@@ -1,91 +1,23 @@
 import { useState, type FormEvent } from "react";
-import { CloudOff, LogOut, Mail, UserRound } from "lucide-react";
+import { Mail } from "lucide-react";
 import { Button } from "../../shared/ui/Button";
-import { IconTile } from "../../shared/ui/IconTile";
-import { ListRow } from "../../shared/ui/List";
 import { isEmail, isOtpCode } from "./config";
-import type { AccountState } from "./useAccount";
-import { Avatar } from "./AccountChip";
-import { SyncStatusLine } from "../sync/SyncStatusLine";
-
-interface Props {
-  state: AccountState;
-  sendCode: (email: string) => Promise<string | null>;
-  verifyCode: (email: string, code: string) => Promise<string | null>;
-  signOut: () => Promise<void>;
-}
 
 const INPUT =
   "min-h-12 rounded-2xl border-2 border-border bg-bg px-4 text-base text-text outline-none placeholder:text-subtle focus:border-accent";
 
-/** Ligne « Compte » des réglages : connexion par e-mail, sans mot de passe. */
-export function AccountRow({ state, sendCode, verifyCode, signOut }: Props) {
-  if (state.status === "disabled") {
-    return (
-      <ListRow
-        icon={
-          <IconTile color="bg-muted">
-            <CloudOff size={22} />
-          </IconTile>
-        }
-        title="Compte"
-        detail="Bientôt disponible."
-      />
-    );
-  }
-  if (state.status === "signedIn") {
-    return (
-      <ListRow
-        icon={<Avatar email={state.email} />}
-        title={state.email}
-        detail={<SyncStatusLine />}
-        control={
-          <Button
-            variant="secondary"
-            onClick={() => {
-              void signOut();
-            }}
-            aria-label="Se déconnecter"
-            icon={<LogOut size={18} aria-hidden="true" />}
-          >
-            <span className="hidden sm:inline">Déconnexion</span>
-          </Button>
-        }
-      />
-    );
-  }
-  return (
-    <ListRow
-      icon={
-        <IconTile color="bg-info">
-          <UserRound size={22} />
-        </IconTile>
-      }
-      title="Ton compte"
-      detail={
-        state.status === "loading"
-          ? "Chargement…"
-          : "Retrouve tes progrès sur tous tes appareils."
-      }
-    >
-      {state.status === "signedOut" && (
-        <>
-          {state.error && (
-            <p role="alert" className="text-sm font-semibold text-error">
-              {state.error}
-            </p>
-          )}
-          <SignInForm sendCode={sendCode} verifyCode={verifyCode} />
-        </>
-      )}
-    </ListRow>
-  );
+interface Props {
+  sendCode: (email: string) => Promise<string | null>;
+  verifyCode: (email: string, code: string) => Promise<string | null>;
+  /** Préfixe des identifiants de champs (plusieurs formulaires par page). */
+  id?: string;
 }
 
-function SignInForm({
-  sendCode,
-  verifyCode,
-}: Pick<Props, "sendCode" | "verifyCode">) {
+/**
+ * Connexion sans mot de passe : l'e-mail reçoit un code (ou un lien). Crée
+ * le compte s'il n'existe pas encore ; sinon retrouve ses données.
+ */
+export function SignInForm({ sendCode, verifyCode, id = "account" }: Props) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
@@ -129,11 +61,11 @@ function SignInForm({
           noValidate
           className="flex flex-wrap gap-3"
         >
-          <label htmlFor="account-email" className="sr-only">
+          <label htmlFor={`${id}-email`} className="sr-only">
             Adresse e-mail
           </label>
           <input
-            id="account-email"
+            id={`${id}-email`}
             type="email"
             autoComplete="email"
             placeholder="ton@email.com"
@@ -148,7 +80,7 @@ function SignInForm({
             disabled={busy}
             icon={<Mail size={18} aria-hidden="true" />}
           >
-            {busy ? "Envoi…" : "Recevoir un lien"}
+            {busy ? "Envoi…" : "Recevoir un code"}
           </Button>
         </form>
       ) : (
@@ -163,11 +95,11 @@ function SignInForm({
             . Ouvre le lien sur cet appareil, ou entre le code reçu.
           </p>
           <div className="flex flex-wrap gap-3">
-            <label htmlFor="account-code" className="sr-only">
+            <label htmlFor={`${id}-code`} className="sr-only">
               Code reçu par e-mail
             </label>
             <input
-              id="account-code"
+              id={`${id}-code`}
               inputMode="numeric"
               autoComplete="one-time-code"
               placeholder="123456"
