@@ -8,6 +8,7 @@ import {
   Map as MapIcon,
   Medal,
   Settings,
+  Trophy,
   UserRound,
   type LucideIcon,
 } from "lucide-react";
@@ -25,6 +26,7 @@ type NavRoute = (typeof NAV_ROUTES)[number];
 const ITEMS: Readonly<Record<NavRoute, { label: string; Icon: LucideIcon }>> = {
   lessons: { label: "Leçons", Icon: MapIcon },
   practice: { label: "Entraînement", Icon: Keyboard },
+  leagues: { label: "Ligues", Icon: Trophy },
   review: { label: "Révision", Icon: BrainCircuit },
   certificate: { label: "Test certifié", Icon: Award },
   badges: { label: "Badges", Icon: Medal },

@@ -147,6 +147,22 @@ l'appareil).
 - Le bilan compare, pour chaque touche, le taux d'erreur avant et pendant la
   séance. La partie compte pour l'XP, les quêtes et l'objectif du jour.
 
+## Ligues de la semaine
+
+Onglet **Ligues** (`#/ligues`, compte connecté) : groupes de 30 joueurs au
+plus, classés par l'XP gagnée depuis lundi 0 h (UTC). En fin de semaine, les
+7 premiers montent d'une division (Bronze, Argent, Or, Saphir, Rubis,
+Émeraude, Diamant) ; dans les groupes de plus de 10 joueurs, les 5 derniers
+descendent, comme ceux qui n'ont pas joué.
+
+- Serveur : `supabase/migrations/20261202000000_leagues.sql` (à lancer dans
+  le SQL Editor). Les écritures passent uniquement par la fonction
+  `league_sync()` (inscription, groupe, résultat de la semaine passée, XP
+  qui ne peut que monter) ; les tables sont en lecture seule pour l'app.
+- App : `features/leagues` ; l'XP de la semaine est envoyée quelques
+  secondes après chaque partie (`useLeagueXp`), le classement est relu
+  toutes les minutes quand la page est ouverte.
+
 ## Test de vitesse certifié
 
 - Dans Statistiques : une minute sur un texte suivi (dictées, fables,

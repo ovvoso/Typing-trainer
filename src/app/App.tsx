@@ -32,6 +32,7 @@ import { findLesson, lessonIndex } from "../features/lessons/catalog";
 import { isUnlocked } from "../features/lessons/progress";
 import { userData, useUserData } from "../features/sync/userData";
 import { useSync } from "../features/sync/useSync";
+import { useLeagueXp } from "../features/leagues/useLeagueXp";
 import { welcomedPreference } from "../features/onboarding/welcomed";
 
 // Pages chargées à la demande (préchargées ensuite, et mises en cache par le
@@ -67,6 +68,11 @@ const ProfilePage = lazy(() =>
 const BadgesPage = lazy(() =>
   import("../features/rewards/BadgesPage").then((m) => ({
     default: m.BadgesPage,
+  })),
+);
+const LeaguesPage = lazy(() =>
+  import("../features/leagues/LeaguesPage").then((m) => ({
+    default: m.LeaguesPage,
   })),
 );
 const Welcome = lazy(() =>
@@ -131,6 +137,7 @@ export default function App() {
   const sound = useSound();
   const account = useAccount();
   useSync(account.state.status === "signedIn" ? account.state.userId : null);
+  useLeagueXp(account.state, rewards, dailyNow);
   usePrefetchPages();
   const signOut = useCallback(() => {
     void account.signOut();
@@ -304,6 +311,14 @@ export default function App() {
                 )}
 
                 {route === "badges" && <BadgesPage />}
+
+                {route === "leagues" && (
+                  <LeaguesPage
+                    account={account.state}
+                    rewards={rewards}
+                    now={dailyNow}
+                  />
+                )}
 
                 {route === "profile" && (
                   <ProfilePage
