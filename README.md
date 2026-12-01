@@ -125,10 +125,13 @@ l'appareil).
 - Niveaux : 50 XP pour le niveau 2, puis 25 de plus à chaque niveau.
 - Compteurs par jour et par appareil, qui ne font qu'augmenter : la fusion
   prend le maximum de chacun, l'XP totale se recalcule.
-- Huit badges à cinq niveaux (série, XP, leçons, trois étoiles, vitesse,
-  sans faute, chapitres, temps de frappe), déduits des progrès déjà
-  synchronisés : rien de plus à stocker. Un niveau gagné s'affiche en fin de
-  partie ; la vitrine est dans Statistiques et sur le profil.
+- 67 badges en neuf catégories (un par chapitre, séries de 3 à 365 jours,
+  quêtes et journées parfaites, XP, leçons, trois étoiles, vitesse, sans
+  faute, temps de frappe), chacun avec sa rareté : bronze, argent, or,
+  diamant ou légendaire, dessinée en médaille SVG (forme et métal). Ils se
+  déduisent des progrès déjà synchronisés : rien de plus à stocker. Un badge
+  gagné s'affiche en fin de partie ; la collection est dans Statistiques, les
+  plus rares sur le profil.
 
 ## Design
 
