@@ -21,9 +21,11 @@ export function loadClient(): Promise<SupabaseClient> {
         storageKey: AUTH_STORAGE_KEY,
         persistSession: true,
         autoRefreshToken: true,
-        // Lien de connexion reçu par e-mail : flux PKCE (« ?code=… » dans
-        // l'adresse, échangé automatiquement au chargement du client).
-        flowType: "pkce",
+        // Lien de connexion reçu par e-mail : flux implicite (la session
+        // arrive dans le fragment « #access_token=… »). Contrairement au flux
+        // PKCE, le lien fonctionne même ouvert dans une autre fenêtre ou un
+        // autre navigateur (appli de messagerie, autre appareil).
+        flowType: "implicit",
         detectSessionInUrl: true,
       },
     }),
@@ -57,7 +59,9 @@ export interface AuthCallback {
 /** La page a été ouverte depuis un lien de connexion. */
 export function readAuthCallback(): AuthCallback | null {
   const params = callbackParams();
-  if (params.has("code")) return { error: null };
+  // « access_token » : flux implicite ; « code » : ancien flux PKCE (liens
+  // envoyés avant le changement).
+  if (params.has("access_token") || params.has("code")) return { error: null };
   const error = params.get("error_description") ?? params.get("error");
   return error === null ? null : { error };
 }

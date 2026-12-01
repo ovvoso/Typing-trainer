@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { hrefFor, navigate } from "../../app/routes";
 import { accountConfig } from "./config";
 import {
   clearAuthCallback,
@@ -6,7 +7,7 @@ import {
   loadClient,
   readAuthCallback,
 } from "./client";
-import { profileFromUser, type Profile } from "./profile";
+import { cleanName, profileFromUser, type Profile } from "./profile";
 
 export type AccountState =
   /** Comptes non configurés pour cette version de l'app. */
@@ -82,9 +83,11 @@ export function useAccount() {
         data.subscription.unsubscribe();
       };
       if (!callback) return;
-      // Attend l'échange du lien, puis nettoie l'adresse.
+      // Attend la lecture du lien, nettoie l'adresse, puis ouvre le profil :
+      // connecté, ou avec l'explication de l'échec.
       const { data: current, error } = await client.auth.getSession();
       clearAuthCallback();
+      if (isAlive()) navigate(hrefFor("profile"), true);
       const failure = callback.error ?? error?.message;
       if (isAlive() && !current.session && failure) {
         setState({ status: "signedOut", error: explain(new Error(failure)) });
@@ -96,16 +99,22 @@ export function useAccount() {
     };
   }, [watching]);
 
-  /** Envoie un code de connexion ; crée le compte s'il n'existe pas. */
+  /**
+   * Envoie le lien de connexion ; crée le compte s'il n'existe pas, avec le
+   * nom choisi (ignoré si le compte existe déjà).
+   */
   const sendCode = useCallback(
-    async (email: string): Promise<string | null> => {
+    async (email: string, name?: string): Promise<string | null> => {
+      const displayName = name === undefined ? "" : cleanName(name);
       try {
         const client = await loadClient();
         const { error } = await client.auth.signInWithOtp({
           email: email.trim(),
           options: {
             shouldCreateUser: true,
-            // Si l'e-mail contient un lien plutôt qu'un code, il ramène ici.
+            data:
+              displayName === "" ? undefined : { display_name: displayName },
+            // Le lien de l'e-mail ramène ici.
             emailRedirectTo: `${window.location.origin}/`,
           },
         });

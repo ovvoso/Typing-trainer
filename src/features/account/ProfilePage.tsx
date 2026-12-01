@@ -75,35 +75,63 @@ export function ProfilePage({ account, progress, history, streak }: Props) {
     );
   }
 
+  return <SignedOutProfile account={account} />;
+}
+
+/** Hors connexion : créer son profil (nom + e-mail) ou retrouver son compte. */
+function SignedOutProfile({ account }: { account: Account }) {
+  const { state } = account;
+  const [mode, setMode] = useState<"create" | "signin">("create");
+  const creating = mode === "create";
+
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col items-center gap-6 py-6 text-center">
+    <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6 py-6 text-center">
       <span className="flex size-24 items-center justify-center rounded-full bg-info/15 text-info">
         <UserRound size={48} aria-hidden="true" />
       </span>
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-black text-text">Ton profil</h1>
+        <h1 className="text-3xl font-black text-text">
+          {creating ? "Crée ton profil" : "Content de te revoir !"}
+        </h1>
         <p className="text-base text-subtle">
-          Connecte-toi avec ton e-mail, sans mot de passe. Pas encore de compte
-          ? Il est créé au passage, et tes progrès te suivent sur tous tes
-          appareils.
+          {creating
+            ? "Gratuit et sans mot de passe : tes progrès te suivent sur tous tes appareils."
+            : "Entre ton e-mail : tu recevras un lien pour te connecter."}
         </p>
       </div>
       {state.status === "disabled" ? (
         <p className="font-bold text-subtle">Les comptes arrivent bientôt.</p>
       ) : state.status === "loading" ? (
-        <p className="font-bold text-subtle">Chargement…</p>
+        <p className="font-bold text-subtle">Connexion…</p>
       ) : (
-        <div className="w-full text-left">
-          {state.error && (
-            <p role="alert" className="mb-3 text-sm font-semibold text-error">
+        <div className="flex w-full flex-col gap-5 text-left">
+          {state.status === "signedOut" && state.error && (
+            <p
+              role="alert"
+              className="rounded-2xl border-2 border-error/50 bg-error/10 p-3 text-sm font-semibold text-error"
+            >
               {state.error}
             </p>
           )}
           <SignInForm
+            key={mode}
             sendCode={account.sendCode}
             verifyCode={account.verifyCode}
-            id="profile"
+            mode={mode}
+            id={`profile-${mode}`}
           />
+          <p className="text-center text-sm text-subtle">
+            {creating ? "Déjà un compte ?" : "Pas encore de profil ?"}{" "}
+            <button
+              type="button"
+              className="font-bold text-info underline-offset-4 hover:underline"
+              onClick={() => {
+                setMode(creating ? "signin" : "create");
+              }}
+            >
+              {creating ? "Se connecter" : "Créer mon profil"}
+            </button>
+          </p>
         </div>
       )}
     </div>

@@ -55,7 +55,8 @@ Les icônes de `public/` ont été générées depuis `public/icon.svg` avec
 
 La connexion utilise [Supabase Auth](https://supabase.com/docs/guides/auth)
 par e-mail, sans mot de passe. L'e-mail contient soit un lien de connexion
-(modèles par défaut de Supabase, flux PKCE), soit un code à saisir (modèles
+(modèles par défaut de Supabase, flux implicite : le lien marche aussi ouvert
+dans une autre fenêtre ou un autre navigateur), soit un code à saisir (modèles
 personnalisés, qui demandent un SMTP personnalisé) : l'app gère les deux. Les
 adresses de l'app (production, aperçus, `http://localhost:5173`) doivent être
 déclarées dans Authentication → URL Configuration → Redirect URLs. Sans configuration, les comptes sont désactivés et

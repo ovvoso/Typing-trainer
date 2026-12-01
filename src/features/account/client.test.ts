@@ -20,6 +20,17 @@ describe("retour d'un lien de connexion", () => {
     expect(readAuthCallback()).toEqual({ error: null });
   });
 
+  it("détecte la session du flux implicite", () => {
+    visit("/#access_token=abc&refresh_token=def&type=magiclink");
+    expect(readAuthCallback()).toEqual({ error: null });
+  });
+
+  it("nettoie les jetons du fragment", () => {
+    visit("/#access_token=abc&refresh_token=def");
+    clearAuthCallback();
+    expect(window.location.hash).toBe("");
+  });
+
   it("récupère l'erreur (requête ou fragment)", () => {
     visit("/?error=access_denied&error_description=Link+expired");
     expect(readAuthCallback()).toEqual({ error: "Link expired" });
