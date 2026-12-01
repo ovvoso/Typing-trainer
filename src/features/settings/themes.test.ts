@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_THEME_ID, findTheme } from "./themes";
+import { contrastRatio, DEFAULT_THEME_ID, findTheme, themes } from "./themes";
 
 describe("findTheme", () => {
   it("retrouve un thème par son id", () => {
@@ -9,4 +9,27 @@ describe("findTheme", () => {
   it("retombe sur le thème par défaut si l'id est inconnu", () => {
     expect(findTheme("inexistant").id).toBe(DEFAULT_THEME_ID);
   });
+});
+
+/** WCAG 2.2, niveau AA : 4,5:1 pour le texte courant. */
+const AA = 4.5;
+
+describe("contrastes des thèmes (WCAG AA)", () => {
+  it("calcule le rapport de contraste", () => {
+    expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21);
+    expect(contrastRatio("#777777", "#777777")).toBeCloseTo(1);
+  });
+
+  it.each(themes.map((t) => [t.name, t.colors] as const))(
+    "%s : textes lisibles sur le fond et les cartes",
+    (_name, c) => {
+      for (const background of [c.bg, c.surface]) {
+        expect(contrastRatio(c.text, background)).toBeGreaterThanOrEqual(AA);
+        expect(contrastRatio(c.subtle, background)).toBeGreaterThanOrEqual(AA);
+        expect(contrastRatio(c.error, background)).toBeGreaterThanOrEqual(AA);
+      }
+      expect(contrastRatio(c.accentInk, c.bg)).toBeGreaterThanOrEqual(AA);
+      expect(contrastRatio(c.onAccent, c.accent)).toBeGreaterThanOrEqual(AA);
+    },
+  );
 });

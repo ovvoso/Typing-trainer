@@ -88,8 +88,8 @@ export function TypingArea({ target, input, dimmed }: Props) {
   return (
     <div
       ref={containerRef}
-      className={`relative max-h-40 overflow-hidden text-3xl leading-relaxed tracking-wide transition-opacity ${
-        dimmed ? "opacity-40" : "opacity-100"
+      className={`relative max-h-[4.9em] w-full overflow-hidden font-mono text-2xl leading-relaxed tracking-wide transition-opacity sm:text-3xl ${
+        dimmed ? "opacity-70" : "opacity-100"
       }`}
     >
       {segments.map(({ start, text }) => {

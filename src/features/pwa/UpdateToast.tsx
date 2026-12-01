@@ -1,3 +1,5 @@
+import { Sparkles, WifiOff } from "lucide-react";
+import { Button } from "../../shared/ui/Button";
 import { useRegisterSW } from "virtual:pwa-register/react";
 
 /** Vérification d'une nouvelle version toutes les heures (app restée ouverte). */
@@ -33,30 +35,39 @@ export function UpdateToast() {
   return (
     <div
       role="status"
-      className="fixed right-4 bottom-4 z-20 flex max-w-md items-center gap-4 rounded-xl border border-muted bg-surface px-4 py-3 text-sm shadow-xl"
+      className="fixed inset-x-4 bottom-20 z-30 mx-auto flex max-w-md flex-wrap items-center gap-3 rounded-3xl border-2 border-border bg-surface p-4 shadow-2xl md:right-6 md:bottom-6 md:left-auto"
     >
-      <span className="text-text">
+      <span className="flex flex-1 items-center gap-3 font-bold text-text">
+        {needRefresh ? (
+          <Sparkles
+            size={24}
+            aria-hidden="true"
+            className="shrink-0 text-accent-ink"
+          />
+        ) : (
+          <WifiOff
+            size={24}
+            aria-hidden="true"
+            className="shrink-0 text-info"
+          />
+        )}
         {needRefresh
-          ? "Une nouvelle version de frappe est disponible."
-          : "frappe est prête à fonctionner hors ligne."}
+          ? "Nouvelle version disponible."
+          : "Prête à fonctionner hors ligne."}
       </span>
       <div className="flex shrink-0 gap-2">
+        <Button variant="ghost" onClick={close}>
+          {needRefresh ? "Plus tard" : "OK"}
+        </Button>
         {needRefresh && (
-          <button
+          <Button
             onClick={() => {
               void updateServiceWorker();
             }}
-            className="rounded-md bg-accent px-3 py-1.5 text-bg transition-opacity hover:opacity-90"
           >
             Mettre à jour
-          </button>
+          </Button>
         )}
-        <button
-          onClick={close}
-          className="rounded-md px-3 py-1.5 text-subtle transition-colors hover:text-text"
-        >
-          {needRefresh ? "Plus tard" : "OK"}
-        </button>
       </div>
     </div>
   );

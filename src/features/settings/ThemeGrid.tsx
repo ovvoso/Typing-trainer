@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { themes, type Theme } from "./themes";
 
 interface Props {
@@ -5,44 +6,56 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
-/** Aperçu de chaque thème : fond, texte et couleur d'accent. */
+/** Aperçu de chaque thème : fond, carte et couleur d'accent. */
 export function ThemeGrid({ current, onSelect }: Props) {
   return (
     <div
       role="radiogroup"
       aria-label="Thème"
-      className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+      className="grid grid-cols-3 gap-3 sm:grid-cols-5"
     >
       {themes.map((t) => {
         const active = t.id === current.id;
-        const { bg, text, accent, subtle } = t.colors;
+        const { bg, surface, accent, onAccent, text } = t.colors;
         return (
           <button
             key={t.id}
+            type="button"
             role="radio"
             aria-checked={active}
             onClick={() => {
               onSelect(t.id);
             }}
-            className={`flex flex-col gap-2 rounded-lg p-3 text-left text-sm ring-2 transition-shadow ${
-              active ? "ring-accent" : "ring-transparent hover:ring-muted"
-            }`}
-            style={{ backgroundColor: bg }}
+            className="group flex flex-col items-center gap-2"
           >
-            <span style={{ color: text }}>{t.name}</span>
-            <span className="flex items-center gap-1.5" aria-hidden="true">
+            <span
+              aria-hidden="true"
+              className={`relative flex h-16 w-full items-end gap-1 overflow-hidden rounded-2xl border-2 p-2 transition-colors ${
+                active
+                  ? "border-accent"
+                  : "border-border group-hover:border-subtle"
+              }`}
+              style={{ backgroundColor: bg }}
+            >
               <span
-                className="h-2 w-8 rounded-full"
-                style={{ backgroundColor: accent }}
+                className="h-6 flex-1 rounded-lg"
+                style={{ backgroundColor: surface }}
               />
               <span
-                className="h-2 w-5 rounded-full"
+                className="flex h-6 w-6 items-center justify-center rounded-lg"
+                style={{ backgroundColor: accent, color: onAccent }}
+              >
+                {active && <Check size={16} strokeWidth={3} />}
+              </span>
+              <span
+                className="absolute top-2 left-2 h-1.5 w-8 rounded-full"
                 style={{ backgroundColor: text }}
               />
-              <span
-                className="h-2 w-3 rounded-full"
-                style={{ backgroundColor: subtle }}
-              />
+            </span>
+            <span
+              className={`text-sm font-bold ${active ? "text-accent-ink" : "text-subtle"}`}
+            >
+              {t.name}
             </span>
           </button>
         );

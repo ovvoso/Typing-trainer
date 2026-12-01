@@ -28,7 +28,10 @@ export function TypingView({
       {header}
       {note && <p className="-mt-2 text-sm text-subtle">{note}</p>}
 
-      <div className="h-8 text-3xl text-accent tabular-nums" aria-live="off">
+      <div
+        className="h-8 text-3xl text-accent-ink tabular-nums"
+        aria-live="off"
+      >
         {status === "running" && live}
       </div>
 

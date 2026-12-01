@@ -1,4 +1,17 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
+import {
+  Crosshair,
+  Flag,
+  Flame,
+  Gauge,
+  RotateCcw,
+  Target,
+  TrendingDown,
+  TrendingUp,
+  Trophy,
+} from "lucide-react";
+import { Button } from "../../shared/ui/Button";
+import { Stat } from "../../shared/ui/Stat";
 import type { RunComparison } from "../stats/history";
 import type { EngineStats, KeyStats, Sample } from "./engine";
 import { consistency, missedKeys } from "./insights";
@@ -20,7 +33,7 @@ interface Props {
 }
 
 function modeLabel(mode: string, amount: number): string {
-  return mode === "time" ? `temps ${amount} s` : `${amount} mots`;
+  return mode === "time" ? `${amount} secondes` : `${amount} mots`;
 }
 
 function keyName(key: string): string {
@@ -44,110 +57,155 @@ export function Results({
     comparison?.average != null ? stats.wpm - comparison.average : null;
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex items-center gap-12">
-        <div className="flex flex-col gap-6">
-          <Metric big label="wpm" value={stats.wpm} highlight />
-          <Metric big label="précision" value={`${stats.accuracy}%`} />
+    <div className="flex flex-col gap-6">
+      <div className="grid gap-4 md:grid-cols-[auto_1fr] md:items-center">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-1">
+          <BigMetric
+            icon={<Gauge size={28} aria-hidden="true" className="text-info" />}
+            label="mots par minute"
+            value={stats.wpm}
+          />
+          <BigMetric
+            icon={
+              <Target size={28} aria-hidden="true" className="text-success" />
+            }
+            label="précision"
+            value={`${stats.accuracy} %`}
+          />
         </div>
-        <div className="flex-1">
+        <div className="rounded-3xl border-2 border-border p-4">
           <WpmChart samples={samples} />
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-x-10 gap-y-3 text-sm text-subtle">
-        <Metric label="brut (raw)" value={stats.raw} />
-        <Metric
-          label="caractères"
-          value={`${stats.correctChars}/${stats.incorrectChars}`}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <Stat label="vitesse brute" value={`${stats.raw} mpm`} />
+        <Stat
+          label="caractères justes / faux"
+          value={`${stats.correctChars} / ${stats.incorrectChars}`}
         />
-        <Metric label="frappes" value={stats.totalKeystrokes} />
+        <Stat label="frappes" value={stats.totalKeystrokes} />
         {regularity !== null && (
-          <Metric label="régularité" value={`${regularity}%`} />
+          <Stat label="régularité" value={`${regularity} %`} />
         )}
-        <Metric label="mode" value={modeLabel(mode, amount)} />
-        <Metric label="record" value={best} />
+        <Stat label="mode" value={modeLabel(mode, amount)} />
+        <Stat
+          label="record"
+          value={`${best} mpm`}
+          icon={<Trophy size={24} aria-hidden="true" className="text-streak" />}
+        />
       </div>
 
       {(comparison !== null ||
         missed.length > 0 ||
         goalReachedStreak !== null) && (
-        <div className="flex flex-col gap-1 text-sm">
+        <ul className="flex flex-col gap-2">
           {goalReachedStreak !== null && (
-            <p className="text-accent">
-              Objectif du jour atteint ! 🔥 Série : {goalReachedStreak} jour
-              {goalReachedStreak > 1 ? "s" : ""}
-            </p>
+            <Callout tone="streak" icon={<Flame size={22} />}>
+              Objectif du jour atteint ! Série de {goalReachedStreak} jour
+              {goalReachedStreak > 1 ? "s" : ""}.
+            </Callout>
           )}
           {comparison?.isRecord && (
-            <p className="text-accent">
-              Nouveau record ! (ancien : {comparison.previousBest} wpm)
-            </p>
+            <Callout tone="streak" icon={<Trophy size={22} />}>
+              Nouveau record ! L'ancien était de {comparison.previousBest} mpm.
+            </Callout>
           )}
           {delta !== null && comparison?.average != null && (
-            <p className="text-subtle">
-              <span className={delta >= 0 ? "text-accent" : "text-error"}>
-                {delta >= 0 ? "+" : ""}
-                {delta} wpm
-              </span>{" "}
-              par rapport à ta moyenne en {modeLabel(mode, amount)} (
-              {comparison.average} wpm)
-            </p>
+            <Callout
+              tone={delta >= 0 ? "success" : "neutral"}
+              icon={
+                delta >= 0 ? (
+                  <TrendingUp size={22} />
+                ) : (
+                  <TrendingDown size={22} />
+                )
+              }
+            >
+              {delta >= 0 ? "+" : ""}
+              {delta} mpm par rapport à ta moyenne en {modeLabel(mode, amount)}{" "}
+              ({comparison.average} mpm).
+            </Callout>
           )}
           {comparison?.average === null && (
-            <p className="text-subtle">
+            <Callout tone="neutral" icon={<Flag size={22} />}>
               Première partie en {modeLabel(mode, amount)} : elle servira de
               référence.
-            </p>
+            </Callout>
           )}
           {missed.length > 0 && (
-            <p className="text-subtle">
-              touches ratées :{" "}
+            <Callout tone="neutral" icon={<Crosshair size={22} />}>
+              Touches ratées :{" "}
               {missed.map((m, i) => (
                 <span key={m.key}>
                   {i > 0 && " · "}
-                  <span className="text-error">{keyName(m.key)}</span> ×
-                  {m.errors}
+                  <span className="font-mono font-bold text-error">
+                    {keyName(m.key)}
+                  </span>{" "}
+                  ×{m.errors}
                 </span>
               ))}
-            </p>
+            </Callout>
           )}
-        </div>
+        </ul>
       )}
 
-      <button
-        onClick={onRestart}
-        className="w-fit rounded-lg bg-surface px-6 py-3 text-subtle transition-colors hover:bg-accent hover:text-bg"
-      >
-        rejouer · <span className="text-xs">(Tab / Entrée)</span>
-      </button>
+      <div>
+        <Button
+          size="lg"
+          onClick={onRestart}
+          icon={<RotateCcw size={20} aria-hidden="true" />}
+        >
+          Rejouer
+        </Button>
+      </div>
     </div>
   );
 }
 
-function Metric({
+function BigMetric({
+  icon,
   label,
   value,
-  big,
-  highlight,
 }: {
+  icon: ReactNode;
   label: string;
   value: string | number;
-  big?: boolean;
-  highlight?: boolean;
 }) {
   return (
-    <div className="flex flex-col">
-      <span className={`text-subtle ${big ? "text-xl" : "text-xs"}`}>
-        {label}
-      </span>
-      <span
-        className={`${big ? "text-6xl" : "text-lg"} ${
-          highlight ? "text-accent" : "text-text"
-        }`}
-      >
-        {value}
-      </span>
+    <div className="flex items-center gap-4 rounded-3xl border-2 border-border p-4 md:min-w-56">
+      {icon}
+      <div className="flex flex-col">
+        <span className="font-mono text-4xl font-bold text-text tabular-nums sm:text-5xl">
+          {value}
+        </span>
+        <span className="text-sm font-bold text-subtle">{label}</span>
+      </div>
     </div>
+  );
+}
+
+const TONES = {
+  streak: "border-streak/50 bg-streak/10 text-text [&>svg]:text-streak",
+  success: "border-success/50 bg-success/10 text-text [&>svg]:text-success",
+  neutral: "border-border text-text [&>svg]:text-subtle",
+} as const;
+
+function Callout({
+  tone,
+  icon,
+  children,
+}: {
+  tone: keyof typeof TONES;
+  icon: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <li
+      className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-3 font-semibold ${TONES[tone]}`}
+    >
+      {icon}
+      <span>{children}</span>
+    </li>
   );
 }

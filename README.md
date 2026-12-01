@@ -94,13 +94,24 @@ la sécurité au niveau des lignes : chaque compte n'accède qu'à la sienne). P
 la créer, exécuter [`supabase/migrations/20261201000000_user_data.sql`](supabase/migrations/20261201000000_user_data.sql)
 dans le SQL Editor du projet Supabase.
 
+## Design
+
+- **Polices** auto-hébergées ([Fontsource](https://fontsource.org)) : Nunito
+  pour l'interface, JetBrains Mono pour le texte à taper.
+- **Jetons** dans `src/index.css` (`@theme` de Tailwind) ; chaque thème
+  redéfinit les couleurs (`features/settings/themes.ts`). Un test vérifie que
+  tous les thèmes respectent les contrastes WCAG AA (4,5:1).
+- **Icônes** : [Lucide](https://lucide.dev), importées une à une.
+- **Cibles tactiles** d'au moins 44 px, focus visible au clavier, animations
+  réduites si le système le demande.
+
 ## Architecture
 
 ```
 src/
   main.tsx              point d'entrée
   app/App.tsx           assemblage des onglets (état partagé, moteur de frappe)
-  app/Header.tsx        en-tête : logo, onglets, objectif du jour
+  app/Navigation.tsx    barre latérale (ordinateur), onglets du bas (mobile), logo
   app/routes.ts         onglets liés à l'adresse (#/entrainement, #/lecons, …)
   features/
     typing/             moteur pur (engine.ts), hook React, génération de texte, zone de frappe, résultats
@@ -115,7 +126,7 @@ src/
   shared/storage.ts     seul accès à localStorage (données versionnées et migrées)
   shared/id.ts          identifiants uniques et identifiant de l'appareil
   shared/usePopover.ts  menus déroulants (fermeture au clic extérieur / Échap)
-  shared/ui/            composants d'interface communs (titre de page, carte, interrupteur…)
+  shared/ui/            design system : bouton en relief, carte, liste de réglages, choix segmenté, statistique…
 ```
 
 Règles :
