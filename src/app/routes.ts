@@ -8,6 +8,7 @@ export const ROUTES = [
   "settings",
   "profile",
   "review",
+  "certificate",
 ] as const;
 export type Route = (typeof ROUTES)[number];
 
@@ -27,6 +28,7 @@ const HASHES: Readonly<Record<Route, string>> = {
   settings: "#/reglages",
   profile: "#/profil",
   review: "#/revision",
+  certificate: "#/certificat",
 };
 
 export const DEFAULT_ROUTE: Route = "lessons";
