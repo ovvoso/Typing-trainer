@@ -33,6 +33,7 @@ import { isUnlocked } from "../features/lessons/progress";
 import { userData, useUserData } from "../features/sync/userData";
 import { useSync } from "../features/sync/useSync";
 import { useLeagueXp } from "../features/leagues/useLeagueXp";
+import { useReminders } from "../features/reminders/useReminders";
 import { welcomedPreference } from "../features/onboarding/welcomed";
 
 // Pages chargées à la demande (préchargées ensuite, et mises en cache par le
@@ -138,6 +139,7 @@ export default function App() {
   const account = useAccount();
   useSync(account.state.status === "signedIn" ? account.state.userId : null);
   useLeagueXp(account.state, rewards, dailyNow);
+  useReminders(daily);
   usePrefetchPages();
   const signOut = useCallback(() => {
     void account.signOut();

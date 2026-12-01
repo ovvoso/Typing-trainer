@@ -20,6 +20,7 @@ import { GoalChoices } from "../goals/DailyGoal";
 import { LAYOUTS, type Layout, type LayoutId } from "../keyboard/layout";
 import type { GoalMinutes } from "../goals/daily";
 import { useInstallPrompt } from "../pwa/useInstallPrompt";
+import { ReminderRow } from "../reminders/ReminderRow";
 import { ThemeGrid } from "./ThemeGrid";
 import type { Theme } from "./themes";
 
@@ -121,6 +122,7 @@ export function SettingsPage({
         >
           <GoalChoices value={goalMinutes} onChange={onSetGoal} />
         </ListRow>
+        <ReminderRow />
         <ListRow
           icon={
             <IconTile color="bg-info">
