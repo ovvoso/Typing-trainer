@@ -3,7 +3,10 @@ import {
   isFiniteNumber,
   isRecord,
 } from "../../shared/storage";
+import { dayKey, shiftDays } from "../../shared/day";
 import { deviceId } from "../../shared/id";
+
+export { dayKey };
 
 /** Objectifs proposés, en minutes de frappe par jour. */
 export const GOAL_CHOICES = [5, 10, 15, 30] as const;
@@ -99,21 +102,6 @@ export const dailyStore = createCollection<DailyState>({
 
 export function loadDaily(): DailyState {
   return dailyStore.load();
-}
-
-/** Date locale au format `AAAA-MM-JJ` (le jour de l'utilisateur, pas l'UTC). */
-export function dayKey(time: number): string {
-  const d = new Date(time);
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${month}-${day}`;
-}
-
-/** Même heure, `offset` jours plus tôt ou plus tard (gère les changements d'heure). */
-function shiftDays(time: number, offset: number): number {
-  const d = new Date(time);
-  d.setDate(d.getDate() + offset);
-  return d.getTime();
 }
 
 function goalMs(minutes: GoalMinutes): number {

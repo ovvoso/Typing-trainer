@@ -39,7 +39,12 @@ export default defineConfig({
           },
         ],
       },
-      workbox: {
+      // Service worker écrit à la main (src/sw/sw.ts) : cache hors ligne et
+      // rappels d'entraînement.
+      strategies: "injectManifest",
+      srcDir: "src/sw",
+      filename: "sw.ts",
+      injectManifest: {
         // Tout le nécessaire est mis en cache à l'installation : l'app
         // fonctionne ensuite sans connexion.
         globPatterns: [
@@ -52,17 +57,6 @@ export default defineConfig({
         // La bibliothèque des comptes n'est pas préchargée : elle n'est
         // téléchargée (puis gardée en cache) qu'à la première connexion.
         globIgnores: ["**/supabase-*.js"],
-        runtimeCaching: [
-          {
-            urlPattern: /\/assets\/supabase-[\w-]+\.js$/,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "account-lib",
-              expiration: { maxEntries: 2 },
-            },
-          },
-        ],
-        cleanupOutdatedCaches: true,
       },
     }),
   ],

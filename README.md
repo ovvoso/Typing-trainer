@@ -32,9 +32,9 @@ La CI GitHub Actions lance formatage, lint, types, tests et build sur chaque pul
 ## Application installable (PWA)
 
 frappe s'installe comme une application (Chrome, Edge, Android, iPhone) et
-fonctionne sans connexion. Le service worker est généré par
-[vite-plugin-pwa](https://vite-pwa-org.netlify.app) au moment du build : il
-n'est pas actif avec `npm run dev`.
+fonctionne sans connexion. Le service worker (`src/sw/sw.ts`) est compilé par
+[vite-plugin-pwa](https://vite-pwa-org.netlify.app) (stratégie
+`injectManifest`) au moment du build : il n'est pas actif avec `npm run dev`.
 
 Pour l'essayer en local :
 
@@ -50,6 +50,20 @@ l'app, jamais imposées pendant une partie.
 Les icônes de `public/` ont été générées depuis `public/icon.svg` avec
 [@vite-pwa/assets-generator](https://vite-pwa-org.netlify.app/assets-generator/)
 (préréglage `minimal-2023`, fond `#0f1114` pour les icônes masquables).
+
+## Rappels d'entraînement
+
+Réglages → Pratique → « Rappel quotidien » : une notification par jour, à
+l'heure choisie, si l'objectif du jour n'est pas encore atteint (« Ta série
+de 5 jours est en jeu »). Jamais pendant que l'app est sous les yeux.
+
+- La page garde un instantané (réglages, série, temps du jour) dans
+  IndexedDB, que le service worker relit (`src/features/reminders`).
+- App ouverte dans un onglet caché : vérification toutes les 5 minutes.
+- App fermée : [Periodic Background Sync](https://developer.mozilla.org/docs/Web/API/Web_Periodic_Background_Synchronization_API)
+  réveille le service worker (Chrome, Edge, Android, app installée ; le
+  navigateur choisit le rythme). Ailleurs, pas de rappel app fermée : il
+  faudrait des notifications push envoyées par un serveur.
 
 ## Comptes (facultatif)
 
