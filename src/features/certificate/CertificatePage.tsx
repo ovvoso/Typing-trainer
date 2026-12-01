@@ -4,6 +4,7 @@ import { goBack, hrefFor } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
 import { INPUT, LABEL } from "../account/fields";
 import type { Heatmap } from "../keyboard/heatmap";
+import { useLayout } from "../keyboard/LayoutContext";
 import { LESSON_CONTENT } from "../lessons/content";
 import { MascotSays } from "../mascot/Mascot";
 import { recordPlay } from "../session/recordPlay";
@@ -64,6 +65,7 @@ export function CertificatePage({
   const [best, setBest] = useState(() => certificateStore.load().best);
   const [name, setName] = useState(() => accountName ?? certificateName.load());
   const round = step.kind === "test" ? step.round : 0;
+  const layout = useLayout();
 
   const start = () => {
     if (!accountName) certificateName.save(name.trim());
@@ -78,7 +80,7 @@ export function CertificatePage({
         heatmap={heatmap}
         onType={onType}
         onFinish={(wpm, accuracy, now) => {
-          const result = testResult(name, wpm, accuracy, now);
+          const result = testResult(name, wpm, accuracy, now, layout.id);
           if (result.valid) {
             const next = keepBest(certificateStore.load(), result.certificate);
             certificateStore.save(next);

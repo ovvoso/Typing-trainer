@@ -12,10 +12,12 @@ import { Button } from "../../shared/ui/Button";
 import { IconTile } from "../../shared/ui/IconTile";
 import { List, ListRow } from "../../shared/ui/List";
 import { PageHeader } from "../../shared/ui/PageHeader";
+import { Segmented } from "../../shared/ui/Segmented";
 import { Switch } from "../../shared/ui/Switch";
 import { ProfileLink } from "../account/AccountMenu";
 import type { AccountState } from "../account/useAccount";
 import { GoalChoices } from "../goals/DailyGoal";
+import { LAYOUTS, type Layout, type LayoutId } from "../keyboard/layout";
 import type { GoalMinutes } from "../goals/daily";
 import { useInstallPrompt } from "../pwa/useInstallPrompt";
 import { ThemeGrid } from "./ThemeGrid";
@@ -25,6 +27,8 @@ interface Props {
   account: AccountState;
   theme: Theme;
   onSelectTheme: (id: string) => void;
+  layout: Layout;
+  onSelectLayout: (id: LayoutId) => void;
   sound: boolean;
   onToggleSound: () => void;
   goalMinutes: GoalMinutes;
@@ -37,10 +41,19 @@ interface Props {
 
 const ICON = 22;
 
+const LAYOUT_DETAILS: Readonly<Record<LayoutId, string>> = {
+  azerty: "Le clavier français classique.",
+  bepo: "Le clavier français ergonomique : leçons et clavier virtuel adaptés.",
+  qwerty:
+    "QWERTY international : les accents s'obtiennent par touches mortes (' puis e = é).",
+};
+
 export function SettingsPage({
   account,
   theme,
   onSelectTheme,
+  layout,
+  onSelectLayout,
   sound,
   onToggleSound,
   goalMinutes,
@@ -71,6 +84,28 @@ export function SettingsPage({
           detail={theme.name}
         >
           <ThemeGrid current={theme} onSelect={onSelectTheme} />
+        </ListRow>
+      </List>
+
+      <List label="Clavier">
+        <ListRow
+          icon={
+            <IconTile color="bg-teal">
+              <Keyboard size={ICON} />
+            </IconTile>
+          }
+          title="Disposition du clavier"
+          detail={LAYOUT_DETAILS[layout.id]}
+        >
+          <Segmented
+            label="Disposition du clavier"
+            value={layout.id}
+            onChange={onSelectLayout}
+            options={Object.values(LAYOUTS).map((l) => ({
+              value: l.id,
+              label: l.name,
+            }))}
+          />
         </ListRow>
       </List>
 

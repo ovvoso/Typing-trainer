@@ -1,10 +1,13 @@
 /**
- * Parcours des leçons, organisé en chapitres (clavier AZERTY).
+ * Parcours des leçons, organisé en chapitres. Les trois premiers chapitres
+ * (les rangées du clavier) suivent la disposition choisie ; les suivants
+ * (mots, textes, symboles) sont les mêmes pour toutes.
  *
  * Les identifiants `l1` à `l9` viennent de l'ancienne liste : ils sont
  * conservés pour garder la progression déjà enregistrée.
  */
 
+import { LAYOUTS, type LayoutId } from "../keyboard/layout";
 import type { ContentId } from "./content";
 
 export type LessonKind =
@@ -65,9 +68,7 @@ export interface Chapter {
 /** Précision minimale pour valider une leçon. */
 export const PASS_ACCURACY = 90;
 
-const HOME = "qsdfghjklm";
-const TOP = "azertyuiop";
-const LETTERS = `${HOME}${TOP}wxcvbn`;
+const LETTERS = "abcdefghijklmnopqrstuvwxyz";
 const ACCENTS = "éèàùçâêîôûëï";
 const FULL = `${LETTERS}${ACCENTS}`;
 const DIGITS = "1234567890";
@@ -193,68 +194,193 @@ function contentTest(
   };
 }
 
+/** Touches introduites par une leçon, et doigts qui les tapent. */
+type Step = readonly [fingers: string, keys: string];
+
+/**
+ * Apprentissage des rangées pour une disposition : 5 étapes pour la rangée
+ * de repos, 6 pour celle du haut, 3 pour celle du bas. Les identifiants des
+ * leçons sont les mêmes pour toutes les dispositions (progression partagée).
+ */
+interface AlphabetPlan {
+  home: readonly [Step, Step, Step, Step, Step];
+  top: readonly [Step, Step, Step, Step, Step, Step];
+  bottom: readonly [Step, Step, Step];
+}
+
+const PLANS: Readonly<Record<LayoutId, AlphabetPlan>> = {
+  azerty: {
+    home: [
+      ["Index", "fj"],
+      ["Index", "gh"],
+      ["Majeurs", "dk"],
+      ["Annulaires", "sl"],
+      ["Auriculaires", "qm"],
+    ],
+    top: [
+      ["Majeur gauche", "e"],
+      ["Majeur droit", "i"],
+      ["Index", "ru"],
+      ["Index", "ty"],
+      ["Annulaires", "zo"],
+      ["Auriculaires", "ap"],
+    ],
+    bottom: [
+      ["Bas gauche", "cv"],
+      ["Index", "bn"],
+      ["Bas gauche", "wx"],
+    ],
+  },
+  bepo: {
+    home: [
+      ["Index", "et"],
+      ["Index", ",c"],
+      ["Majeurs", "is"],
+      ["Annulaires", "ur"],
+      ["Auriculaires", "anm"],
+    ],
+    top: [
+      ["Majeur gauche", "p"],
+      ["Majeur droit", "d"],
+      ["Index", "ov"],
+      ["Annulaires", "él"],
+      ["Auriculaires", "bj"],
+      ["Auriculaire droit", "zw"],
+    ],
+    bottom: [
+      ["Bas gauche", "yx"],
+      ["Index", "kq"],
+      ["Bas droit", "ghf"],
+    ],
+  },
+  qwerty: {
+    home: [
+      ["Index", "fj"],
+      ["Index", "gh"],
+      ["Majeurs", "dk"],
+      ["Annulaires", "sl"],
+      ["Auriculaires", "a;"],
+    ],
+    top: [
+      ["Majeur gauche", "e"],
+      ["Majeur droit", "i"],
+      ["Index", "ru"],
+      ["Index", "ty"],
+      ["Annulaires", "wo"],
+      ["Auriculaires", "qp"],
+    ],
+    bottom: [
+      ["Bas gauche", "cv"],
+      ["Index", "bnm"],
+      ["Bas gauche", "zx"],
+    ],
+  },
+};
+
+/** « Index : f et j », « Bas droit : g, h, f et w ». */
+function stepName([fingers, keys]: Step): string {
+  const chars = Array.from(keys);
+  const last = chars.pop() ?? "";
+  const list = chars.length > 0 ? `${chars.join(", ")} et ${last}` : last;
+  return `${fingers} : ${list}`;
+}
+
+/** Les trois chapitres des rangées, pour une disposition. */
+function alphabetChapters(layout: LayoutId): Chapter[] {
+  const plan = PLANS[layout];
+  // Touches apprises, dans l'ordre du clavier (rangée de repos d'abord).
+  const [, upper = [], middle = [], lower = []] = LAYOUTS[layout].rows;
+  const order = [...middle, ...upper, ...lower].map((key) => key.base).join("");
+  let known = "";
+  const learn = (id: string, step: Step, targetWpm: number): Lesson => {
+    known = Array.from(known + step[1])
+      .sort((a, b) => order.indexOf(a) - order.indexOf(b))
+      .join("");
+    return drill(id, stepName(step), known, step[1], targetWpm);
+  };
+  const [h1, h2, h3, h4, h5] = plan.home;
+  const home = [
+    learn("l1", h1, 10),
+    learn("home-gh", h2, 10),
+    learn("l2", h3, 11),
+    learn("home-sl", h4, 11),
+    learn("l3", h5, 12),
+  ];
+  const homeKeys = known;
+  const [t1, t2, t3, t4, t5, t6] = plan.top;
+  const topStart = [
+    learn("top-e", t1, 12),
+    learn("top-i", t2, 12),
+    learn("top-ru", t3, 13),
+    learn("top-ty", t4, 13),
+  ];
+  const firstWords = words("top-first-words", "Premiers mots", known, 14);
+  const topEnd = [learn("top-zo", t5, 14), learn("l4", t6, 14)];
+  const topKeys = known;
+  const [b1, b2, b3] = plan.bottom;
+  const bottom = [
+    learn("bottom-cv", b1, 14),
+    learn("l6", b2, 15),
+    learn("bottom-wx", b3, 15),
+  ];
+  const allKeys = known;
+
+  return [
+    {
+      id: "home",
+      title: "Les touches de repos",
+      goal: "Placer ses doigts et taper sans regarder.",
+      color: "green",
+      lessons: [
+        ...home,
+        drill("home-review", "Révision de la rangée", homeKeys, "", 14),
+        {
+          ...drill("home-rhythm", "Rythme régulier", homeKeys, "", 16),
+          length: 30,
+        },
+        test("home-test", "Contrôle : rangée de repos", homeKeys, 12, {
+          words: false,
+        }),
+      ],
+    },
+    {
+      id: "top",
+      title: "La rangée du haut",
+      goal: "Monter d'une rangée et former les premiers mots.",
+      color: "blue",
+      lessons: [
+        ...topStart,
+        firstWords,
+        ...topEnd,
+        words("l5", "Mots de la rangée du haut", topKeys, 17),
+        test("top-test", "Contrôle : rangée du haut", topKeys, 15),
+      ],
+    },
+    {
+      id: "bottom",
+      title: "La rangée du bas",
+      goal: "Compléter l'alphabet et taper tous les mots.",
+      color: "purple",
+      lessons: [
+        ...bottom,
+        words("l7", "Tous les mots", allKeys, 20),
+        words("bottom-common", "Les mots les plus courants", allKeys, 22, {
+          length: 30,
+        }),
+        test("bottom-test", "Contrôle : tout l'alphabet", allKeys, 18),
+      ],
+    },
+  ];
+}
+
 /**
  * Le parcours, comme une scolarité : chaque chapitre s'appuie sur le
- * précédent, introduit peu de touches à la fois (deux au plus), les fait
- * pratiquer en vrais mots dès que possible, puis se termine par un contrôle.
- * Viennent ensuite les sons, le vocabulaire, l'orthographe, les textes
- * suivis, le numérique et la vitesse.
+ * précédent, introduit peu de touches à la fois, les fait pratiquer en vrais
+ * mots dès que possible, puis se termine par un contrôle. Viennent ensuite
+ * les sons, le vocabulaire, l'orthographe, les textes suivis, le numérique
+ * et la vitesse.
  */
-export const chapters: Chapter[] = [
-  {
-    id: "home",
-    title: "Les touches de repos",
-    goal: "Placer ses doigts et taper sans regarder.",
-    color: "green",
-    lessons: [
-      drill("l1", "Index : f et j", "fj", "fj", 10),
-      drill("home-gh", "Index : g et h", "fghj", "gh", 10),
-      drill("l2", "Majeurs : d et k", "dfghjk", "dk", 11),
-      drill("home-sl", "Annulaires : s et l", "sdfghjkl", "sl", 11),
-      drill("l3", "Auriculaires : q et m", HOME, "qm", 12),
-      drill("home-review", "Révision de la rangée", HOME, "", 14),
-      {
-        ...drill("home-rhythm", "Rythme régulier", HOME, "", 16),
-        length: 30,
-      },
-      test("home-test", "Contrôle : rangée de repos", HOME, 12, {
-        words: false,
-      }),
-    ],
-  },
-  {
-    id: "top",
-    title: "La rangée du haut",
-    goal: "Ajouter les voyelles et former les premiers mots.",
-    color: "blue",
-    lessons: [
-      drill("top-e", "Majeur gauche : e", `${HOME}e`, "e", 12),
-      drill("top-i", "Majeur droit : i", `${HOME}ei`, "i", 12),
-      drill("top-ru", "Index : r et u", `${HOME}eiru`, "ru", 13),
-      drill("top-ty", "Index : t et y", `${HOME}eiruty`, "ty", 13),
-      words("top-first-words", "Premiers mots", `${HOME}eiruty`, 14),
-      drill("top-zo", "Annulaires : z et o", `${HOME}eirutyzo`, "zo", 14),
-      drill("l4", "Auriculaires : a et p", `${HOME}${TOP}`, "ap", 14),
-      words("l5", "Mots de la rangée du haut", `${HOME}${TOP}`, 17),
-      test("top-test", "Contrôle : rangée du haut", `${HOME}${TOP}`, 15),
-    ],
-  },
-  {
-    id: "bottom",
-    title: "La rangée du bas",
-    goal: "Compléter l'alphabet et taper tous les mots.",
-    color: "purple",
-    lessons: [
-      drill("bottom-cv", "Bas gauche : c et v", `${HOME}${TOP}cv`, "cv", 14),
-      drill("l6", "Index : b et n", `${HOME}${TOP}cvbn`, "bn", 15),
-      drill("bottom-wx", "Bas gauche : w et x", LETTERS, "wx", 15),
-      words("l7", "Tous les mots", LETTERS, 20),
-      words("bottom-common", "Les mots les plus courants", LETTERS, 22, {
-        length: 30,
-      }),
-      test("bottom-test", "Contrôle : tout l'alphabet", LETTERS, 18),
-    ],
-  },
+const COMMON_CHAPTERS: Chapter[] = [
   {
     id: "sounds",
     title: "Les sons du français",
@@ -579,19 +705,12 @@ export const chapters: Chapter[] = [
   {
     id: "digital",
     title: "Le monde numérique",
-    goal: "Adresses mail, sites web et la touche AltGr.",
+    goal: "Adresses mail, sites web et symboles du numérique.",
     color: "blue",
     lessons: [
-      content(
-        "digital-at",
-        "AltGr : l'arobase @",
-        "at-sign",
-        DIGITAL_KEYS,
-        14,
-        {
-          newKeys: "@",
-        },
-      ),
+      content("digital-at", "L'arobase @", "at-sign", DIGITAL_KEYS, 14, {
+        newKeys: "@",
+      }),
       content("digital-emails", "Adresses mail", "emails", DIGITAL_KEYS, 16, {
         length: 15,
       }),
@@ -702,8 +821,34 @@ export const chapters: Chapter[] = [
   },
 ];
 
+const catalogs = new Map<LayoutId, readonly Chapter[]>();
+
+/** Chapitres du parcours pour une disposition (construits une fois). */
+export function chaptersFor(layout: LayoutId): readonly Chapter[] {
+  let found = catalogs.get(layout);
+  if (!found) {
+    found = [...alphabetChapters(layout), ...COMMON_CHAPTERS];
+    catalogs.set(layout, found);
+  }
+  return found;
+}
+
+/**
+ * Chapitres en AZERTY. Les identifiants, l'ordre et les objectifs sont les
+ * mêmes pour toutes les dispositions : progression, badges et statistiques
+ * s'appuient sur celle-ci.
+ */
+export const chapters: readonly Chapter[] = chaptersFor("azerty");
+
 /** Toutes les leçons, dans l'ordre du parcours. */
 export const lessons: readonly Lesson[] = chapters.flatMap((c) => c.lessons);
+
+const positions = new Map(lessons.map((lesson, i) => [lesson.id, i]));
+
+/** Rang de la leçon dans le parcours (le même pour toutes les dispositions). */
+export function lessonIndex(lesson: Lesson): number {
+  return positions.get(lesson.id) ?? -1;
+}
 
 /** La leçon est validée par cette partie. */
 export function passes(lesson: Lesson, wpm: number, accuracy: number): boolean {
@@ -731,10 +876,24 @@ export function needsIntro(lesson: Lesson): boolean {
   return lesson.newKeys !== "" || lesson.minWpm !== undefined;
 }
 
-export function findLesson(id: string): Lesson | undefined {
-  return lessons.find((l) => l.id === id);
+export function findLesson(
+  id: string,
+  layout: LayoutId = "azerty",
+): Lesson | undefined {
+  for (const chapter of chaptersFor(layout)) {
+    const found = chapter.lessons.find((l) => l.id === id);
+    if (found) return found;
+  }
+  return undefined;
 }
 
-export function chapterOf(lesson: Lesson): Chapter | undefined {
-  return chapters.find((c) => c.lessons.includes(lesson));
+/** Chapitre de la leçon et son numéro (à partir de 1). */
+export function chapterOf(
+  lesson: Lesson,
+  layout: LayoutId = "azerty",
+): { chapter: Chapter; number: number } | undefined {
+  const all = chaptersFor(layout);
+  const index = all.findIndex((c) => c.lessons.some((l) => l.id === lesson.id));
+  const chapter = all[index];
+  return chapter && { chapter, number: index + 1 };
 }

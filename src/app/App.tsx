@@ -15,6 +15,10 @@ import { clearHistory } from "../features/stats/history";
 import { useTheme } from "../features/settings/useTheme";
 import { clearHeatmap, heatmapTotals } from "../features/keyboard/heatmap";
 import { useSound } from "../features/settings/useSound";
+import {
+  LayoutContext,
+  useKeyboardLayout,
+} from "../features/keyboard/LayoutContext";
 import { DailyGoalButton, DailyGoalCard } from "../features/goals/DailyGoal";
 import {
   dayKey,
@@ -24,7 +28,7 @@ import {
 } from "../features/goals/daily";
 import { QuestList, QuestsCard, XpBadge } from "../features/rewards/Quests";
 import { questProgress, totalXp } from "../features/rewards/rewards";
-import { findLesson, lessons } from "../features/lessons/catalog";
+import { findLesson, lessonIndex } from "../features/lessons/catalog";
 import { isUnlocked } from "../features/lessons/progress";
 import { userData, useUserData } from "../features/sync/userData";
 import { useSync } from "../features/sync/useSync";
@@ -118,6 +122,7 @@ export default function App() {
   );
   const xp = useMemo(() => totalXp(rewards), [rewards]);
   const { theme, selectTheme } = useTheme();
+  const { layout, selectLayout } = useKeyboardLayout();
   const sound = useSound();
   const account = useAccount();
   useSync(account.state.status === "signedIn" ? account.state.userId : null);
@@ -148,9 +153,10 @@ export default function App() {
 
   // Leçon ouverte par l'adresse, seulement si elle est débloquée.
   const lesson = useMemo(() => {
-    const found = lessonId === null ? undefined : findLesson(lessonId);
-    return found && isUnlocked(lessons.indexOf(found), progress) ? found : null;
-  }, [lessonId, progress]);
+    const found =
+      lessonId === null ? undefined : findLesson(lessonId, layout.id);
+    return found && isUnlocked(lessonIndex(found), progress) ? found : null;
+  }, [lessonId, progress, layout.id]);
   // Écran de frappe (ou de leçon) : toute la place, sans colonne de droite.
   const focused =
     route === "practice" ||
@@ -200,140 +206,144 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-full">
-      <Sidebar
-        route={route}
-        footer={
-          <AccountMenu
-            state={account.state}
-            onSignOut={signOut}
-            expanded
-            placement="up"
-          />
-        }
-      />
+    <LayoutContext.Provider value={layout}>
+      <div className="flex min-h-full">
+        <Sidebar
+          route={route}
+          footer={
+            <AccountMenu
+              state={account.state}
+              onSignOut={signOut}
+              expanded
+              placement="up"
+            />
+          }
+        />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Barre du haut : série, objectif et compte (petits écrans, et
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Barre du haut : série, objectif et compte (petits écrans, et
             pendant la frappe). */}
-        <header
-          className={`sticky top-0 z-20 flex items-center justify-between gap-3 border-b-2 border-border bg-bg/95 px-4 py-2 backdrop-blur sm:px-6 ${focused ? "" : "xl:hidden"}`}
-        >
-          <span className="md:invisible">
-            <Logo compact />
-          </span>
-          <div className="flex items-center gap-1">
-            <DailyGoalButton {...goalProps} badge={<XpBadge xp={xp} />}>
-              <div className="mt-5 flex flex-col gap-4 border-t-2 border-border pt-5">
-                <h2 className="text-lg font-extrabold text-text">
-                  Quêtes du jour
-                </h2>
-                <QuestList quests={quests} />
-              </div>
-            </DailyGoalButton>
-            <span className="md:hidden">
-              <AccountMenu state={account.state} onSignOut={signOut} />
-            </span>
-          </div>
-        </header>
-
-        <div className="mx-auto flex w-full max-w-6xl flex-1 gap-10 px-4 py-6 sm:px-8 lg:py-10">
-          <main
-            className={`flex min-w-0 flex-1 flex-col gap-8 ${focused ? "justify-center" : ""}`}
+          <header
+            className={`sticky top-0 z-20 flex items-center justify-between gap-3 border-b-2 border-border bg-bg/95 px-4 py-2 backdrop-blur sm:px-6 ${focused ? "" : "xl:hidden"}`}
           >
-            <Suspense fallback={null}>
-              {route === "lessons" && (
-                <LessonsPage
-                  progress={progress}
-                  lesson={lesson}
-                  heatmap={heatmap}
-                  onType={sound.play}
-                  onPlayed={setDailyNow}
-                />
-              )}
+            <span className="md:invisible">
+              <Logo compact />
+            </span>
+            <div className="flex items-center gap-1">
+              <DailyGoalButton {...goalProps} badge={<XpBadge xp={xp} />}>
+                <div className="mt-5 flex flex-col gap-4 border-t-2 border-border pt-5">
+                  <h2 className="text-lg font-extrabold text-text">
+                    Quêtes du jour
+                  </h2>
+                  <QuestList quests={quests} />
+                </div>
+              </DailyGoalButton>
+              <span className="md:hidden">
+                <AccountMenu state={account.state} onSignOut={signOut} />
+              </span>
+            </div>
+          </header>
 
-              {route === "practice" && (
-                <PracticePage
-                  history={history}
-                  heatmap={heatmap}
-                  onType={sound.play}
-                  onPlayed={setDailyNow}
-                />
-              )}
+          <div className="mx-auto flex w-full max-w-6xl flex-1 gap-10 px-4 py-6 sm:px-8 lg:py-10">
+            <main
+              className={`flex min-w-0 flex-1 flex-col gap-8 ${focused ? "justify-center" : ""}`}
+            >
+              <Suspense fallback={null}>
+                {route === "lessons" && (
+                  <LessonsPage
+                    progress={progress}
+                    lesson={lesson}
+                    heatmap={heatmap}
+                    onType={sound.play}
+                    onPlayed={setDailyNow}
+                  />
+                )}
 
-              {route === "review" && (
-                <ReviewPage
-                  heatmap={heatmap}
-                  onType={sound.play}
-                  onPlayed={setDailyNow}
-                />
-              )}
+                {route === "practice" && (
+                  <PracticePage
+                    history={history}
+                    heatmap={heatmap}
+                    onType={sound.play}
+                    onPlayed={setDailyNow}
+                  />
+                )}
 
-              {route === "certificate" && (
-                <CertificatePage
-                  heatmap={heatmap}
-                  accountName={
-                    account.state.status === "signedIn"
-                      ? account.state.name
-                      : null
-                  }
-                  onType={sound.play}
-                  onPlayed={setDailyNow}
-                />
-              )}
+                {route === "review" && (
+                  <ReviewPage
+                    heatmap={heatmap}
+                    onType={sound.play}
+                    onPlayed={setDailyNow}
+                  />
+                )}
 
-              {route === "stats" && (
-                <StatsPage
-                  history={history}
-                  progress={progress}
-                  streak={dailySummary.streak}
-                  heatmap={heatmap}
-                />
-              )}
+                {route === "certificate" && (
+                  <CertificatePage
+                    heatmap={heatmap}
+                    accountName={
+                      account.state.status === "signedIn"
+                        ? account.state.name
+                        : null
+                    }
+                    onType={sound.play}
+                    onPlayed={setDailyNow}
+                  />
+                )}
 
-              {route === "profile" && (
-                <ProfilePage
-                  account={account}
-                  progress={progress}
-                  history={history}
-                  streak={dailySummary.streak}
-                  xp={xp}
-                />
-              )}
+                {route === "stats" && (
+                  <StatsPage
+                    history={history}
+                    progress={progress}
+                    streak={dailySummary.streak}
+                    heatmap={heatmap}
+                  />
+                )}
 
-              {route === "settings" && (
-                <SettingsPage
-                  account={account.state}
-                  theme={theme}
-                  onSelectTheme={selectTheme}
-                  sound={sound.enabled}
-                  onToggleSound={sound.toggle}
-                  goalMinutes={daily.goalMinutes}
-                  onSetGoal={changeGoal}
-                  hasHistory={history.length > 0}
-                  onResetHistory={() => {
-                    userData.set({ history: clearHistory(Date.now()) });
-                  }}
-                  hasHeatmap={Object.keys(heatmap).length > 0}
-                  onResetHeatmap={resetHeatmap}
-                />
-              )}
-            </Suspense>
-          </main>
+                {route === "profile" && (
+                  <ProfilePage
+                    account={account}
+                    progress={progress}
+                    history={history}
+                    streak={dailySummary.streak}
+                    xp={xp}
+                  />
+                )}
 
-          {!focused && (
-            <aside className="sticky top-10 hidden w-80 shrink-0 flex-col gap-6 self-start xl:flex">
-              <DailyGoalCard {...goalProps} />
-              <QuestsCard quests={quests} xp={xp} />
-              <AccountPromo state={account.state} />
-            </aside>
-          )}
+                {route === "settings" && (
+                  <SettingsPage
+                    account={account.state}
+                    theme={theme}
+                    onSelectTheme={selectTheme}
+                    layout={layout}
+                    onSelectLayout={selectLayout}
+                    sound={sound.enabled}
+                    onToggleSound={sound.toggle}
+                    goalMinutes={daily.goalMinutes}
+                    onSetGoal={changeGoal}
+                    hasHistory={history.length > 0}
+                    onResetHistory={() => {
+                      userData.set({ history: clearHistory(Date.now()) });
+                    }}
+                    hasHeatmap={Object.keys(heatmap).length > 0}
+                    onResetHeatmap={resetHeatmap}
+                  />
+                )}
+              </Suspense>
+            </main>
+
+            {!focused && (
+              <aside className="sticky top-10 hidden w-80 shrink-0 flex-col gap-6 self-start xl:flex">
+                <DailyGoalCard {...goalProps} />
+                <QuestsCard quests={quests} xp={xp} />
+                <AccountPromo state={account.state} />
+              </aside>
+            )}
+          </div>
+
+          <BottomNav route={route} />
         </div>
 
-        <BottomNav route={route} />
+        <UpdateToast />
       </div>
-
-      <UpdateToast />
-    </div>
+    </LayoutContext.Provider>
   );
 }

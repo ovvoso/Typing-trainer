@@ -1,7 +1,6 @@
 /**
- * Disposition AZERTY (France) décrite en données : touches, caractères
- * produits et doigt conseillé. Une autre disposition (BÉPO, QWERTY…) pourra
- * être ajoutée en décrivant simplement ses rangées.
+ * Dispositions de clavier décrites en données : touches, caractères produits
+ * et doigt conseillé. AZERTY (France), BÉPO et QWERTY (États-Unis).
  */
 
 export type Finger =
@@ -39,14 +38,21 @@ export interface KeyDef {
   finger: Finger;
 }
 
+export type LayoutId = "azerty" | "bepo" | "qwerty";
+
 export interface Layout {
+  id: LayoutId;
   name: string;
   rows: readonly (readonly KeyDef[])[];
+  /** Décalage de chaque rangée, en touches (QWERTY : pas de touche « < »). */
+  offsets?: readonly number[];
   space: KeyDef;
-  /** Touches mortes : caractère composé → [touche morte (avec Maj ?), lettre]. */
-  dead: Readonly<
-    Record<string, { key: string; shift: boolean; letter: string }>
-  >;
+  /**
+   * Touches mortes : caractère → [caractère de la touche morte, lettre qui
+   * suit]. Une lettre « espace » donne le signe seul (ex. « ' » en QWERTY
+   * international) : cette entrée l'emporte alors sur la touche directe.
+   */
+  dead: Readonly<Record<string, { key: string; letter: string }>>;
 }
 
 /** Caractère à la position `i`, sauf espace (= rien sur cette touche). */
@@ -86,37 +92,49 @@ const RM = "right-middle";
 const RR = "right-ring";
 const RP = "right-pinky";
 
-function deadKeys(): Layout["dead"] {
-  const out: Record<string, { key: string; shift: boolean; letter: string }> =
-    {};
-  const circumflex: Record<string, string> = {
-    a: "â",
-    e: "ê",
-    i: "î",
-    o: "ô",
-    u: "û",
-  };
-  const diaeresis: Record<string, string> = { e: "ë", i: "ï", u: "ü", y: "ÿ" };
-  for (const [letter, char] of Object.entries(circumflex)) {
-    out[char] = { key: "^", shift: false, letter };
-    out[char.toUpperCase()] = {
-      key: "^",
-      shift: false,
-      letter: letter.toUpperCase(),
-    };
+type DeadMap = Record<string, { key: string; letter: string }>;
+
+/** Ajoute `key` + lettre → caractère, en minuscule et en majuscule. */
+function compose(
+  out: DeadMap,
+  key: string,
+  table: Readonly<Record<string, string>>,
+) {
+  for (const [letter, char] of Object.entries(table)) {
+    out[char] = { key, letter };
+    out[char.toUpperCase()] = { key, letter: letter.toUpperCase() };
   }
-  for (const [letter, char] of Object.entries(diaeresis)) {
-    out[char] = { key: "^", shift: true, letter };
-    out[char.toUpperCase()] = {
-      key: "^",
-      shift: true,
-      letter: letter.toUpperCase(),
-    };
+}
+
+const CIRCUMFLEX = { a: "â", e: "ê", i: "î", o: "ô", u: "û" };
+const DIAERESIS = { e: "ë", i: "ï", u: "ü", y: "ÿ" };
+
+/** Touches mortes « ^ » (circonflexe) et « ¨ » (tréma). */
+function frenchDeadKeys(): DeadMap {
+  const out: DeadMap = {};
+  compose(out, "^", CIRCUMFLEX);
+  compose(out, "¨", DIAERESIS);
+  return out;
+}
+
+/**
+ * QWERTY international : « ' », « ` », « ^ » et « " » sont des touches
+ * mortes ; suivies d'une espace, elles donnent le signe seul.
+ */
+function internationalDeadKeys(): DeadMap {
+  const out: DeadMap = {};
+  compose(out, "'", { e: "é", c: "ç" });
+  compose(out, "`", { a: "à", e: "è", u: "ù" });
+  compose(out, "^", CIRCUMFLEX);
+  compose(out, '"', DIAERESIS);
+  for (const sign of ["'", "`", "^", '"', "~"]) {
+    out[sign] = { key: sign, letter: " " };
   }
   return out;
 }
 
 export const AZERTY: Layout = {
+  id: "azerty",
   name: "AZERTY",
   rows: [
     row(
@@ -160,17 +178,116 @@ export const AZERTY: Layout = {
     ]),
   ],
   space: { id: " ", base: " ", finger: "thumb" },
-  dead: deadKeys(),
+  dead: frenchDeadKeys(),
 };
 
-/** Ce qu'il faut presser pour obtenir un caractère. */
-export interface KeyStroke {
+/** BÉPO : disposition française ergonomique (é, è, à, ê en accès direct). */
+export const BEPO: Layout = {
+  id: "bepo",
+  name: "BÉPO",
+  rows: [
+    row(
+      '$"«»()@+-/*=%',
+      "#1234567890°`",
+      [LP, LP, LR, LM, LI, LI, RI, RI, RM, RR, RP, RP, RP],
+      "  <>[]",
+    ),
+    row(
+      "bépoè^vdljzw",
+      "     !      ",
+      [LP, LR, LM, LI, LI, RI, RI, RM, RR, RP, RP, RP],
+      "| &œ",
+    ),
+    row(
+      "auie,ctsrnmç",
+      "    ;       ",
+      [LP, LR, LM, LI, LI, RI, RI, RM, RR, RP, RP, RP],
+      "æù¨€",
+    ),
+    row(
+      "êàyx.k'qghf",
+      "    : ?    ",
+      [LP, LP, LR, LM, LI, LI, RI, RI, RM, RR, RP],
+      "  {}",
+    ),
+  ],
+  space: { id: " ", base: " ", altGr: "_", finger: "thumb" },
+  dead: frenchDeadKeys(),
+};
+
+/** QWERTY international (États-Unis) : accents par touches mortes. */
+export const QWERTY: Layout = {
+  id: "qwerty",
+  name: "QWERTY",
+  offsets: [0, 0, 0, 1],
+  rows: [
+    row("`1234567890-=", "~!@#$%^&*()_+", [
+      LP,
+      LP,
+      LR,
+      LM,
+      LI,
+      LI,
+      RI,
+      RI,
+      RM,
+      RR,
+      RP,
+      RP,
+      RP,
+    ]),
+    row("qwertyuiop[]", "          {}", [
+      LP,
+      LR,
+      LM,
+      LI,
+      LI,
+      RI,
+      RI,
+      RM,
+      RR,
+      RP,
+      RP,
+      RP,
+    ]),
+    row("asdfghjkl;'\\", '         :"|', [
+      LP,
+      LR,
+      LM,
+      LI,
+      LI,
+      RI,
+      RI,
+      RM,
+      RR,
+      RP,
+      RP,
+      RP,
+    ]),
+    row("zxcvbnm,./", "       <>?", [LP, LR, LM, LI, LI, RI, RI, RM, RR, RP]),
+  ],
+  space: { id: " ", base: " ", finger: "thumb" },
+  dead: internationalDeadKeys(),
+};
+
+export const LAYOUTS: Readonly<Record<LayoutId, Layout>> = {
+  azerty: AZERTY,
+  bepo: BEPO,
+  qwerty: QWERTY,
+};
+
+/** Une touche, avec ou sans Maj / AltGr. */
+export interface Press {
   key: KeyDef;
   shift: boolean;
   /** AltGr à maintenir (ex. « @ », « { »). */
   altGr?: boolean;
+}
+
+/** Ce qu'il faut presser pour obtenir un caractère. */
+export interface KeyStroke extends Press {
   /** Touche morte à presser avant (ex. ^ pour « ê »). */
-  dead?: { key: KeyDef; shift: boolean };
+  dead?: Press;
 }
 
 /** Index caractère → touche, construit une fois par disposition. */
@@ -188,6 +305,17 @@ function buildIndex(layout: Layout): Map<string, KeyStroke> {
       index.set(upper, { key, shift: true });
     }
   }
+
+  // Touches mortes, résolues sur les touches directes.
+  const composed = new Map<string, KeyStroke>();
+  for (const [char, { key, letter }] of Object.entries(layout.dead)) {
+    const deadPress = index.get(key);
+    const letterPress = index.get(letter);
+    const alone = letter === " ";
+    if (!deadPress || !letterPress || (index.has(char) && !alone)) continue;
+    composed.set(char, { ...letterPress, dead: deadPress });
+  }
+  for (const [char, stroke] of composed) index.set(char, stroke);
   return index;
 }
 
@@ -203,20 +331,19 @@ export function strokeFor(
     index = buildIndex(layout);
     indexes.set(layout, index);
   }
+  return index.get(char) ?? null;
+}
 
-  const direct = index.get(char);
-  if (direct) return direct;
+/** Nom affiché d'une touche. */
+export function keyName(key: KeyDef): string {
+  return key.id === " " ? "espace" : key.base;
+}
 
-  const dead = layout.dead[char];
-  if (!dead) return null;
-  const letter = index.get(dead.letter);
-  const deadKey = index.get(dead.key);
-  if (!letter || !deadKey) return null;
-  return {
-    key: letter.key,
-    shift: letter.shift,
-    dead: { key: deadKey.key, shift: dead.shift },
-  };
+/** « AltGr + i », « Maj + ^ », « ' »… (sans préciser la main). */
+export function pressLabel(press: Press): string {
+  const name = keyName(press.key);
+  if (press.altGr) return `AltGr + ${name}`;
+  return press.shift ? `Maj + ${name}` : name;
 }
 
 /** Main qui tient Maj : toujours celle opposée au doigt qui frappe. */

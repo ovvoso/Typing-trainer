@@ -4,8 +4,8 @@
  *
  * Chargé seulement avec la page des leçons : le catalogue n'en garde que
  * l'identifiant (`ContentId`). Les textes n'utilisent que des caractères
- * tapables sur un clavier AZERTY (pas de « œ », de guillemets « » ni de
- * majuscules accentuées), ce que vérifient les tests.
+ * tapables sur toutes les dispositions proposées (pas de « œ », de
+ * guillemets « » ni de majuscules accentuées), ce que vérifient les tests.
  */
 
 export interface LessonContent {

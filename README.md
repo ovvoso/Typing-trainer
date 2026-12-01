@@ -1,6 +1,6 @@
 # frappe — Typing Trainer
 
-Entraîneur de frappe au clavier (AZERTY, FR/EN) construit avec React, Vite, TypeScript et Tailwind CSS.
+Entraîneur de frappe au clavier (AZERTY, BÉPO ou QWERTY ; FR/EN) construit avec React, Vite, TypeScript et Tailwind CSS.
 
 ## Prérequis
 
@@ -166,6 +166,23 @@ l'appareil).
 - Le fantôme est animé avec `requestAnimationFrame` et une transformation
   CSS, sans réafficher la page. En fin de partie : fantôme battu ou non, de
   combien de mots par minute, et la réaction de la mascotte.
+
+## Dispositions du clavier
+
+Réglages → Clavier : AZERTY (par défaut), BÉPO ou QWERTY international.
+La disposition est décrite en données dans `src/features/keyboard/layout.ts`
+(touches, Maj, AltGr, touches mortes, doigt conseillé) et fournie à toute
+l'application par `LayoutContext`.
+
+- Le clavier virtuel, les consignes (« AltGr + i puis e », « ' puis e ») et
+  la présentation des nouvelles touches suivent la disposition choisie.
+- Les trois premiers chapitres (rangées du clavier) ont un plan par
+  disposition (`PLANS` dans `lessons/catalog.ts`) ; les identifiants des
+  leçons ne changent pas, la progression est donc conservée.
+- En QWERTY international, les accents passent par les touches mortes
+  (`'`, `` ` ``, `^`, `"`) ; les tests vérifient que tout le contenu des
+  leçons est tapable dans chaque disposition.
+- Le certificat indique la disposition utilisée.
 
 ## Mascotte
 
