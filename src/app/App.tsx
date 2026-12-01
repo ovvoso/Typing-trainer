@@ -113,7 +113,8 @@ export default function App() {
   const showWelcome =
     !welcomed &&
     isNewDevice &&
-    (account.state.status === "signedOut" ||
+    // Retour d'un lien qui a échoué : l'explication s'affiche sur le profil.
+    ((account.state.status === "signedOut" && !account.state.error) ||
       account.state.status === "disabled");
   useEffect(() => {
     // Connecté ou déjà actif : l'accueil ne reviendra plus sur cet appareil.
