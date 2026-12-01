@@ -1,0 +1,440 @@
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+} from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  CaseSensitive,
+  Check,
+  Hand,
+  Hash,
+  Keyboard,
+  Languages,
+  Lock,
+  Mountain,
+  Parentheses,
+  Star,
+  Trophy,
+  WholeWord,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  chapters,
+  lessons,
+  PASS_ACCURACY,
+  type Chapter,
+  type ChapterColor,
+  type Lesson,
+  type LessonKind,
+} from "./catalog";
+import { currentLesson, isUnlocked, type LessonProgress } from "./progress";
+import { Stars } from "./Stars";
+
+interface Props {
+  progress: LessonProgress;
+  onStart: (lesson: Lesson) => void;
+}
+
+/** Couleur de chaque chapitre (jeton du design system). */
+const COLORS: Readonly<Record<ChapterColor, string>> = {
+  green: "var(--color-success)",
+  blue: "var(--color-info)",
+  purple: "var(--color-purple)",
+  pink: "var(--color-pink)",
+  orange: "var(--color-streak)",
+  teal: "var(--color-teal)",
+  indigo: "var(--color-indigo)",
+  red: "var(--color-red)",
+  yellow: "var(--color-yellow)",
+};
+
+/** Illustration de chaque chapitre, dans l'espace laissé par le chemin. */
+const CHAPTER_ICONS: Readonly<Record<string, LucideIcon>> = {
+  home: Hand,
+  top: ArrowUp,
+  bottom: ArrowDown,
+  accents: Languages,
+  sentences: CaseSensitive,
+  numbers: Hash,
+  symbols: Parentheses,
+  speed: Zap,
+  endurance: Mountain,
+};
+
+const KIND_ICONS: Readonly<Record<LessonKind, LucideIcon>> = {
+  drill: Keyboard,
+  words: WholeWord,
+  test: Trophy,
+  speed: Zap,
+};
+
+/** Décalage horizontal des pastilles : le chemin serpente. */
+const ZIGZAG = [0, -1, -1.6, -1, 0, 1, 1.6, 1];
+
+type NodeState = "done" | "current" | "open" | "locked";
+
+/**
+ * Carte du parcours : chapitres en bannières colorées, leçons en pastilles le
+ * long d'un chemin. Une pastille ouvre une fiche avec le bouton de départ.
+ */
+export function LessonMap({ progress, onStart }: Props) {
+  const current = currentLesson(progress);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const currentRef = useRef<HTMLLIElement>(null);
+
+  // Arrivée sur la carte : la leçon en cours est centrée à l'écran.
+  useLayoutEffect(() => {
+    currentRef.current?.scrollIntoView({ block: "center" });
+  }, []);
+
+  // Fiche ouverte : clic à l'extérieur ou Échap pour la fermer.
+  useEffect(() => {
+    if (openId === null) return;
+    const onPointer = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (!target?.closest("[data-lesson-node]")) setOpenId(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenId(null);
+    };
+    window.addEventListener("pointerdown", onPointer);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [openId]);
+
+  const totalStars = lessons.reduce(
+    (sum, l) => sum + (progress[l.id]?.stars ?? 0),
+    0,
+  );
+
+  return (
+    <div className="flex flex-col gap-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="text-3xl font-black tracking-tight text-text">Leçons</h1>
+        <span className="flex items-center gap-2 rounded-2xl border-2 border-border px-3 py-1.5 font-black tabular-nums">
+          <Star
+            size={22}
+            aria-hidden="true"
+            className="fill-accent text-accent"
+          />
+          <span>
+            {totalStars}
+            <span className="text-subtle"> / {lessons.length * 3}</span>
+          </span>
+          <span className="sr-only">étoiles</span>
+        </span>
+      </div>
+
+      <ol className="flex flex-col gap-12">
+        {chapters.map((chapter, chapterIndex) => (
+          <ChapterSection
+            key={chapter.id}
+            chapter={chapter}
+            index={chapterIndex}
+            progress={progress}
+            currentId={current?.id ?? null}
+            openId={openId}
+            onToggle={(id) => {
+              setOpenId((prev) => (prev === id ? null : id));
+            }}
+            onStart={onStart}
+            currentRef={currentRef}
+          />
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function ChapterSection({
+  chapter,
+  index,
+  progress,
+  currentId,
+  openId,
+  onToggle,
+  onStart,
+  currentRef,
+}: {
+  chapter: Chapter;
+  index: number;
+  progress: LessonProgress;
+  currentId: string | null;
+  openId: string | null;
+  onToggle: (id: string) => void;
+  onStart: (lesson: Lesson) => void;
+  currentRef: RefObject<HTMLLIElement>;
+}) {
+  const passed = chapter.lessons.filter((l) => progress[l.id]?.passed).length;
+  const complete = passed === chapter.lessons.length;
+  const Illustration = CHAPTER_ICONS[chapter.id] ?? Keyboard;
+  // L'illustration se place du côté opposé au premier virage du chemin.
+  const style = { "--chapter": COLORS[chapter.color] } as CSSProperties;
+
+  return (
+    <li style={style} className="flex flex-col gap-8">
+      <header className="sticky top-[4.75rem] z-10 flex items-center justify-between gap-4 rounded-3xl bg-[var(--chapter)] px-5 py-4 text-on-bright shadow-[0_4px_0_color-mix(in_oklab,var(--chapter),black_30%)] xl:top-4">
+        <div className="flex min-w-0 flex-col">
+          <span className="text-sm font-extrabold tracking-wider uppercase opacity-80">
+            Chapitre {index + 1}
+          </span>
+          <h2 className="truncate text-xl font-black">{chapter.title}</h2>
+          <p className="hidden text-sm font-semibold opacity-80 sm:block">
+            {chapter.goal}
+          </p>
+        </div>
+        <span className="flex shrink-0 items-center gap-1.5 rounded-2xl bg-black/15 px-3 py-1.5 font-black tabular-nums">
+          {complete ? (
+            <Check size={20} strokeWidth={3} aria-hidden="true" />
+          ) : null}
+          {passed} / {chapter.lessons.length}
+          <span className="sr-only">leçons validées</span>
+        </span>
+      </header>
+
+      <div className="relative">
+        <Illustration
+          aria-hidden="true"
+          strokeWidth={1.5}
+          className={`pointer-events-none absolute top-1/2 hidden h-32 w-32 -translate-y-1/2 text-[var(--chapter)] opacity-25 sm:block ${
+            index % 2 === 0 ? "right-[8%]" : "left-[8%]"
+          }`}
+        />
+        <ol className="flex flex-col items-center gap-6">
+          {chapter.lessons.map((lesson, i) => {
+            const globalIndex = lessons.indexOf(lesson);
+            const stat = progress[lesson.id];
+            const state: NodeState = stat?.passed
+              ? "done"
+              : lesson.id === currentId
+                ? "current"
+                : isUnlocked(globalIndex, progress)
+                  ? "open"
+                  : "locked";
+            const offset =
+              (ZIGZAG[i % ZIGZAG.length] ?? 0) * (index % 2 === 0 ? 1 : -1);
+            return (
+              <li
+                key={lesson.id}
+                ref={state === "current" ? currentRef : undefined}
+                className={`relative flex flex-col items-center ${
+                  openId === lesson.id ? "z-30" : ""
+                }`}
+                style={{
+                  transform: `translateX(calc(${offset} * clamp(26px, 7vw, 48px)))`,
+                }}
+                data-lesson-node
+              >
+                <LessonNode
+                  lesson={lesson}
+                  number={i + 1}
+                  total={chapter.lessons.length}
+                  state={state}
+                  stars={stat?.stars ?? 0}
+                  bestWpm={stat?.bestWpm ?? null}
+                  open={openId === lesson.id}
+                  onToggle={() => {
+                    onToggle(lesson.id);
+                  }}
+                  onStart={() => {
+                    onStart(lesson);
+                  }}
+                />
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </li>
+  );
+}
+
+function LessonNode({
+  lesson,
+  number,
+  total,
+  state,
+  stars,
+  bestWpm,
+  open,
+  onToggle,
+  onStart,
+}: {
+  lesson: Lesson;
+  number: number;
+  total: number;
+  state: NodeState;
+  stars: number;
+  bestWpm: number | null;
+  open: boolean;
+  onToggle: () => void;
+  onStart: () => void;
+}) {
+  const locked = state === "locked";
+  const Icon = locked
+    ? Lock
+    : state === "done" && lesson.kind !== "test"
+      ? Check
+      : KIND_ICONS[lesson.kind];
+  const big = lesson.kind === "test";
+  const status =
+    state === "done"
+      ? `validée, ${stars} étoile${stars > 1 ? "s" : ""} sur 3`
+      : state === "locked"
+        ? "verrouillée"
+        : state === "current"
+          ? "à faire maintenant"
+          : "ouverte";
+
+  return (
+    <>
+      {state === "current" && !open && (
+        <span
+          aria-hidden="true"
+          className="animate-bounce-soft absolute -top-12 z-10 rounded-xl border-2 border-border bg-surface px-3 py-1.5 text-sm font-black tracking-wide whitespace-nowrap text-[var(--chapter)] uppercase after:absolute after:top-full after:left-1/2 after:-mt-[2px] after:-translate-x-1/2 after:border-8 after:border-transparent after:border-t-border"
+        >
+          Commencer
+        </span>
+      )}
+
+      <span className="relative flex items-center justify-center">
+        {state === "current" && (
+          <span
+            aria-hidden="true"
+            className="absolute -inset-2.5 rounded-full border-[6px] border-[color-mix(in_oklab,var(--chapter),transparent_55%)]"
+          />
+        )}
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-label={`Leçon ${number} sur ${total} : ${lesson.name}, ${status}`}
+          className={`press relative flex items-center justify-center rounded-full ${
+            big ? "h-24 w-24" : "h-[76px] w-[76px]"
+          } ${
+            locked
+              ? "bg-border text-subtle [--press:color-mix(in_oklab,var(--color-border),black_35%)]"
+              : "bg-[var(--chapter)] text-on-bright [--press:color-mix(in_oklab,var(--chapter),black_30%)] hover:brightness-105"
+          }`}
+        >
+          <Icon size={big ? 40 : 32} strokeWidth={2.75} aria-hidden="true" />
+        </button>
+      </span>
+
+      {state === "done" && (
+        <span className="mt-2">
+          <Stars count={stars} size={18} />
+        </span>
+      )}
+
+      {open && (
+        <LessonCard
+          lesson={lesson}
+          number={number}
+          total={total}
+          state={state}
+          stars={stars}
+          bestWpm={bestWpm}
+          onStart={onStart}
+        />
+      )}
+    </>
+  );
+}
+
+function LessonCard({
+  lesson,
+  number,
+  total,
+  state,
+  stars,
+  bestWpm,
+  onStart,
+}: {
+  lesson: Lesson;
+  number: number;
+  total: number;
+  state: NodeState;
+  stars: number;
+  bestWpm: number | null;
+  onStart: () => void;
+}) {
+  const locked = state === "locked";
+  const keys = lesson.newKeys
+    ? Array.from(new Set(lesson.newKeys))
+    : lesson.words
+      ? null
+      : Array.from(new Set(lesson.keys));
+  const rule =
+    lesson.minWpm !== undefined
+      ? `${PASS_ACCURACY} % de précision et ${lesson.minWpm} mots par minute.`
+      : `${PASS_ACCURACY} % de précision.`;
+
+  return (
+    <div
+      role="dialog"
+      aria-label={lesson.name}
+      className={`absolute top-full z-20 mt-4 flex w-64 flex-col gap-3 rounded-3xl p-5 shadow-2xl sm:w-80 ${
+        locked
+          ? "border-2 border-border bg-surface text-text"
+          : "bg-[var(--chapter)] text-on-bright"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col">
+          <span className="text-lg leading-tight font-black">
+            {lesson.name}
+          </span>
+          <span className="text-sm font-bold opacity-80">
+            Leçon {number} sur {total}
+          </span>
+        </div>
+        {state === "done" && <Stars count={stars} size={18} />}
+      </div>
+
+      {keys && (
+        <span className="flex flex-wrap gap-1.5" aria-label="Touches">
+          {keys.slice(0, 10).map((k) => (
+            <kbd
+              key={k}
+              className={`flex h-9 min-w-9 items-center justify-center rounded-lg border-2 border-b-4 px-2 font-mono text-base font-bold ${
+                locked
+                  ? "border-border text-subtle"
+                  : "border-black/20 bg-white/30"
+              }`}
+            >
+              {k}
+            </kbd>
+          ))}
+        </span>
+      )}
+
+      <p className="text-sm font-semibold opacity-90">
+        {locked
+          ? "Valide les leçons précédentes pour ouvrir celle-ci."
+          : state === "done" && bestWpm !== null
+            ? `Record : ${bestWpm} mots par minute.`
+            : `Pour valider : ${rule}`}
+      </p>
+
+      {!locked && (
+        <button
+          type="button"
+          onClick={onStart}
+          className="press flex min-h-12 items-center justify-center rounded-2xl bg-white px-4 font-extrabold tracking-wide text-[color-mix(in_oklab,var(--chapter),black_45%)] uppercase [--press:rgb(0_0_0_/_0.25)]"
+        >
+          {state === "done" ? "Rejouer" : "Commencer"}
+        </button>
+      )}
+    </div>
+  );
+}

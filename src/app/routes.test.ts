@@ -8,7 +8,7 @@ describe("routes", () => {
     }
   });
 
-  it("retombe sur l'entraînement pour une adresse inconnue", () => {
+  it("retombe sur les leçons (accueil) pour une adresse inconnue", () => {
     expect(routeFromHash("")).toBe(DEFAULT_ROUTE);
     expect(routeFromHash("#/inconnu")).toBe(DEFAULT_ROUTE);
   });

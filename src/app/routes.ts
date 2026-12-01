@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /** Onglets de l'application, dans l'ordre d'affichage. */
-export const ROUTES = ["practice", "lessons", "stats", "settings"] as const;
+export const ROUTES = ["lessons", "practice", "stats", "settings"] as const;
 export type Route = (typeof ROUTES)[number];
 
 /** Adresse de chaque onglet (`#/lecons`, …) : un rechargement garde l'onglet. */
@@ -12,7 +12,7 @@ const HASHES: Readonly<Record<Route, string>> = {
   settings: "#/reglages",
 };
 
-export const DEFAULT_ROUTE: Route = "practice";
+export const DEFAULT_ROUTE: Route = "lessons";
 
 export function routeFromHash(hash: string): Route {
   return ROUTES.find((route) => HASHES[route] === hash) ?? DEFAULT_ROUTE;

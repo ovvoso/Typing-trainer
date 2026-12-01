@@ -16,7 +16,12 @@ import {
   type Mode,
 } from "./engine";
 import { createEngineStore } from "./engineStore";
-import { generateWords, type GenerateOptions, type Lang } from "./generate";
+import {
+  generateWords,
+  type GenerateOptions,
+  type Lang,
+  type LessonText,
+} from "./generate";
 
 export type { EngineState, EngineStats, Mode, Sample, Status } from "./engine";
 
@@ -28,7 +33,7 @@ export interface EngineConfig {
   punctuation: boolean;
   accents: boolean;
   numbers: boolean;
-  lesson: { keys: string; newKeys: string } | null;
+  lesson: LessonText | null;
   /**
    * Mode « touches faibles » : touches ciblées et leur poids, ou `null`.
    * Seule son activation relance une partie ; les poids sont relus à chaque
@@ -79,6 +84,8 @@ function configKey(config: EngineConfig): string {
     config.numbers,
     config.lesson?.keys ?? "",
     config.lesson?.newKeys ?? "",
+    config.lesson?.words ? "words" : "",
+    config.lesson?.capitals ? "capitals" : "",
     config.session ?? "",
     config.focus ? "focus" : "",
   ].join("|");

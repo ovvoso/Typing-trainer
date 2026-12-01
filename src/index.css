@@ -27,6 +27,11 @@
   --color-streak: #ff9600;
   --color-purple: #ce82ff;
   --color-pink: #ff86d0;
+  --color-red: #ff4b4b;
+  --color-teal: #2bd2bc;
+  --color-indigo: #8f9cff;
+  --color-yellow: #ffc800;
+  --color-on-bright: #14181c;
 
   /* Couleurs des doigts sur le clavier virtuel (communes à tous les thèmes). */
   --color-finger-pinky: #a78bfa;
@@ -34,6 +39,17 @@
   --color-finger-middle: #34d399;
   --color-finger-index: #f59e0b;
   --color-finger-thumb: #94a3b8;
+
+  --animate-bounce-soft: bounce-soft 1.6s ease-in-out infinite;
+  @keyframes bounce-soft {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
 
   --font-sans:
     "Nunito Variable", "Nunito", ui-rounded, system-ui, -apple-system,

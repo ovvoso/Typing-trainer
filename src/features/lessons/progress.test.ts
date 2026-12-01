@@ -1,12 +1,68 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { lessons } from "./catalog";
 import {
+  chapters,
+  findLesson,
+  lessons,
+  passes,
+  PASS_ACCURACY,
+  starsFor,
+  type Lesson,
+} from "./catalog";
+import {
+  currentLesson,
   isUnlocked,
+  lessonOutcome,
   loadProgress,
   mergeProgress,
   nextLesson,
+  progressStore,
   saveLessonResult,
 } from "./progress";
+import { lessonWordPool } from "../typing/generate";
+
+function lesson(id: string): Lesson {
+  const found = findLesson(id);
+  if (!found) throw new Error(`leçon ${id} introuvable`);
+  return found;
+}
+
+describe("catalogue", () => {
+  it("a des identifiants uniques et garde les anciens (l1 à l9)", () => {
+    const ids = lessons.map((l) => l.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (let i = 1; i <= 9; i++) expect(ids).toContain(`l${i}`);
+  });
+
+  it("finit chaque chapitre par un contrôle", () => {
+    for (const chapter of chapters) {
+      expect(chapter.lessons[chapter.lessons.length - 1]?.kind).toBe("test");
+    }
+  });
+
+  it("trouve assez de vrais mots pour chaque leçon de mots", () => {
+    for (const l of lessons.filter((x) => x.words)) {
+      expect(lessonWordPool(l.keys).length).toBeGreaterThanOrEqual(12);
+    }
+  });
+
+  it("valide selon la précision et, si besoin, la vitesse", () => {
+    const drill = lesson("l1");
+    expect(passes(drill, 5, PASS_ACCURACY)).toBe(true);
+    expect(passes(drill, 50, PASS_ACCURACY - 1)).toBe(false);
+    const speed = lesson("speed-25");
+    expect(passes(speed, 24, 100)).toBe(false);
+    expect(passes(speed, 25, 95)).toBe(true);
+  });
+
+  it("donne 1 à 3 étoiles selon la vitesse et la précision", () => {
+    const l = lesson("l4"); // vitesse visée : 15
+    expect(starsFor(l, 10, 85)).toBe(0);
+    expect(starsFor(l, 10, 92)).toBe(1);
+    expect(starsFor(l, 15, 95)).toBe(2);
+    expect(starsFor(l, 21, 98)).toBe(3);
+    expect(starsFor(l, 30, 96)).toBe(2);
+  });
+});
 
 describe("progression des leçons", () => {
   beforeEach(() => {
@@ -14,22 +70,61 @@ describe("progression des leçons", () => {
   });
 
   it("débloque la première leçon, puis la suivante une fois validée", () => {
-    const [first] = lessons;
-    if (!first) throw new Error("aucune leçon définie");
-
     expect(isUnlocked(0, {})).toBe(true);
     expect(isUnlocked(1, {})).toBe(false);
+    expect(currentLesson({})?.id).toBe("l1");
 
-    const progress = saveLessonResult({}, first.id, 20, 95, true);
+    const progress = saveLessonResult({}, lesson("l1"), 20, 95);
     expect(isUnlocked(1, progress)).toBe(true);
+    expect(currentLesson(progress)?.id).toBe("home-gh");
     expect(loadProgress()).toEqual(progress);
   });
 
-  it("garde les meilleurs scores et ne perd jamais une validation", () => {
-    let progress = saveLessonResult({}, "l1", 30, 96, true);
-    progress = saveLessonResult(progress, "l1", 25, 80, false);
+  it("garde ouverte une leçon déjà validée, même si une leçon a été ajoutée avant", () => {
+    const progress = {
+      l6: { passed: true, bestWpm: 30, bestAcc: 95, stars: 2 },
+    };
+    expect(
+      isUnlocked(
+        lessons.findIndex((l) => l.id === "l6"),
+        progress,
+      ),
+    ).toBe(true);
+  });
 
-    expect(progress.l1).toEqual({ passed: true, bestWpm: 30, bestAcc: 96 });
+  it("garde les meilleurs scores et ne perd jamais une validation", () => {
+    let progress = saveLessonResult({}, lesson("l1"), 30, 99);
+    progress = saveLessonResult(progress, lesson("l1"), 25, 80);
+    expect(progress.l1).toEqual({
+      passed: true,
+      bestWpm: 30,
+      bestAcc: 99,
+      stars: 3,
+    });
+  });
+
+  it("signale la première validation", () => {
+    const outcome = lessonOutcome({}, lesson("l1"), 20, 95);
+    expect(outcome).toEqual({ passed: true, stars: 2, firstPass: true });
+    const again = saveLessonResult({}, lesson("l1"), 20, 95);
+    expect(lessonOutcome(again, lesson("l1"), 20, 95).firstPass).toBe(false);
+  });
+
+  it("migre l'ancien format (sans étoiles)", () => {
+    localStorage.setItem(
+      "frappe.lessons",
+      JSON.stringify({
+        version: 1,
+        data: {
+          l1: { passed: true, bestWpm: 20, bestAcc: 96 },
+          l2: { passed: false, bestWpm: 8, bestAcc: 70 },
+        },
+      }),
+    );
+    expect(progressStore.load()).toEqual({
+      l1: { passed: true, bestWpm: 20, bestAcc: 96, stars: 2 },
+      l2: { passed: false, bestWpm: 8, bestAcc: 70, stars: 0 },
+    });
   });
 
   it("enchaîne sur la leçon suivante, et rien après la dernière", () => {
@@ -44,19 +139,19 @@ describe("progression des leçons", () => {
 
 describe("fusion des progressions", () => {
   const a = {
-    l1: { passed: true, bestWpm: 30, bestAcc: 92 },
-    l2: { passed: false, bestWpm: 25, bestAcc: 80 },
+    l1: { passed: true, bestWpm: 30, bestAcc: 92, stars: 1 },
+    l2: { passed: false, bestWpm: 25, bestAcc: 80, stars: 0 },
   };
   const b = {
-    l2: { passed: true, bestWpm: 22, bestAcc: 95 },
-    l3: { passed: false, bestWpm: 10, bestAcc: 70 },
+    l2: { passed: true, bestWpm: 22, bestAcc: 95, stars: 2 },
+    l3: { passed: false, bestWpm: 10, bestAcc: 70, stars: 0 },
   };
 
-  it("garde les validations et les meilleurs scores", () => {
+  it("garde les validations, les meilleurs scores et les étoiles", () => {
     expect(mergeProgress(a, b)).toEqual({
-      l1: { passed: true, bestWpm: 30, bestAcc: 92 },
-      l2: { passed: true, bestWpm: 25, bestAcc: 95 },
-      l3: { passed: false, bestWpm: 10, bestAcc: 70 },
+      l1: { passed: true, bestWpm: 30, bestAcc: 92, stars: 1 },
+      l2: { passed: true, bestWpm: 25, bestAcc: 95, stars: 2 },
+      l3: { passed: false, bestWpm: 10, bestAcc: 70, stars: 0 },
     });
   });
 

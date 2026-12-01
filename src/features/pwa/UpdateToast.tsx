@@ -1,15 +1,19 @@
+import { useEffect } from "react";
 import { Sparkles, WifiOff } from "lucide-react";
 import { Button } from "../../shared/ui/Button";
 import { useRegisterSW } from "virtual:pwa-register/react";
 
 /** Vérification d'une nouvelle version toutes les heures (app restée ouverte). */
 const UPDATE_INTERVAL_MS = 60 * 60 * 1000;
+/** Le message « hors ligne » disparaît seul après ce délai. */
+export const OFFLINE_TOAST_MS = 10_000;
 
 /**
  * Enregistre le service worker et informe l'utilisateur :
  * - quand l'app est prête à fonctionner hors ligne ;
  * - quand une nouvelle version est disponible (il choisit quand l'appliquer,
  *   pour ne jamais couper une partie).
+ * Le premier message se ferme seul ; le second attend une réponse.
  */
 export function UpdateToast() {
   const {
@@ -24,6 +28,16 @@ export function UpdateToast() {
       }, UPDATE_INTERVAL_MS);
     },
   });
+
+  useEffect(() => {
+    if (!offlineReady || needRefresh) return;
+    const timer = window.setTimeout(() => {
+      setOfflineReady(false);
+    }, OFFLINE_TOAST_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [offlineReady, needRefresh, setOfflineReady]);
 
   if (!offlineReady && !needRefresh) return null;
 

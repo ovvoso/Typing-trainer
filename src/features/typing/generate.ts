@@ -41,12 +41,25 @@ export const langPreference = createPreference(
   (value): value is Lang => value === "fr" || value === "en",
 );
 
+/** Texte d'une leçon : touches autorisées, nouvelles touches, vrais mots. */
+export interface LessonText {
+  keys: string;
+  newKeys: string;
+  /** Vrais mots composés uniquement des touches autorisées. */
+  words?: boolean;
+  /** Une partie des mots commence par une majuscule (touche Maj). */
+  capitals?: boolean;
+}
+
+/** Part des mots en majuscule dans une leçon « Majuscules ». */
+const CAPITALS_RATE = 0.45;
+
 export interface GenerateOptions {
   lang?: Lang;
   punctuation?: boolean;
   accents?: boolean;
   numbers?: boolean;
-  lesson?: { keys: string; newKeys: string } | null;
+  lesson?: LessonText | null;
   /**
    * Touches à travailler (minuscule ou " ") → poids entre 0 et 1.
    * Les mots qui les contiennent sortent plus souvent.
@@ -154,20 +167,62 @@ function generateDrill(keys: string, newKeys: string, count: number): string[] {
   return out;
 }
 
+/** Taille minimale d'une liste de mots pour éviter les répétitions. */
+const MIN_LESSON_POOL = 12;
+const lessonPools = new Map<string, readonly string[]>();
+
+/** Mots français écrits uniquement avec les touches autorisées (mis en cache). */
+export function lessonWordPool(keys: string): readonly string[] {
+  let pool = lessonPools.get(keys);
+  if (!pool) {
+    const allowed = new Set(keys);
+    pool = FR_ACCENTED.filter((word) =>
+      Array.from(word).every((char) => allowed.has(char)),
+    );
+    lessonPools.set(keys, pool);
+  }
+  return pool;
+}
+
+/** Vrais mots d'une leçon : les nouvelles touches sortent plus souvent. */
+function generateLessonWords(lesson: LessonText, count: number): string[] {
+  const pool = lessonWordPool(lesson.keys);
+  if (pool.length < MIN_LESSON_POOL) {
+    return generateDrill(lesson.keys, lesson.newKeys, count);
+  }
+  const focus: Record<string, number> = {};
+  for (const key of lesson.newKeys) focus[key] = 1;
+  const next = createWeightedPicker(pool, focus);
+  const out: string[] = [];
+  let last = "";
+  for (let i = 0; i < count; i++) {
+    let w = next();
+    while (w === last) w = next();
+    out.push(w);
+    last = w;
+  }
+  return out;
+}
+
 /** Génère `count` mots selon les options (accents / ponctuation / leçon). */
 export function generateWords(
   count: number,
   opts: GenerateOptions = {},
 ): string[] {
-  if (opts.lesson) {
+  if (opts.lesson && !opts.lesson.words) {
     return generateDrill(opts.lesson.keys, opts.lesson.newKeys, count);
   }
 
+  const lessonWords = opts.lesson
+    ? generateLessonWords(opts.lesson, count)
+    : null;
   const pool = opts.lang === "en" ? EN : opts.accents ? FR_ACCENTED : FR_PLAIN;
 
   const hasFocus = opts.focus && Object.keys(opts.focus).length > 0;
-  const next =
-    opts.focus && hasFocus
+  let index = 0;
+  const next = lessonWords
+    ? () => lessonWords[index++ % lessonWords.length] ?? ""
+    : opts.focus && hasFocus
       ? createWeightedPicker(pool, opts.focus)
       : () => pick(pool);
 
@@ -181,10 +236,13 @@ export function generateWords(
       continue;
     }
     let w = next();
-    while (w === last && pool.length > 1) w = next();
+    while (w === last && pool.length > 1 && !lessonWords) w = next();
     out.push(w);
     last = w;
   }
 
-  return opts.punctuation ? punctuate(out) : out;
+  const cased = opts.lesson?.capitals
+    ? out.map((w) => (Math.random() < CAPITALS_RATE ? cap(w) : w))
+    : out;
+  return opts.punctuation ? punctuate(cased) : cased;
 }

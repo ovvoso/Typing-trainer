@@ -52,21 +52,26 @@ import {
   type GoalMinutes,
 } from "../features/goals/daily";
 import {
-  lessons,
+  chapterOf,
+  chapters,
   PASS_ACCURACY,
   type Lesson,
 } from "../features/lessons/catalog";
-import { nextLesson, saveLessonResult } from "../features/lessons/progress";
+import {
+  lessonOutcome,
+  nextLesson,
+  saveLessonResult,
+  type LessonOutcome,
+} from "../features/lessons/progress";
+import { Stars } from "../features/lessons/Stars";
 import { userData, useUserData } from "../features/sync/userData";
 import { useSync } from "../features/sync/useSync";
 
-const LESSON_WORDS = 25;
-
 // Pages chargées à la demande : le premier écran (entraînement) reste léger.
 // Elles sont préchargées par le service worker pour le hors-ligne.
-const LessonList = lazy(() =>
-  import("../features/lessons/LessonList").then((m) => ({
-    default: m.LessonList,
+const LessonMap = lazy(() =>
+  import("../features/lessons/LessonMap").then((m) => ({
+    default: m.LessonMap,
   })),
 );
 const StatsPage = lazy(() =>
@@ -115,6 +120,8 @@ export default function App() {
   const history = historyState.runs;
   // Comparaison de la dernière partie avec les précédentes (écran de fin).
   const [comparison, setComparison] = useState<RunComparison | null>(null);
+  // Résultat de la dernière partie de leçon (validation, étoiles).
+  const [lessonResult, setLessonResult] = useState<LessonOutcome | null>(null);
   // Carte cumulée de tous les appareils (recalculée seulement si elle change).
   const heatmap = useMemo(() => heatmapTotals(heatmapState), [heatmapState]);
   const focusKeys = useMemo(() => weakKeys(heatmap), [heatmap]);
@@ -141,14 +148,17 @@ export default function App() {
   const engineConfig: EngineConfig = activeLesson
     ? {
         mode: "words",
-        amount: LESSON_WORDS,
-        lang: config.lang,
+        amount: activeLesson.length,
+        lang: "fr",
         punctuation: !!activeLesson.punctuation,
-        accents: false,
+        accents: true,
         numbers: !!activeLesson.numbers,
-        lesson: activeLesson.useWords
-          ? null
-          : { keys: activeLesson.keys, newKeys: activeLesson.newKeys },
+        lesson: {
+          keys: activeLesson.keys,
+          newKeys: activeLesson.newKeys,
+          words: activeLesson.words,
+          capitals: activeLesson.capitals,
+        },
         focus: null,
         session: activeLesson.id,
       }
@@ -189,16 +199,17 @@ export default function App() {
 
     if (activeLesson) {
       setComparison(null);
-      const passed = result.accuracy >= PASS_ACCURACY;
+      setLessonResult(
+        lessonOutcome(data.lessons, activeLesson, result.wpm, result.accuracy),
+      );
       userData.set({
         heatmap,
         daily: nextDaily,
         lessons: saveLessonResult(
           data.lessons,
-          activeLesson.id,
+          activeLesson,
           result.wpm,
           result.accuracy,
-          passed,
         ),
       });
     } else {
@@ -292,11 +303,9 @@ export default function App() {
   };
 
   const best = bestWpm(history);
-  const lessonIndex = activeLesson
-    ? lessons.findIndex((l) => l.id === activeLesson.id)
-    : -1;
+  const chapter = activeLesson ? chapterOf(activeLesson) : undefined;
   const upcoming = activeLesson ? nextLesson(activeLesson) : null;
-  const lessonPassed = activeLesson ? stats.accuracy >= PASS_ACCURACY : false;
+  const lessonPassed = lessonResult?.passed ?? false;
 
   // Prochaine touche pour la surbrillance du clavier.
   const nextChar =
@@ -315,7 +324,9 @@ export default function App() {
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-sm font-bold text-subtle">
-          Leçon {lessonIndex + 1} sur {lessons.length}
+          {chapter
+            ? `Chapitre ${chapters.indexOf(chapter) + 1} · ${chapter.title}`
+            : "Leçon"}
         </span>
         <span className="truncate text-lg font-extrabold text-text">
           {activeLesson.name}
@@ -392,7 +403,7 @@ export default function App() {
           >
             <Suspense fallback={null}>
               {route === "lessons" && !activeLesson && (
-                <LessonList progress={progress} onSelect={setActiveLesson} />
+                <LessonMap progress={progress} onStart={setActiveLesson} />
               )}
 
               {route === "stats" && (
@@ -460,16 +471,23 @@ export default function App() {
                         : "border-error/50 bg-error/10"
                     }`}
                   >
-                    <span
-                      className={`text-lg font-extrabold ${lessonPassed ? "text-success" : "text-error"}`}
-                    >
-                      {lessonPassed
-                        ? "Leçon validée !"
-                        : `Précision de ${stats.accuracy} % : il faut ${PASS_ACCURACY} % pour valider.`}
-                    </span>
+                    <div className="flex items-center gap-4">
+                      <Stars count={lessonResult?.stars ?? 0} size={30} />
+                      <span
+                        className={`text-lg font-extrabold ${lessonPassed ? "text-success" : "text-error"}`}
+                      >
+                        {lessonPassed
+                          ? lessonResult?.firstPass
+                            ? "Leçon validée ! La suivante est débloquée."
+                            : "Leçon validée !"
+                          : stats.accuracy < PASS_ACCURACY
+                            ? `Précision de ${stats.accuracy} % : il faut ${PASS_ACCURACY} % pour valider.`
+                            : `Il faut ${activeLesson.minWpm ?? 0} mots par minute pour valider.`}
+                      </span>
+                    </div>
                     <div className="flex flex-wrap gap-3">
                       <Button variant="secondary" onClick={closeLesson}>
-                        Toutes les leçons
+                        La carte
                       </Button>
                       {upcoming && lessonPassed && (
                         <Button
