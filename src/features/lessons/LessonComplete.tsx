@@ -5,16 +5,15 @@ import {
   Flame,
   Gauge,
   Map as MapIcon,
-  PartyPopper,
   RotateCcw,
   Star,
-  Target,
   Timer,
-  Trophy,
 } from "lucide-react";
 import { Button } from "../../shared/ui/Button";
 import { formatDuration } from "../../shared/format";
 import { Tile } from "../../shared/ui/ResultTile";
+import { MascotMoment } from "../mascot/Mascot";
+import { lessonMoment } from "../mascot/messages";
 import { EarnedRewards } from "../rewards/EarnedRewards";
 import type { Earned } from "../session/recordPlay";
 import type { KeyStats } from "../typing/engine";
@@ -123,7 +122,13 @@ export function LessonComplete({
       ? `Précision de ${accuracy} % : il faut ${PASS_ACCURACY} % pour valider.`
       : `Il faut ${lesson.minWpm ?? 0} mots par minute pour valider.`;
 
-  const HeroIcon = passed ? (isTest ? Trophy : PartyPopper) : Target;
+  const moment = lessonMoment({
+    passed,
+    stars,
+    test: isTest,
+    badges: earned.badges.length,
+    goalReached: goalStreak !== null,
+  });
 
   return (
     <section
@@ -132,13 +137,7 @@ export function LessonComplete({
     >
       {passed && <Confetti />}
 
-      <span
-        className={`flex size-28 animate-pop items-center justify-center rounded-full ${
-          passed ? "bg-accent/15 text-accent-ink" : "bg-error/15 text-error"
-        }`}
-      >
-        <HeroIcon size={56} strokeWidth={2.2} aria-hidden="true" />
-      </span>
+      <MascotMoment moment={moment} />
 
       <header className="flex flex-col gap-2">
         <h1

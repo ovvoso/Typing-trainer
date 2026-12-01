@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import {
   ArrowLeft,
-  BrainCircuit,
   Check,
   Crosshair,
   Flame,
@@ -13,6 +12,7 @@ import {
 import { Button } from "../../shared/ui/Button";
 import { formatDuration } from "../../shared/format";
 import { Tile } from "../../shared/ui/ResultTile";
+import { MascotMoment } from "../mascot/Mascot";
 import { EarnedRewards } from "../rewards/EarnedRewards";
 import type { Earned } from "../session/recordPlay";
 import type { KeyStats } from "../typing/engine";
@@ -107,9 +107,15 @@ export function ReviewComplete({
       aria-labelledby="review-complete-title"
       className="flex flex-col items-center gap-7 text-center"
     >
-      <span className="flex size-28 animate-pop items-center justify-center rounded-full bg-purple/15 text-xp-ink">
-        <BrainCircuit size={56} strokeWidth={2.2} aria-hidden="true" />
-      </span>
+      <MascotMoment
+        moment={
+          earned.badges.length > 0
+            ? "badge"
+            : all
+              ? "reviewMastered"
+              : "reviewPartial"
+        }
+      />
 
       <header className="flex flex-col gap-2">
         <h1
