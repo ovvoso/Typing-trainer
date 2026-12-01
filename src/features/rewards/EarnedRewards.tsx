@@ -1,0 +1,44 @@
+import { Check, Zap } from "lucide-react";
+import type { Earned } from "../session/recordPlay";
+import { BadgeIcon } from "./BadgeIcon";
+
+/** XP gagnée, quêtes terminées et badges obtenus, en fin de partie. */
+export function EarnedRewards({ earned }: { earned: Earned }) {
+  const { rewards, badges } = earned;
+  if (rewards.xp <= 0 && badges.length === 0) return null;
+  return (
+    <div className="flex flex-col items-center gap-3">
+      {rewards.xp > 0 && (
+        <span className="flex animate-pop items-center gap-2 rounded-full bg-purple/15 px-4 py-1.5 text-lg font-black text-xp-ink">
+          <Zap size={22} aria-hidden="true" className="fill-xp-ink" />+
+          {rewards.xp} XP
+        </span>
+      )}
+      {rewards.quests.map((quest) => (
+        <span
+          key={quest.id}
+          className="flex items-center gap-2 text-sm font-bold text-success"
+        >
+          <Check size={18} strokeWidth={3} aria-hidden="true" />
+          Quête terminée : {quest.label}
+        </span>
+      ))}
+      {badges.map(({ badge, level }) => (
+        <span
+          key={badge.id}
+          className="flex animate-pop items-center gap-3 rounded-2xl border-2 border-border bg-surface py-2 pr-4 pl-2 text-left"
+        >
+          <BadgeIcon id={badge.id} level={level} size={44} />
+          <span className="flex flex-col">
+            <span className="text-xs font-extrabold tracking-wider text-subtle uppercase">
+              Nouveau badge
+            </span>
+            <span className="font-black text-text">
+              {badge.name}, niveau {level}
+            </span>
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}

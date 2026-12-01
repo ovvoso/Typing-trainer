@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { weakKeys, type Heatmap } from "../keyboard/heatmap";
-import type { PlayRewards } from "../rewards/rewards";
-import { recordPlay } from "../session/recordPlay";
+import { recordPlay, type Earned } from "../session/recordPlay";
 import {
   bestWpm,
   compareRun,
@@ -55,7 +54,7 @@ export function PracticePage({ history, heatmap, onType, onPlayed }: Props) {
   const [comparison, setComparison] = useState<RunComparison | null>(null);
   // Série affichée sur l'écran de fin quand la partie valide l'objectif.
   const [goalStreak, setGoalStreak] = useState<number | null>(null);
-  const [rewards, setRewards] = useState<PlayRewards | null>(null);
+  const [earned, setEarned] = useState<Earned | null>(null);
   const focusKeys = useMemo(() => weakKeys(heatmap), [heatmap]);
 
   const engineConfig: EngineConfig = {
@@ -87,7 +86,7 @@ export function PracticePage({ history, heatmap, onType, onPlayed }: Props) {
       return { history: saveRun(data.history, run) };
     });
     setGoalStreak(outcome.goalStreak);
-    setRewards(outcome.rewards);
+    setEarned({ rewards: outcome.rewards, badges: outcome.badges });
     onPlayed(now);
   };
 
@@ -123,7 +122,7 @@ export function PracticePage({ history, heatmap, onType, onPlayed }: Props) {
         comparison={comparison}
         keyStats={keyStats}
         goalReachedStreak={goalStreak}
-        rewards={rewards}
+        earned={earned}
         onRestart={reset}
       />
     );

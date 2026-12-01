@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { weakKeys, type Heatmap } from "../keyboard/heatmap";
 import { VirtualKeyboard } from "../keyboard/VirtualKeyboard";
+import { BadgesSection } from "../rewards/BadgesSection";
 import type { RunResult } from "./history";
 import { lessons } from "../lessons/catalog";
 import type { LessonProgress } from "../lessons/progress";
@@ -89,6 +90,8 @@ export function StatsPage({ history, progress, streak, heatmap }: Props) {
           value={streak}
         />
       </div>
+
+      <BadgesSection />
 
       <Card
         title="Progression"
