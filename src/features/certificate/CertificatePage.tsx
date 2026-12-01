@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, Award, Printer, RotateCcw, Timer, X } from "lucide-react";
+import { ArrowLeft, Award, Printer, RotateCcw, Timer } from "lucide-react";
 import { goBack, hrefFor } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
 import { INPUT, LABEL } from "../account/fields";
@@ -253,7 +253,9 @@ function TestRun({
               onClick={close}
               aria-label="Abandonner le test"
               className="!px-2"
-              icon={<X size={26} aria-hidden="true" />}
+              icon={
+                <ArrowLeft size={28} strokeWidth={2.5} aria-hidden="true" />
+              }
             />
             <span className="flex-1 text-center text-lg font-black text-text">
               Test de vitesse certifié

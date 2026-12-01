@@ -9,17 +9,18 @@
  * `useTheme` (variables CSS) ; les autres sont communes à tous les thèmes.
  */
 @theme {
-  --color-bg: #131c22;
-  --color-surface: #1b262d;
-  --color-border: #2f3f49;
-  --color-text: #eef4f7;
-  --color-muted: #4a5c67;
-  --color-subtle: #9aabb5;
-  --color-accent: #ffc21a;
-  --color-accent-ink: #ffc21a;
+  /* Valeurs du thème par défaut (« jour ») avant le premier affichage. */
+  --color-bg: #ffffff;
+  --color-surface: #f5f7f8;
+  --color-border: #e1e6e9;
+  --color-text: #26313a;
+  --color-muted: #c3ccd1;
+  --color-subtle: #5b6770;
+  --color-accent: #ffb700;
+  --color-accent-ink: #9a6500;
   --color-on-accent: #2b1d00;
-  --color-error: #ff6b6b;
-  --color-error-extra: #5c2a2e;
+  --color-error: #c62828;
+  --color-error-extra: #fde2e2;
 
   /* Couleurs fonctionnelles (icônes, jauges), identiques pour tous les thèmes. */
   --color-success: #58cc02;
@@ -27,7 +28,7 @@
   --color-streak: #ff9600;
   --color-purple: #ce82ff;
   /** Texte de l'XP : violet lisible sur le fond du thème (voir useTheme). */
-  --color-xp-ink: #dcaaff;
+  --color-xp-ink: #8b3fd1;
   --color-pink: #ff86d0;
   --color-red: #ff4b4b;
   --color-teal: #2bd2bc;
@@ -267,6 +268,101 @@
   100% {
     transform: scale(0.4) rotate(60deg);
     opacity: 0;
+  }
+}
+
+/* Amis de Clac (carte des leçons) : à l'arrêt hors de l'écran. */
+.mascot[data-paused] * {
+  animation-play-state: paused;
+}
+.cast-wag {
+  transform-origin: 0% 100%;
+  animation: cast-wag 1.6s ease-in-out infinite;
+}
+.cast-wave {
+  transform-origin: 0% 100%;
+  animation: cast-wave 3.2s ease-in-out infinite;
+}
+.cast-sway {
+  transform-origin: 50% 100%;
+  animation: cast-sway 2.8s ease-in-out infinite;
+}
+.cast-steam {
+  transform-origin: 50% 100%;
+  animation: cast-steam 2.2s ease-out infinite;
+}
+.cast-flicker {
+  transform-origin: 50% 0%;
+  animation: cast-flicker 0.35s ease-in-out infinite alternate;
+}
+.cast-light {
+  transform-origin: center;
+  animation: cast-light 1.6s ease-in-out infinite;
+}
+
+@keyframes cast-wag {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+@keyframes cast-wave {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0deg);
+  }
+  60%,
+  80% {
+    transform: rotate(-22deg);
+  }
+  70%,
+  90% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes cast-sway {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes cast-steam {
+  0% {
+    transform: translateY(6px) scale(0.8);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-10px) scale(1.1);
+    opacity: 0;
+  }
+}
+@keyframes cast-flicker {
+  from {
+    transform: scale(0.85, 0.8);
+  }
+  to {
+    transform: scale(1.1, 1.15);
+  }
+}
+@keyframes cast-light {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.8);
+    opacity: 0.45;
   }
 }
 

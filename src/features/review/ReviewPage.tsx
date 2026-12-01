@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, X } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { goBack, hrefFor } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
 import { ProgressBar } from "../../shared/ui/ProgressBar";
@@ -207,7 +207,9 @@ function ReviewSession({
               onClick={close}
               aria-label="Quitter la révision"
               className="!px-2"
-              icon={<X size={26} aria-hidden="true" />}
+              icon={
+                <ArrowLeft size={28} strokeWidth={2.5} aria-hidden="true" />
+              }
             />
             <ProgressBar
               label="Avancement de la révision"

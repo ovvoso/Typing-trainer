@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-const THEME_COLOR = "#131c22";
+const THEME_COLOR = "#ffffff";
 
 export default defineConfig({
   plugins: [

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { goBack, hrefFor, navigate } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
 import { ProgressBar } from "../../shared/ui/ProgressBar";
@@ -191,7 +191,9 @@ export function LessonPlayer({ lesson, heatmap, onType, onPlayed }: Props) {
               onClick={close}
               aria-label="Quitter la leçon"
               className="!px-2"
-              icon={<X size={26} aria-hidden="true" />}
+              icon={
+                <ArrowLeft size={28} strokeWidth={2.5} aria-hidden="true" />
+              }
             />
             <ProgressBar
               label="Avancement de la leçon"

@@ -1,23 +1,16 @@
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
   type RefObject,
 } from "react";
 import {
-  ArrowDown,
-  ArrowUp,
-  CaseSensitive,
   Check,
-  Hand,
-  Hash,
   Keyboard,
-  Languages,
   Lock,
-  Mountain,
-  Parentheses,
   Star,
   Trophy,
   WholeWord,
@@ -36,6 +29,9 @@ import {
   type LessonKind,
 } from "./catalog";
 import { currentLesson, isUnlocked, type LessonProgress } from "./progress";
+import { CAST } from "../mascot/castIds";
+import { CastMember } from "../mascot/Cast";
+import { Mascot } from "../mascot/Mascot";
 import { Stars } from "./Stars";
 
 interface Props {
@@ -56,18 +52,19 @@ const COLORS: Readonly<Record<ChapterColor, string>> = {
   yellow: "var(--color-yellow)",
 };
 
-/** Illustration de chaque chapitre, dans l'espace laissé par le chemin. */
-const CHAPTER_ICONS: Readonly<Record<string, LucideIcon>> = {
-  home: Hand,
-  top: ArrowUp,
-  bottom: ArrowDown,
-  accents: Languages,
-  sentences: CaseSensitive,
-  numbers: Hash,
-  symbols: Parentheses,
-  speed: Zap,
-  endurance: Mountain,
-};
+/** Leçons à côté desquelles se tient un ami de Clac (virages du chemin). */
+const COMPANION_SLOTS = [2, 6];
+
+/** Rang du premier ami de Clac de chaque chapitre. */
+function castStartsOf(chapters: readonly Chapter[]): number[] {
+  const starts: number[] = [];
+  let count = 0;
+  for (const chapter of chapters) {
+    starts.push(count);
+    count += COMPANION_SLOTS.filter((i) => i < chapter.lessons.length).length;
+  }
+  return starts;
+}
 
 const KIND_ICONS: Readonly<Record<LessonKind, LucideIcon>> = {
   drill: Keyboard,
@@ -126,6 +123,10 @@ export function LessonMap({ progress, onStart }: Props) {
     0,
   );
 
+  // Les amis de Clac se succèdent d'un virage à l'autre, sans répétition
+  // immédiate.
+  const castStarts = useMemo(() => castStartsOf(chapters), [chapters]);
+
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -150,6 +151,7 @@ export function LessonMap({ progress, onStart }: Props) {
             key={chapter.id}
             chapter={chapter}
             index={chapterIndex}
+            castStart={castStarts[chapterIndex] ?? 0}
             progress={progress}
             currentId={current?.id ?? null}
             openId={openId}
@@ -168,6 +170,7 @@ export function LessonMap({ progress, onStart }: Props) {
 function ChapterSection({
   chapter,
   index,
+  castStart,
   progress,
   currentId,
   openId,
@@ -177,6 +180,8 @@ function ChapterSection({
 }: {
   chapter: Chapter;
   index: number;
+  /** Rang du premier ami de Clac du chapitre (ils défilent à tour de rôle). */
+  castStart: number;
   progress: LessonProgress;
   currentId: string | null;
   openId: string | null;
@@ -186,8 +191,9 @@ function ChapterSection({
 }) {
   const passed = chapter.lessons.filter((l) => progress[l.id]?.passed).length;
   const complete = passed === chapter.lessons.length;
-  const Illustration = CHAPTER_ICONS[chapter.id] ?? Keyboard;
-  // L'illustration se place du côté opposé au premier virage du chemin.
+  const first = chapter.lessons[0];
+  // Chapitre pas encore ouvert : ses personnages dorment (gris, immobiles).
+  const asleep = first ? !isUnlocked(lessonIndex(first), progress) : true;
   const style = { "--chapter": COLORS[chapter.color] } as CSSProperties;
 
   return (
@@ -212,13 +218,6 @@ function ChapterSection({
       </header>
 
       <div className="relative">
-        <Illustration
-          aria-hidden="true"
-          strokeWidth={1.5}
-          className={`pointer-events-none absolute top-1/2 hidden h-32 w-32 -translate-y-1/2 text-[var(--chapter)] opacity-25 sm:block ${
-            index % 2 === 0 ? "right-[8%]" : "left-[8%]"
-          }`}
-        />
         <ol className="flex flex-col items-center gap-6">
           {chapter.lessons.map((lesson, i) => {
             const globalIndex = lessonIndex(lesson);
@@ -232,6 +231,22 @@ function ChapterSection({
                   : "locked";
             const offset =
               (ZIGZAG[i % ZIGZAG.length] ?? 0) * (index % 2 === 0 ? 1 : -1);
+            // Clac attend à la leçon en cours ; ses amis, dans les virages.
+            const slot = COMPANION_SLOTS.indexOf(i);
+            const companion =
+              state === "current" ? (
+                <Mascot
+                  mood="wave"
+                  size={104}
+                  className="h-auto w-20 sm:w-28"
+                />
+              ) : slot >= 0 ? (
+                <CastMember
+                  id={CAST[(castStart + slot) % CAST.length] ?? "mouse"}
+                  asleep={asleep}
+                  className="h-auto w-22 sm:w-36"
+                />
+              ) : null;
             return (
               <li
                 key={lesson.id}
@@ -259,6 +274,17 @@ function ChapterSection({
                     onStart(lesson);
                   }}
                 />
+                {companion && (
+                  <span
+                    className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${
+                      offset > 0
+                        ? "right-[calc(100%+1.25rem)] sm:right-[calc(100%+2.5rem)]"
+                        : "left-[calc(100%+1.25rem)] sm:left-[calc(100%+2.5rem)]"
+                    }`}
+                  >
+                    {companion}
+                  </span>
+                )}
               </li>
             );
           })}
