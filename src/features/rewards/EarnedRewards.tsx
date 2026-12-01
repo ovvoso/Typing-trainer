@@ -1,6 +1,7 @@
 import { Check, Zap } from "lucide-react";
 import type { Earned } from "../session/recordPlay";
-import { BadgeIcon } from "./BadgeIcon";
+import { RARITY_NAMES } from "./badges";
+import { Medal } from "./Medal";
 
 /** XP gagnée, quêtes terminées et badges obtenus, en fin de partie. */
 export function EarnedRewards({ earned }: { earned: Earned }) {
@@ -23,22 +24,26 @@ export function EarnedRewards({ earned }: { earned: Earned }) {
           Quête terminée : {quest.label}
         </span>
       ))}
-      {badges.map(({ badge, level }) => (
-        <span
-          key={badge.id}
-          className="flex animate-pop items-center gap-3 rounded-2xl border-2 border-border bg-surface py-2 pr-4 pl-2 text-left"
-        >
-          <BadgeIcon id={badge.id} level={level} size={44} />
-          <span className="flex flex-col">
-            <span className="text-xs font-extrabold tracking-wider text-subtle uppercase">
-              Nouveau badge
-            </span>
-            <span className="font-black text-text">
-              {badge.name}, niveau {level}
-            </span>
-          </span>
-        </span>
-      ))}
+      {badges.length > 0 && (
+        <ul className="flex flex-wrap justify-center gap-3">
+          {badges.map((badge, i) => (
+            <li
+              key={badge.id}
+              className="flex animate-pop items-center gap-3 rounded-2xl border-2 border-border bg-surface py-2 pr-4 pl-2 text-left"
+              style={{ animationDelay: `${String(1200 + i * 150)}ms` }}
+            >
+              <Medal badge={badge} earned size={52} />
+              <span className="flex flex-col">
+                <span className="text-xs font-extrabold tracking-wider text-subtle uppercase">
+                  Nouveau badge · {RARITY_NAMES[badge.rarity]}
+                </span>
+                <span className="font-black text-text">{badge.name}</span>
+                <span className="text-xs text-subtle">{badge.description}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

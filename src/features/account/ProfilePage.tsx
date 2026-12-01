@@ -20,7 +20,7 @@ import { List, ListRow } from "../../shared/ui/List";
 import { Stat } from "../../shared/ui/Stat";
 import type { LessonProgress } from "../lessons/progress";
 import { bestWpm, type RunResult } from "../stats/history";
-import { BadgesSection } from "../rewards/BadgesSection";
+import { BadgesPreview } from "../rewards/BadgesSection";
 import { LevelCard } from "../rewards/LevelCard";
 import { SyncStatusLine } from "../sync/SyncStatusLine";
 import { Avatar } from "./Avatar";
@@ -214,7 +214,7 @@ function SignedInProfile({
         />
       </section>
 
-      <BadgesSection />
+      <BadgesPreview />
 
       <List label="Connexion">
         <PasswordRow onSubmit={account.changePassword} />

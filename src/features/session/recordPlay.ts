@@ -1,6 +1,6 @@
 import { addPractice, summarize } from "../goals/daily";
 import { recordKeyStats } from "../keyboard/heatmap";
-import { newBadges, type BadgeUnlock } from "../rewards/badges";
+import { newBadges, type Badge } from "../rewards/badges";
 import { recordRewards, type Play, type PlayRewards } from "../rewards/rewards";
 import { userData, type UserData } from "../sync/userData";
 import { selectStats, type EngineState } from "../typing/engine";
@@ -11,7 +11,7 @@ export interface PlayOutcome {
   /** XP gagnée et quêtes terminées. */
   rewards: PlayRewards;
   /** Niveaux de badges gagnés par cette partie. */
-  badges: BadgeUnlock[];
+  badges: Badge[];
 }
 
 /** Ce que la partie a rapporté, pour l'écran de fin. */
