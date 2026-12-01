@@ -64,6 +64,11 @@ const ProfilePage = lazy(() =>
     default: m.ProfilePage,
   })),
 );
+const BadgesPage = lazy(() =>
+  import("../features/rewards/BadgesPage").then((m) => ({
+    default: m.BadgesPage,
+  })),
+);
 const Welcome = lazy(() =>
   import("../features/onboarding/Welcome").then((m) => ({
     default: m.Welcome,
@@ -297,6 +302,8 @@ export default function App() {
                     heatmap={heatmap}
                   />
                 )}
+
+                {route === "badges" && <BadgesPage />}
 
                 {route === "profile" && (
                   <ProfilePage

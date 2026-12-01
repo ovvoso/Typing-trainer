@@ -46,7 +46,7 @@ const TEST_TEXTS = [
 ];
 
 const close = () => {
-  goBack(hrefFor("stats"));
+  goBack(hrefFor("lessons"));
 };
 
 type Step =
