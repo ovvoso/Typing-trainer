@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Clock, Crosshair, Hash, Quote, WholeWord } from "lucide-react";
+import { Clock, Crosshair, Ghost, Hash, Quote, WholeWord } from "lucide-react";
 import { Segmented } from "../../shared/ui/Segmented";
 import type { Mode } from "./engine";
 import type { Lang } from "./generate";
@@ -18,6 +18,8 @@ interface Props {
   onToggleNumbers: () => void;
   weakKeys: boolean;
   onToggleWeakKeys: () => void;
+  ghost: boolean;
+  onToggleGhost: () => void;
 }
 
 const TIME_OPTIONS = [15, 30, 60, 120];
@@ -37,6 +39,8 @@ export function Toolbar({
   onToggleNumbers,
   weakKeys,
   onToggleWeakKeys,
+  ghost,
+  onToggleGhost,
 }: Props) {
   const options = mode === "time" ? TIME_OPTIONS : WORD_OPTIONS;
 
@@ -125,6 +129,13 @@ export function Toolbar({
           icon={<Crosshair size={18} aria-hidden="true" />}
           label="Touches faibles"
           title="Choisit plus souvent les touches que tu rates le plus"
+        />
+        <Toggle
+          active={ghost}
+          onClick={onToggleGhost}
+          icon={<Ghost size={18} aria-hidden="true" />}
+          label="Fantôme"
+          title="Fais la course contre ton record dans ce mode"
         />
       </div>
     </div>

@@ -147,6 +147,15 @@ l'appareil).
 - Le bilan compare, pour chaque touche, le taux d'erreur avant et pendant la
   séance. La partie compte pour l'XP, les quêtes et l'objectif du jour.
 
+## Course contre le fantôme
+
+- Option « Fantôme » de l'entraînement libre (mémorisée) : le record du même
+  mode (même durée ou même nombre de mots) avance à vitesse constante sur une
+  piste au-dessus du texte, avec l'écart en caractères.
+- Le fantôme est animé avec `requestAnimationFrame` et une transformation
+  CSS, sans réafficher la page. En fin de partie : fantôme battu ou non, de
+  combien de mots par minute, et la réaction de la mascotte.
+
 ## Mascotte
 
 - Clac, une touche de clavier jaune aux grands yeux, accueille l'utilisateur

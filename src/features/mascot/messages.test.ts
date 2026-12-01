@@ -43,3 +43,12 @@ describe("mascotte", () => {
     expect(mascotLine("lessonPerfect", () => 0.99).text).not.toBe("");
   });
 });
+
+describe("course contre le fantôme", () => {
+  it("réagit au résultat de la course", () => {
+    const base = { record: false, badges: 0, goalReached: false };
+    expect(practiceMoment({ ...base, ghostDelta: 3 })).toBe("ghostBeaten");
+    expect(practiceMoment({ ...base, ghostDelta: 0 })).toBe("ghostLost");
+    expect(practiceMoment({ ...base, ghostDelta: null })).toBe("practice");
+  });
+});

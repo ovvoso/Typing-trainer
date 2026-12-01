@@ -229,6 +229,8 @@ export function useTypingEngine(
     stats,
     samples: state.samples,
     keyStats: state.keyStats,
+    /** Début de la partie (`performance.now()`), ou `null`. */
+    startedAt: state.startedAt,
     reset,
   };
 }
