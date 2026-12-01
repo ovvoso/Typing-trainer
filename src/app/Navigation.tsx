@@ -1,19 +1,35 @@
 import type { ReactNode } from "react";
 import {
+  Award,
+  BrainCircuit,
   ChartColumn,
+  Ellipsis,
   Keyboard,
   Map as MapIcon,
+  Medal,
   Settings,
+  UserRound,
   type LucideIcon,
 } from "lucide-react";
-import { hrefFor, NAV_ROUTES, type Route } from "./routes";
+import { usePopover } from "../shared/usePopover";
+import {
+  hrefFor,
+  MORE_ROUTES,
+  NAV_ROUTES,
+  TAB_ROUTES,
+  type Route,
+} from "./routes";
 
-const ITEMS: Readonly<
-  Record<(typeof NAV_ROUTES)[number], { label: string; Icon: LucideIcon }>
-> = {
-  practice: { label: "Entraînement", Icon: Keyboard },
+type NavRoute = (typeof NAV_ROUTES)[number];
+
+const ITEMS: Readonly<Record<NavRoute, { label: string; Icon: LucideIcon }>> = {
   lessons: { label: "Leçons", Icon: MapIcon },
+  practice: { label: "Entraînement", Icon: Keyboard },
+  review: { label: "Révision", Icon: BrainCircuit },
+  certificate: { label: "Test certifié", Icon: Award },
+  badges: { label: "Badges", Icon: Medal },
   stats: { label: "Statistiques", Icon: ChartColumn },
+  profile: { label: "Profil", Icon: UserRound },
   settings: { label: "Réglages", Icon: Settings },
 };
 
@@ -56,7 +72,10 @@ export function Sidebar({
           <Logo />
         </span>
       </div>
-      <nav aria-label="Sections" className="flex flex-1 flex-col gap-2">
+      <nav
+        aria-label="Sections"
+        className="-mx-1 flex flex-1 flex-col gap-1.5 overflow-y-auto px-1"
+      >
         {NAV_ROUTES.map((r) => {
           const { label, Icon } = ITEMS[r];
           const active = r === route;
@@ -66,7 +85,7 @@ export function Sidebar({
               href={hrefFor(r)}
               aria-current={active ? "page" : undefined}
               title={label}
-              className={`flex min-h-13 items-center justify-center gap-4 rounded-2xl border-2 px-3 font-extrabold tracking-wide uppercase transition-colors lg:justify-start ${
+              className={`flex min-h-12 shrink-0 items-center justify-center gap-4 rounded-2xl border-2 px-3 font-extrabold tracking-wide uppercase transition-colors lg:justify-start ${
                 active
                   ? "border-accent/60 bg-accent/10 text-accent-ink"
                   : "border-transparent text-subtle hover:bg-surface hover:text-text"
@@ -83,14 +102,32 @@ export function Sidebar({
   );
 }
 
-/** Barre d'onglets en bas de l'écran (mobile). */
+const TAB_CLASS =
+  "flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-xs font-bold transition-colors";
+
+function TabIcon({ Icon, active }: { Icon: LucideIcon; active: boolean }) {
+  return (
+    <span
+      className={`flex h-9 w-14 items-center justify-center rounded-xl border-2 ${
+        active ? "border-accent/60 bg-accent/10" : "border-transparent"
+      }`}
+    >
+      <Icon size={24} strokeWidth={2.2} aria-hidden="true" />
+    </span>
+  );
+}
+
+/** Barre d'onglets en bas de l'écran (mobile), avec un menu « Plus ». */
 export function BottomNav({ route }: { route: Route }) {
+  const { open, setOpen, ref } = usePopover<HTMLDivElement>();
+  const inMore = (MORE_ROUTES as readonly Route[]).includes(route);
+
   return (
     <nav
       aria-label="Sections"
       className="sticky bottom-0 z-20 flex border-t-2 border-border bg-bg pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      {NAV_ROUTES.map((r) => {
+      {TAB_ROUTES.map((r) => {
         const { label, Icon } = ITEMS[r];
         const active = r === route;
         return (
@@ -98,21 +135,55 @@ export function BottomNav({ route }: { route: Route }) {
             key={r}
             href={hrefFor(r)}
             aria-current={active ? "page" : undefined}
-            className={`flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-xs font-bold transition-colors ${
-              active ? "text-accent-ink" : "text-subtle"
-            }`}
+            className={`${TAB_CLASS} ${active ? "text-accent-ink" : "text-subtle"}`}
           >
-            <span
-              className={`flex h-9 w-14 items-center justify-center rounded-xl border-2 ${
-                active ? "border-accent/60 bg-accent/10" : "border-transparent"
-              }`}
-            >
-              <Icon size={24} strokeWidth={2.2} aria-hidden="true" />
-            </span>
+            <TabIcon Icon={Icon} active={active} />
             {label}
           </a>
         );
       })}
+
+      <div ref={ref} className="relative flex flex-1">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-haspopup="true"
+          onClick={() => {
+            setOpen(!open);
+          }}
+          className={`${TAB_CLASS} ${inMore || open ? "text-accent-ink" : "text-subtle"}`}
+        >
+          <TabIcon Icon={Ellipsis} active={inMore || open} />
+          Plus
+        </button>
+        {open && (
+          <ul className="absolute right-2 bottom-full mb-2 flex w-60 flex-col gap-1 rounded-3xl border-2 border-border bg-bg p-2 shadow-xl">
+            {MORE_ROUTES.map((r) => {
+              const { label, Icon } = ITEMS[r];
+              const active = r === route;
+              return (
+                <li key={r}>
+                  <a
+                    href={hrefFor(r)}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => {
+                      setOpen(false);
+                    }}
+                    className={`flex min-h-12 items-center gap-3 rounded-2xl px-3 font-extrabold ${
+                      active
+                        ? "bg-accent/10 text-accent-ink"
+                        : "text-text hover:bg-surface"
+                    }`}
+                  >
+                    <Icon size={22} strokeWidth={2.2} aria-hidden="true" />
+                    {label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </nav>
   );
 }

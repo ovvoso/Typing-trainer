@@ -9,16 +9,33 @@ export const ROUTES = [
   "profile",
   "review",
   "certificate",
+  "badges",
 ] as const;
 export type Route = (typeof ROUTES)[number];
 
-/** Onglets de la navigation, dans l'ordre d'affichage (le profil est dans le menu du compte). */
+/** Barre latérale (tablette et ordinateur), dans l'ordre d'affichage. */
 export const NAV_ROUTES = [
   "lessons",
   "practice",
+  "review",
+  "certificate",
+  "badges",
   "stats",
+  "profile",
   "settings",
 ] as const satisfies readonly Route[];
+
+/** Onglets du bas (mobile) ; les autres pages sont dans le menu « Plus ». */
+export const TAB_ROUTES = [
+  "lessons",
+  "practice",
+  "review",
+  "badges",
+] as const satisfies readonly Route[];
+
+export const MORE_ROUTES = NAV_ROUTES.filter(
+  (route) => !(TAB_ROUTES as readonly Route[]).includes(route),
+);
 
 /** Adresse de chaque onglet (`#/lecons`, …) : un rechargement garde l'onglet. */
 const HASHES: Readonly<Record<Route, string>> = {
@@ -29,6 +46,7 @@ const HASHES: Readonly<Record<Route, string>> = {
   profile: "#/profil",
   review: "#/revision",
   certificate: "#/certificat",
+  badges: "#/badges",
 };
 
 export const DEFAULT_ROUTE: Route = "lessons";

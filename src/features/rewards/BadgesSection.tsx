@@ -70,14 +70,17 @@ function BadgeCard({ badge, value, earned }: BadgeProgress) {
 }
 
 /** Collection complète des badges, classés par catégorie. */
-export function BadgesSection() {
+export function BadgesSection({ showTitle = true }: { showTitle?: boolean }) {
   const badges = useBadges();
   const earned = badges.filter((b) => b.earned).length;
 
   return (
     <section aria-labelledby="badges-title" className="flex flex-col gap-5">
       <div className="flex items-baseline justify-between gap-3 px-1">
-        <h2 id="badges-title" className="text-2xl font-black text-text">
+        <h2
+          id="badges-title"
+          className={showTitle ? "text-2xl font-black text-text" : "sr-only"}
+        >
           Badges
         </h2>
         <span className="text-sm font-bold text-subtle tabular-nums">
@@ -128,7 +131,7 @@ export function BadgesPreview() {
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-lg font-black text-text">Mes badges</h2>
         <a
-          href={hrefFor("stats")}
+          href={hrefFor("badges")}
           className="flex items-center gap-1 text-sm font-bold text-info hover:underline"
         >
           {earned.length} / {badges.length}

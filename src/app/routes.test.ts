@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_ROUTE,
   hrefFor,
+  MORE_ROUTES,
+  NAV_ROUTES,
   parseHash,
   routeFromHash,
   ROUTES,
+  TAB_ROUTES,
 } from "./routes";
 
 describe("routes", () => {
@@ -32,5 +35,19 @@ describe("routes", () => {
       route: "lessons",
       lessonId: null,
     });
+  });
+});
+
+describe("navigation", () => {
+  it("met chaque page de la barre latérale dans un onglet ou dans « Plus »", () => {
+    expect([...TAB_ROUTES, ...MORE_ROUTES].sort()).toEqual(
+      [...NAV_ROUTES].sort(),
+    );
+    expect(MORE_ROUTES).toEqual([
+      "certificate",
+      "stats",
+      "profile",
+      "settings",
+    ]);
   });
 });

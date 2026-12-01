@@ -218,7 +218,7 @@ l'écran (`IntersectionObserver`).
 src/
   main.tsx              point d'entrée
   app/App.tsx           mise en page et onglets (pages chargées à la demande)
-  app/Navigation.tsx    barre latérale (ordinateur), onglets du bas (mobile), logo
+  app/Navigation.tsx    barre latérale (8 pages), onglets du bas + menu « Plus » (mobile), logo
   app/routes.ts         onglets et leçon liés à l'adresse (#/entrainement, #/lecons/l4, …)
   features/
     typing/             moteur pur (engine.ts), hook React, génération de texte, zone de frappe, résultats

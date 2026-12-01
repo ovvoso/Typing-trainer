@@ -16,7 +16,6 @@ import { hrefFor } from "../../app/routes";
 import type { Heatmap } from "../keyboard/heatmap";
 import { VirtualKeyboard } from "../keyboard/VirtualKeyboard";
 import { CertificateEntry } from "../certificate/CertificateEntry";
-import { BadgesSection } from "../rewards/BadgesSection";
 import { findWeakKeys } from "../review/review";
 import type { RunResult } from "./history";
 import { lessons } from "../lessons/catalog";
@@ -95,8 +94,6 @@ export function StatsPage({ history, progress, streak, heatmap }: Props) {
           value={streak}
         />
       </div>
-
-      <BadgesSection />
 
       <Card
         title="Progression"
