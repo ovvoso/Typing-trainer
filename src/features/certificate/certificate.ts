@@ -4,6 +4,7 @@ import {
   isFiniteNumber,
   isRecord,
 } from "../../shared/storage";
+import { LAYOUTS, type LayoutId } from "../keyboard/layout";
 
 /**
  * Test de vitesse certifié : une minute sur un texte suivi (dictées, fables,
@@ -44,6 +45,8 @@ export interface Certificate {
   accuracy: number;
   date: number;
   code: string;
+  /** Disposition du clavier (absente sur les premiers certificats : AZERTY). */
+  layout?: LayoutId;
 }
 
 /** Alphabet sans caractères ambigus (0/O, 1/I). */
@@ -54,9 +57,11 @@ const ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
  * certificat a toujours le même code, et un détail modifié le change.
  */
 export function certificateCode(
-  c: Pick<Certificate, "name" | "wpm" | "accuracy" | "date">,
+  c: Pick<Certificate, "name" | "wpm" | "accuracy" | "date" | "layout">,
 ): string {
-  const text = `${c.name.trim().toLowerCase()}|${String(c.wpm)}|${String(c.accuracy)}|${String(c.date)}`;
+  // Sans disposition, le texte est celui des premiers certificats (AZERTY).
+  const layout = c.layout && c.layout !== "azerty" ? `|${c.layout}` : "";
+  const text = `${c.name.trim().toLowerCase()}|${String(c.wpm)}|${String(c.accuracy)}|${String(c.date)}${layout}`;
   let h1 = 0x811c9dc5;
   let h2 = 0x01000193;
   for (let i = 0; i < text.length; i++) {
@@ -85,9 +90,10 @@ export function testResult(
   wpm: number,
   accuracy: number,
   date: number,
+  layout: LayoutId = "azerty",
 ): TestResult {
   if (accuracy < MIN_ACCURACY) return { valid: false, accuracy };
-  const base = { name: name.trim(), wpm, accuracy, date };
+  const base = { name: name.trim(), wpm, accuracy, date, layout };
   return { valid: true, certificate: { ...base, code: certificateCode(base) } };
 }
 
@@ -106,7 +112,10 @@ function isCertificate(value: unknown): value is Certificate {
     typeof value.code === "string" &&
     isFiniteNumber(value.wpm) &&
     isFiniteNumber(value.accuracy) &&
-    isFiniteNumber(value.date)
+    isFiniteNumber(value.date) &&
+    (value.layout === undefined ||
+      (typeof value.layout === "string" &&
+        Object.keys(LAYOUTS).includes(value.layout)))
   );
 }
 

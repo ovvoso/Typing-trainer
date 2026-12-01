@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { strokeFor } from "../keyboard/layout";
+import { LAYOUTS, strokeFor } from "../keyboard/layout";
 import { generateWords } from "../typing/generate";
 import { lessons } from "./catalog";
 import { LESSON_CONTENT, type LessonContent } from "./content";
@@ -21,15 +21,18 @@ describe("contenu des leçons", () => {
     }
   });
 
-  it("n'utilise que des caractères tapables sur le clavier AZERTY", () => {
-    const missing = new Set<string>();
-    for (const content of Object.values(LESSON_CONTENT)) {
-      for (const char of allText(content)) {
-        if (!strokeFor(char)) missing.add(char);
+  it.each(Object.values(LAYOUTS).map((layout) => [layout.name, layout]))(
+    "n'utilise que des caractères tapables en %s",
+    (_, layout) => {
+      const missing = new Set<string>();
+      for (const content of Object.values(LESSON_CONTENT)) {
+        for (const char of allText(content)) {
+          if (!strokeFor(char, layout)) missing.add(char);
+        }
       }
-    }
-    expect([...missing]).toEqual([]);
-  });
+      expect([...missing]).toEqual([]);
+    },
+  );
 
   it("reste dans les touches déjà apprises à ce stade du parcours", () => {
     for (const { lesson, content } of withContent) {

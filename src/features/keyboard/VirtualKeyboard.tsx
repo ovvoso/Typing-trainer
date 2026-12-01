@@ -1,9 +1,11 @@
 import { memo, useMemo, type CSSProperties } from "react";
 import { FINGER_COLORS } from "./fingerColors";
+import { useLayout } from "./LayoutContext";
 import { errorRate, type Heatmap, type KeyStat } from "./heatmap";
 import {
-  AZERTY,
   FINGER_LABELS,
+  keyName,
+  pressLabel,
   shiftSide,
   strokeFor,
   type KeyDef,
@@ -16,6 +18,7 @@ interface Props {
   heatmap: Heatmap;
   /** Touches mises en avant (présentation des nouvelles touches). */
   highlight?: ReadonlySet<string>;
+  /** Disposition affichée (par défaut : celle choisie dans les réglages). */
   layout?: Layout;
 }
 
@@ -41,10 +44,6 @@ function statFor(key: KeyDef, heatmap: Heatmap): KeyStat | undefined {
   return attempts > 0 ? { attempts, errors } : undefined;
 }
 
-function keyLabel(key: KeyDef): string {
-  return key.id === " " ? "espace" : key.base;
-}
-
 /** Consigne affichée sous le clavier pour la prochaine touche. */
 function hintFor(char: string | null, layout: Layout): string | null {
   if (char === null) return null;
@@ -57,11 +56,10 @@ function hintFor(char: string | null, layout: Layout): string | null {
       ? `Maj ${shiftSide(stroke.key.finger)} + `
       : "";
   if (stroke.dead) {
-    const dead = `${stroke.dead.shift ? "Maj + " : ""}${stroke.dead.key.base}`;
-    return `${dead} puis ${shift}${stroke.key.base} · ${finger}`;
+    return `${pressLabel(stroke.dead)} puis ${shift}${keyName(stroke.key)} · ${finger}`;
   }
   return stroke.altGr
-    ? `${shift}${stroke.key.base} · ${finger}`
+    ? `${shift}${keyName(stroke.key)} · ${finger}`
     : `${shift}${finger}`;
 }
 
@@ -69,8 +67,10 @@ export const VirtualKeyboard = memo(function VirtualKeyboard({
   nextChar,
   heatmap,
   highlight,
-  layout = AZERTY,
+  layout: layoutProp,
 }: Props) {
+  const contextLayout = useLayout();
+  const layout = layoutProp ?? contextLayout;
   // Stats par touche, recalculées seulement quand la heatmap change.
   const stats = useMemo(() => {
     const map = new Map<string, KeyStat>();
@@ -89,7 +89,7 @@ export const VirtualKeyboard = memo(function VirtualKeyboard({
     const rate = errorRate(stat);
     const isNext = stroke?.key.id === key.id || highlight?.has(key.id) === true;
     const isDead = stroke?.dead?.key.id === key.id;
-    const label = keyLabel(key);
+    const label = keyName(key);
     const style: CSSProperties = {
       backgroundColor: isNext ? "var(--color-surface)" : tint(rate),
       borderBottomColor: FINGER_COLORS[key.finger],
@@ -126,6 +126,9 @@ export const VirtualKeyboard = memo(function VirtualKeyboard({
           className="flex justify-center gap-1.5"
           style={{ paddingInline: `${i * 12}px` }}
         >
+          {Array.from({ length: layout.offsets?.[i] ?? 0 }, (_, n) => (
+            <div key={`offset-${String(n)}`} className="flex-1" />
+          ))}
           {row.map(renderKey)}
         </div>
       ))}

@@ -4,11 +4,14 @@ import { Button } from "../../shared/ui/Button";
 import type { Heatmap } from "../keyboard/heatmap";
 import {
   FINGER_LABELS,
+  keyName,
+  pressLabel,
   shiftSide,
   strokeFor,
   type KeyStroke,
 } from "../keyboard/layout";
 import { FINGER_COLORS } from "../keyboard/fingerColors";
+import { useLayout } from "../keyboard/LayoutContext";
 import { VirtualKeyboard } from "../keyboard/VirtualKeyboard";
 import { Kbd } from "../typing/TypingFooter";
 import { PASS_ACCURACY, type Lesson } from "./catalog";
@@ -25,9 +28,14 @@ interface Props {
 /** Comment obtenir le caractère : touches à combiner. */
 function howTo(stroke: KeyStroke): string | null {
   if (stroke.dead) {
-    return `${stroke.dead.shift ? "Maj + " : ""}${stroke.dead.key.base} puis ${stroke.key.base}`;
+    const letter = stroke.altGr
+      ? `AltGr + ${keyName(stroke.key)}`
+      : stroke.shift
+        ? `Maj + ${keyName(stroke.key)}`
+        : keyName(stroke.key);
+    return `${pressLabel(stroke.dead)} puis ${letter}`;
   }
-  if (stroke.altGr) return `AltGr + ${stroke.key.base}`;
+  if (stroke.altGr) return `AltGr + ${keyName(stroke.key)}`;
   if (stroke.shift) return `Maj ${shiftSide(stroke.key.finger)} + touche`;
   return null;
 }
@@ -44,13 +52,14 @@ export function LessonIntro({
   onStart,
   onClose,
 }: Props) {
+  const layout = useLayout();
   const keys = useMemo(
     () =>
       Array.from(new Set(lesson.newKeys)).flatMap((char) => {
-        const stroke = strokeFor(char);
+        const stroke = strokeFor(char, layout);
         return stroke ? [{ char, stroke }] : [];
       }),
-    [lesson.newKeys],
+    [lesson.newKeys, layout],
   );
   const highlight = useMemo(
     () =>

@@ -24,8 +24,10 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { useLayout } from "../keyboard/LayoutContext";
 import {
-  chapters,
+  chaptersFor,
+  lessonIndex,
   lessons,
   PASS_ACCURACY,
   type Chapter,
@@ -84,6 +86,7 @@ type NodeState = "done" | "current" | "open" | "locked";
  * long d'un chemin. Une pastille ouvre une fiche avec le bouton de départ.
  */
 export function LessonMap({ progress, onStart }: Props) {
+  const chapters = chaptersFor(useLayout().id);
   const current = currentLesson(progress);
   const [openId, setOpenId] = useState<string | null>(null);
   const currentRef = useRef<HTMLLIElement>(null);
@@ -218,7 +221,7 @@ function ChapterSection({
         />
         <ol className="flex flex-col items-center gap-6">
           {chapter.lessons.map((lesson, i) => {
-            const globalIndex = lessons.indexOf(lesson);
+            const globalIndex = lessonIndex(lesson);
             const stat = progress[lesson.id];
             const state: NodeState = stat?.passed
               ? "done"

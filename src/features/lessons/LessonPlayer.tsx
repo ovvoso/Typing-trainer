@@ -14,7 +14,8 @@ import {
   type EngineConfig,
   type EngineState,
 } from "../typing/useTypingEngine";
-import { chapterOf, chapters, needsIntro, type Lesson } from "./catalog";
+import { useLayout } from "../keyboard/LayoutContext";
+import { chapterOf, needsIntro, type Lesson } from "./catalog";
 import { LESSON_CONTENT } from "./content";
 import { LessonComplete } from "./LessonComplete";
 import { LessonIntro } from "./LessonIntro";
@@ -71,9 +72,9 @@ function lessonConfig(lesson: Lesson): EngineConfig {
 export function LessonPlayer({ lesson, heatmap, onType, onPlayed }: Props) {
   const [started, setStarted] = useState(() => !needsIntro(lesson));
   const [finished, setFinished] = useState<Finished | null>(null);
-  const chapter = chapterOf(lesson);
-  const chapterLabel = chapter
-    ? `Chapitre ${chapters.indexOf(chapter) + 1} · ${chapter.title}`
+  const found = chapterOf(lesson, useLayout().id);
+  const chapterLabel = found
+    ? `Chapitre ${String(found.number)} · ${found.chapter.title}`
     : "Leçon";
   const upcoming = nextLesson(lesson);
 

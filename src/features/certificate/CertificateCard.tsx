@@ -1,4 +1,5 @@
 import { Mascot } from "../mascot/Mascot";
+import { LAYOUTS } from "../keyboard/layout";
 import { levelOf, type Certificate } from "./certificate";
 
 const DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
@@ -48,7 +49,8 @@ export function CertificateCard({ certificate }: { certificate: Certificate }) {
         </p>
         <p className="max-w-lg text-base" style={{ color: MUTED }}>
           pour avoir tapé un texte français, accents et ponctuation compris,
-          pendant une minute, au clavier AZERTY.
+          pendant une minute, au clavier{" "}
+          {LAYOUTS[certificate.layout ?? "azerty"].name}.
         </p>
 
         <div className="flex flex-wrap items-stretch justify-center gap-3 sm:gap-6">

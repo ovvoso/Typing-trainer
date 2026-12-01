@@ -28,6 +28,9 @@ describe("certificat", () => {
     expect(code).toMatch(/^FRP-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
     expect(certificateCode({ ...base, name: " awa " })).toBe(code);
     expect(certificateCode({ ...base, wpm: 43 })).not.toBe(code);
+    // Les certificats AZERTY gardent le code des premiers certificats.
+    expect(certificateCode({ ...base, layout: "azerty" })).toBe(code);
+    expect(certificateCode({ ...base, layout: "bepo" })).not.toBe(code);
   });
 
   it("refuse le certificat sous la précision minimale", () => {
