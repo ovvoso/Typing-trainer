@@ -80,7 +80,7 @@ export function SignInForm({ sendCode, verifyCode, id = "account" }: Props) {
             disabled={busy}
             icon={<Mail size={18} aria-hidden="true" />}
           >
-            {busy ? "Envoi…" : "Recevoir un code"}
+            {busy ? "Envoi…" : "Recevoir le lien"}
           </Button>
         </form>
       ) : (
@@ -92,7 +92,9 @@ export function SignInForm({ sendCode, verifyCode, id = "account" }: Props) {
         >
           <p className="text-sm text-subtle">
             E-mail envoyé à <span className="font-bold text-text">{email}</span>
-            . Ouvre le lien sur cet appareil, ou entre le code reçu.
+            . Clique sur le lien de connexion depuis cet appareil, dans ce
+            navigateur. Pense à regarder dans les spams. Si l'e-mail contient un
+            code, tu peux aussi l'entrer ici.
           </p>
           <div className="flex flex-wrap gap-3">
             <label htmlFor={`${id}-code`} className="sr-only">
