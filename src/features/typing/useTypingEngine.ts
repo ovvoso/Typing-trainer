@@ -175,7 +175,10 @@ export function useTypingEngine(
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!latest.current.active) return;
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Raccourcis ignorés, mais pas AltGr (Ctrl + Alt sous Windows), qui
+      // produit des caractères comme « @ » ou « { ».
+      const altGr = e.getModifierState("AltGraph");
+      if (!altGr && (e.ctrlKey || e.metaKey || e.altKey)) return;
       const current = store.getState();
       if (current.status === "finished") return;
 

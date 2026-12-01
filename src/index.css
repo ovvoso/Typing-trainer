@@ -51,6 +51,32 @@
     }
   }
 
+  /* Apparition avec rebond (étoiles, trophée de fin de leçon). */
+  --animate-pop: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  @keyframes pop {
+    from {
+      transform: scale(0);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Confettis de fin de leçon validée. */
+  --animate-confetti: confetti 2.4s ease-in both;
+  @keyframes confetti {
+    from {
+      transform: translateY(-10vh) rotate(0deg);
+      opacity: 1;
+    }
+    to {
+      transform: translateY(100vh) rotate(720deg);
+      opacity: 0;
+    }
+  }
+
   --font-sans:
     "Nunito Variable", "Nunito", ui-rounded, system-ui, -apple-system,
     "Segoe UI", sans-serif;

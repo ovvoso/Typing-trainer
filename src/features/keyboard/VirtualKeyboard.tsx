@@ -1,11 +1,11 @@
 import { memo, useMemo, type CSSProperties } from "react";
+import { FINGER_COLORS } from "./fingerColors";
 import { errorRate, type Heatmap, type KeyStat } from "./heatmap";
 import {
   AZERTY,
   FINGER_LABELS,
   shiftSide,
   strokeFor,
-  type Finger,
   type KeyDef,
   type Layout,
 } from "./layout";
@@ -14,21 +14,10 @@ interface Props {
   /** Prochain caractère à taper (tel qu'il apparaît dans le texte). */
   nextChar: string | null;
   heatmap: Heatmap;
+  /** Touches mises en avant (présentation des nouvelles touches). */
+  highlight?: ReadonlySet<string>;
   layout?: Layout;
 }
-
-/** Couleur par doigt (mêmes couleurs pour les deux mains). */
-const FINGER_COLORS: Readonly<Record<Finger, string>> = {
-  "left-pinky": "var(--color-finger-pinky)",
-  "left-ring": "var(--color-finger-ring)",
-  "left-middle": "var(--color-finger-middle)",
-  "left-index": "var(--color-finger-index)",
-  thumb: "var(--color-finger-thumb)",
-  "right-index": "var(--color-finger-index)",
-  "right-middle": "var(--color-finger-middle)",
-  "right-ring": "var(--color-finger-ring)",
-  "right-pinky": "var(--color-finger-pinky)",
-};
 
 function tint(rate: number): string {
   if (rate <= 0) return "var(--color-surface)";
@@ -62,17 +51,24 @@ function hintFor(char: string | null, layout: Layout): string | null {
   const stroke = strokeFor(char, layout);
   if (!stroke) return null;
   const finger = FINGER_LABELS[stroke.key.finger];
-  const shift = stroke.shift ? `Maj ${shiftSide(stroke.key.finger)} + ` : "";
+  const shift = stroke.altGr
+    ? "AltGr + "
+    : stroke.shift
+      ? `Maj ${shiftSide(stroke.key.finger)} + `
+      : "";
   if (stroke.dead) {
     const dead = `${stroke.dead.shift ? "Maj + " : ""}${stroke.dead.key.base}`;
     return `${dead} puis ${shift}${stroke.key.base} · ${finger}`;
   }
-  return `${shift}${finger}`;
+  return stroke.altGr
+    ? `${shift}${stroke.key.base} · ${finger}`
+    : `${shift}${finger}`;
 }
 
 export const VirtualKeyboard = memo(function VirtualKeyboard({
   nextChar,
   heatmap,
+  highlight,
   layout = AZERTY,
 }: Props) {
   // Stats par touche, recalculées seulement quand la heatmap change.
@@ -91,7 +87,7 @@ export const VirtualKeyboard = memo(function VirtualKeyboard({
   const renderKey = (key: KeyDef) => {
     const stat = stats.get(key.id);
     const rate = errorRate(stat);
-    const isNext = stroke?.key.id === key.id;
+    const isNext = stroke?.key.id === key.id || highlight?.has(key.id) === true;
     const isDead = stroke?.dead?.key.id === key.id;
     const label = keyLabel(key);
     const style: CSSProperties = {

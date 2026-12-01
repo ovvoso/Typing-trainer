@@ -110,12 +110,14 @@ dans le SQL Editor du projet Supabase.
 ```
 src/
   main.tsx              point d'entrée
-  app/App.tsx           assemblage des onglets (état partagé, moteur de frappe)
+  app/App.tsx           mise en page et onglets (pages chargées à la demande)
   app/Navigation.tsx    barre latérale (ordinateur), onglets du bas (mobile), logo
-  app/routes.ts         onglets liés à l'adresse (#/entrainement, #/lecons, …)
+  app/routes.ts         onglets et leçon liés à l'adresse (#/entrainement, #/lecons/l4, …)
   features/
     typing/             moteur pur (engine.ts), hook React, génération de texte, zone de frappe, résultats
-    lessons/            parcours en chapitres, étoiles, carte des leçons
+    lessons/            parcours (catalogue + contenu des dictées, thèmes…), carte, déroulé d'une leçon
+    practice/           page Entraînement (partie libre)
+    session/            enregistrement d'une partie terminée (carte des touches, objectif du jour)
     stats/              historique des parties, page de statistiques
     keyboard/           clavier virtuel et heatmap des erreurs
     account/            compte : connexion par code e-mail (Supabase, chargé à la demande)
