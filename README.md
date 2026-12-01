@@ -194,13 +194,20 @@ l'application par `LayoutContext`.
   transformations seulement ; les animations s'arrêtent si l'utilisateur
   les limite (`prefers-reduced-motion`).
 
+Sur la carte des leçons, Clac attend à côté de la leçon en cours, et ses
+amis (souris, écran, crayon, tasse, fusée, robot : `mascot/Cast.tsx`) se
+tiennent dans les virages du chemin. Ceux des chapitres pas encore ouverts
+sont en gris et immobiles ; les autres ne s'animent que lorsqu'ils sont à
+l'écran (`IntersectionObserver`).
+
 ## Design
 
 - **Polices** auto-hébergées ([Fontsource](https://fontsource.org)) : Nunito
   pour l'interface, JetBrains Mono pour le texte à taper.
 - **Jetons** dans `src/index.css` (`@theme` de Tailwind) ; chaque thème
   redéfinit les couleurs (`features/settings/themes.ts`). Un test vérifie que
-  tous les thèmes respectent les contrastes WCAG AA (4,5:1).
+  tous les thèmes respectent les contrastes WCAG AA (4,5:1). Thème par
+  défaut : « jour » (clair) ; un choix fait dans les réglages est gardé.
 - **Icônes** : [Lucide](https://lucide.dev), importées une à une.
 - **Cibles tactiles** d'au moins 44 px, focus visible au clavier, animations
   réduites si le système le demande.

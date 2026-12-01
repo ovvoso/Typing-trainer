@@ -193,7 +193,8 @@ export const themes: Theme[] = [
   },
 ];
 
-export const DEFAULT_THEME_ID = "frappe";
+/** Thème clair par défaut : des couleurs vives et ouvertes pour apprendre. */
+export const DEFAULT_THEME_ID = "frappe-light";
 
 /** Retourne le thème demandé, ou le thème par défaut s'il est inconnu. */
 export function findTheme(id: string): Theme {

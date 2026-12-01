@@ -2,11 +2,30 @@ import { useCallback, useEffect, useState } from "react";
 import { createPreference } from "../../shared/storage";
 import { DEFAULT_THEME_ID, findTheme, xpInk, type Theme } from "./themes";
 
+/** Thème choisi par l'utilisateur (enregistré seulement à son choix). */
 const themePreference = createPreference(
-  "theme",
-  DEFAULT_THEME_ID,
+  "theme-choice",
+  "",
   (value): value is string => value !== "",
 );
+
+/**
+ * Ancienne préférence, enregistrée à chaque ouverture : « frappe » (l'ancien
+ * thème sombre par défaut) n'était donc pas forcément un choix, et laisse
+ * place au nouveau défaut clair. Les autres thèmes sont repris.
+ */
+const legacyPreference = createPreference(
+  "theme",
+  "",
+  (value): value is string => value !== "",
+);
+
+export function storedThemeId(): string {
+  const chosen = themePreference.load();
+  if (chosen !== "") return chosen;
+  const legacy = legacyPreference.load();
+  return legacy !== "" && legacy !== "frappe" ? legacy : DEFAULT_THEME_ID;
+}
 
 function applyTheme(theme: Theme) {
   const s = document.documentElement.style;
@@ -32,20 +51,20 @@ function applyTheme(theme: Theme) {
 
 /** Applique le thème enregistré avant le premier affichage (pas de flash). */
 export function applyStoredTheme(): void {
-  applyTheme(findTheme(themePreference.load()));
+  applyTheme(findTheme(storedThemeId()));
 }
 
 export function useTheme() {
-  const [themeId, setThemeId] = useState<string>(() => themePreference.load());
+  const [themeId, setThemeId] = useState<string>(storedThemeId);
 
   const theme = findTheme(themeId);
 
   useEffect(() => {
     applyTheme(theme);
-    themePreference.save(theme.id);
   }, [theme]);
 
   const selectTheme = useCallback((id: string) => {
+    themePreference.save(id);
     setThemeId(id);
   }, []);
 

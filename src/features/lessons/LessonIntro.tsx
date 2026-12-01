@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Play, Target, X } from "lucide-react";
+import { ArrowLeft, Play, Target } from "lucide-react";
 import { Button } from "../../shared/ui/Button";
 import type { Heatmap } from "../keyboard/heatmap";
 import {
@@ -82,7 +82,7 @@ export function LessonIntro({
           onClick={onClose}
           aria-label="Retour à la carte"
           className="!px-2"
-          icon={<X size={26} aria-hidden="true" />}
+          icon={<ArrowLeft size={28} strokeWidth={2.5} aria-hidden="true" />}
         />
       </div>
 
