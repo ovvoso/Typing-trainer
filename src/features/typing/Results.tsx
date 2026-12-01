@@ -10,6 +10,8 @@ import {
   TrendingUp,
   Trophy,
 } from "lucide-react";
+import { MascotMoment } from "../mascot/Mascot";
+import { practiceMoment } from "../mascot/messages";
 import { EarnedRewards } from "../rewards/EarnedRewards";
 import type { Earned } from "../session/recordPlay";
 import { Button } from "../../shared/ui/Button";
@@ -63,6 +65,14 @@ export function Results({
 
   return (
     <div className="flex flex-col gap-6">
+      <MascotMoment
+        size={96}
+        moment={practiceMoment({
+          record: comparison?.isRecord === true,
+          badges: earned?.badges.length ?? 0,
+          goalReached: goalReachedStreak !== null,
+        })}
+      />
       {earned && <EarnedRewards earned={earned} />}
       <div className="grid gap-4 md:grid-cols-[auto_1fr] md:items-center">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-1">

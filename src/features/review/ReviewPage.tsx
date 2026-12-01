@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, BrainCircuit, PartyPopper, X } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import { goBack, hrefFor } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
 import { ProgressBar } from "../../shared/ui/ProgressBar";
 import type { Heatmap } from "../keyboard/heatmap";
+import { Mascot } from "../mascot/Mascot";
 import { recordPlay, type Earned } from "../session/recordPlay";
 import {
   accentsPreference,
@@ -56,13 +57,7 @@ const close = () => {
 function NothingToReview({ afterSession }: { afterSession: boolean }) {
   return (
     <section className="flex flex-col items-center gap-6 text-center">
-      <span className="flex size-28 items-center justify-center rounded-full bg-success/15 text-success">
-        {afterSession ? (
-          <PartyPopper size={56} strokeWidth={2.2} aria-hidden="true" />
-        ) : (
-          <BrainCircuit size={56} strokeWidth={2.2} aria-hidden="true" />
-        )}
-      </span>
+      <Mascot mood={afterSession ? "cheer" : "think"} size={128} />
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-black text-text">
           {afterSession ? "Plus rien à réviser !" : "Rien à réviser"}

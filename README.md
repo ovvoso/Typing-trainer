@@ -147,6 +147,16 @@ l'appareil).
 - Le bilan compare, pour chaque touche, le taux d'erreur avant et pendant la
   séance. La partie compte pour l'XP, les quêtes et l'objectif du jour.
 
+## Mascotte
+
+- Clac, une touche de clavier jaune aux grands yeux, accueille l'utilisateur
+  et réagit aux fins de leçon, de révision et d'entraînement : sauts et
+  étincelles pour une réussite, encouragements après un échec, avec une
+  phrase dans une bulle.
+- Dessinée en SVG (aucune image à télécharger) et animée en CSS avec des
+  transformations seulement ; les animations s'arrêtent si l'utilisateur
+  les limite (`prefers-reduced-motion`).
+
 ## Design
 
 - **Polices** auto-hébergées ([Fontsource](https://fontsource.org)) : Nunito

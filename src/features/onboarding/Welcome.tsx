@@ -1,15 +1,10 @@
 import { useState } from "react";
-import {
-  ArrowLeft,
-  Cloud,
-  Flame,
-  Keyboard,
-  Map as MapIcon,
-} from "lucide-react";
+import { ArrowLeft, Cloud, Flame, Map as MapIcon } from "lucide-react";
 import { Button } from "../../shared/ui/Button";
 import { AUTH_TEXTS, type AuthMode } from "../account/auth";
 import { AuthForm } from "../account/AuthForm";
 import type { useAccount } from "../account/useAccount";
+import { Mascot, MascotMoment } from "../mascot/Mascot";
 
 interface Props {
   account: ReturnType<typeof useAccount>;
@@ -47,9 +42,11 @@ export function Welcome({ account, onStart }: Props) {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-bg px-4 py-10">
       <main className="flex w-full max-w-md flex-col items-center gap-8 text-center">
-        <span className="flex size-24 animate-pop items-center justify-center rounded-[2rem] bg-accent text-on-accent shadow-[0_6px_0_color-mix(in_oklab,var(--color-accent),black_30%)]">
-          <Keyboard size={56} strokeWidth={2.2} aria-hidden="true" />
-        </span>
+        {step === "intro" ? (
+          <MascotMoment moment="welcome" size={120} />
+        ) : (
+          <Mascot mood="happy" size={104} />
+        )}
 
         {step === "intro" ? (
           <>
