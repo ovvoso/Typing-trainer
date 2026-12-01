@@ -16,7 +16,14 @@ import { useTheme } from "../features/settings/useTheme";
 import { clearHeatmap, heatmapTotals } from "../features/keyboard/heatmap";
 import { useSound } from "../features/settings/useSound";
 import { DailyGoalButton, DailyGoalCard } from "../features/goals/DailyGoal";
-import { setGoal, summarize, type GoalMinutes } from "../features/goals/daily";
+import {
+  dayKey,
+  setGoal,
+  summarize,
+  type GoalMinutes,
+} from "../features/goals/daily";
+import { QuestList, QuestsCard, XpBadge } from "../features/rewards/Quests";
+import { questProgress, totalXp } from "../features/rewards/rewards";
 import { findLesson, lessons } from "../features/lessons/catalog";
 import { isUnlocked } from "../features/lessons/progress";
 import { userData, useUserData } from "../features/sync/userData";
@@ -83,6 +90,7 @@ export default function App() {
     lessons: progress,
     daily,
     heatmap: heatmapState,
+    rewards,
   } = useUserData();
   const history = historyState.runs;
   // Carte cumulée de tous les appareils (recalculée seulement si elle change).
@@ -94,6 +102,11 @@ export default function App() {
     () => summarize(daily, dailyNow),
     [daily, dailyNow],
   );
+  const quests = useMemo(
+    () => questProgress(rewards, dayKey(dailyNow)),
+    [rewards, dailyNow],
+  );
+  const xp = useMemo(() => totalXp(rewards), [rewards]);
   const { theme, selectTheme } = useTheme();
   const sound = useSound();
   const account = useAccount();
@@ -197,7 +210,14 @@ export default function App() {
             <Logo compact />
           </span>
           <div className="flex items-center gap-1">
-            <DailyGoalButton {...goalProps} />
+            <DailyGoalButton {...goalProps} badge={<XpBadge xp={xp} />}>
+              <div className="mt-5 flex flex-col gap-4 border-t-2 border-border pt-5">
+                <h2 className="text-lg font-extrabold text-text">
+                  Quêtes du jour
+                </h2>
+                <QuestList quests={quests} />
+              </div>
+            </DailyGoalButton>
             <span className="md:hidden">
               <AccountMenu state={account.state} onSignOut={signOut} />
             </span>
@@ -243,6 +263,7 @@ export default function App() {
                   progress={progress}
                   history={history}
                   streak={dailySummary.streak}
+                  xp={xp}
                 />
               )}
 
@@ -269,6 +290,7 @@ export default function App() {
           {!focused && (
             <aside className="sticky top-10 hidden w-80 shrink-0 flex-col gap-6 self-start xl:flex">
               <DailyGoalCard {...goalProps} />
+              <QuestsCard quests={quests} xp={xp} />
               <AccountPromo state={account.state} />
             </aside>
           )}

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { contrastRatio, DEFAULT_THEME_ID, findTheme, themes } from "./themes";
+import {
+  contrastRatio,
+  DEFAULT_THEME_ID,
+  findTheme,
+  themes,
+  xpInk,
+} from "./themes";
 
 describe("findTheme", () => {
   it("retrouve un thème par son id", () => {
@@ -20,13 +26,16 @@ describe("contrastes des thèmes (WCAG AA)", () => {
     expect(contrastRatio("#777777", "#777777")).toBeCloseTo(1);
   });
 
-  it.each(themes.map((t) => [t.name, t.colors] as const))(
+  it.each(themes.map((t) => [t.name, t.colors, t.scheme] as const))(
     "%s : textes lisibles sur le fond et les cartes",
-    (_name, c) => {
+    (_name, c, scheme) => {
       for (const background of [c.bg, c.surface]) {
         expect(contrastRatio(c.text, background)).toBeGreaterThanOrEqual(AA);
         expect(contrastRatio(c.subtle, background)).toBeGreaterThanOrEqual(AA);
         expect(contrastRatio(c.error, background)).toBeGreaterThanOrEqual(AA);
+        expect(contrastRatio(xpInk(scheme), background)).toBeGreaterThanOrEqual(
+          AA,
+        );
       }
       expect(contrastRatio(c.accentInk, c.bg)).toBeGreaterThanOrEqual(AA);
       expect(contrastRatio(c.onAccent, c.accent)).toBeGreaterThanOrEqual(AA);

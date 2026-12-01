@@ -13,6 +13,8 @@ import {
   Trophy,
 } from "lucide-react";
 import { Button } from "../../shared/ui/Button";
+import { EarnedRewards } from "../rewards/Quests";
+import type { PlayRewards } from "../rewards/rewards";
 import type { KeyStats } from "../typing/engine";
 import { missedKeys } from "../typing/insights";
 import { Kbd } from "../typing/TypingFooter";
@@ -29,6 +31,8 @@ interface Props {
   keyStats: KeyStats;
   /** Série en cours si la leçon vient d'atteindre l'objectif du jour. */
   goalStreak: number | null;
+  /** XP gagnée et quêtes terminées par cette partie. */
+  rewards: PlayRewards;
   hasNext: boolean;
   /** Leçon suivante (ou retour à la carte s'il n'y en a plus). */
   onContinue: () => void;
@@ -135,6 +139,7 @@ export function LessonComplete({
   durationMs,
   keyStats,
   goalStreak,
+  rewards,
   hasNext,
   onContinue,
   onRetry,
@@ -230,6 +235,8 @@ export function LessonComplete({
           delay={1100}
         />
       </div>
+
+      <EarnedRewards rewards={rewards} />
 
       {goalStreak !== null && (
         <p className="flex items-center gap-2 font-extrabold text-streak">
