@@ -101,7 +101,7 @@ export function Welcome({ account, onStart }: Props) {
                 Content de te revoir !
               </h1>
               <p className="text-base text-subtle">
-                Entre ton e-mail : tu recevras un code de connexion, et tes
+                Entre ton e-mail : tu recevras un lien de connexion, et tes
                 leçons, ta série et tes statistiques reviendront aussitôt.
               </p>
             </div>
