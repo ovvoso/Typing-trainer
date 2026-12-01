@@ -8,17 +8,18 @@ interface Props {
 export function Switch({ checked, onChange, label }: Props) {
   return (
     <button
+      type="button"
       role="switch"
       aria-checked={checked}
       aria-label={label}
       onClick={onChange}
-      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-        checked ? "bg-accent" : "bg-muted"
+      className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${
+        checked ? "bg-accent" : "bg-border"
       }`}
     >
       <span
-        className={`absolute top-1 left-1 h-4 w-4 rounded-full bg-bg transition-transform ${
-          checked ? "translate-x-5" : ""
+        className={`absolute top-1 left-1 h-6 w-6 rounded-full shadow transition-transform ${
+          checked ? "translate-x-6 bg-on-accent" : "bg-subtle"
         }`}
       />
     </button>

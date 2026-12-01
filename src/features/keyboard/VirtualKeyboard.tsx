@@ -108,11 +108,11 @@ export const VirtualKeyboard = memo(function VirtualKeyboard({
             ? ` · ${stat.errors}/${stat.attempts} erreurs (${Math.round(rate * 100)}%)`
             : ""
         }`}
-        className={`flex h-10 flex-1 items-center justify-center rounded-md border-b-4 text-sm transition-colors ${
+        className={`flex h-11 flex-1 items-center justify-center rounded-lg border-b-4 font-mono text-base font-bold transition-colors ${
           isNext
-            ? "text-accent ring-2 ring-accent"
+            ? "text-accent-ink ring-2 ring-accent"
             : isDead
-              ? "text-accent ring-1 ring-accent/60"
+              ? "text-accent-ink ring-1 ring-accent/60"
               : "text-subtle"
         }`}
         style={style}
@@ -138,7 +138,7 @@ export const VirtualKeyboard = memo(function VirtualKeyboard({
       <div className="flex justify-center px-32">{renderKey(layout.space)}</div>
 
       <p
-        className="mt-1 h-5 text-center text-sm text-subtle"
+        className="mt-1 h-6 text-center text-sm font-semibold text-subtle"
         aria-live="polite"
       >
         {hint}

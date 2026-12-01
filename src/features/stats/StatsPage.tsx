@@ -1,6 +1,16 @@
 import { Card } from "../../shared/ui/Card";
 import { PageHeader } from "../../shared/ui/PageHeader";
 import { Stat } from "../../shared/ui/Stat";
+import {
+  BookCheck,
+  Crosshair,
+  Flame,
+  Gauge,
+  Keyboard,
+  Target,
+  TrendingUp,
+  Trophy,
+} from "lucide-react";
 import { weakKeys, type Heatmap } from "../keyboard/heatmap";
 import { VirtualKeyboard } from "../keyboard/VirtualKeyboard";
 import type { RunResult } from "./history";
@@ -33,25 +43,56 @@ export function StatsPage({ history, progress, streak, heatmap }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Statistiques"
-        description="Ta progression en entraînement libre et dans les leçons."
-      />
+      <PageHeader title="Statistiques" />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <StatTile label="record" value={`${best} wpm`} highlight />
-        <StatTile label="vitesse moyenne" value={`${avgWpm} wpm`} />
-        <StatTile label="précision moyenne" value={`${avgAcc}%`} />
-        <StatTile label="parties" value={count} />
-        <StatTile
-          label="leçons validées"
-          value={`${passed}/${lessons.length}`}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <Stat
+          icon={<Trophy size={28} aria-hidden="true" className="text-streak" />}
+          label="record"
+          value={`${best} mpm`}
         />
-        <StatTile label="série" value={`🔥 ${streak} j`} />
+        <Stat
+          icon={<Gauge size={28} aria-hidden="true" className="text-info" />}
+          label="vitesse moyenne"
+          value={`${avgWpm} mpm`}
+        />
+        <Stat
+          icon={
+            <Target size={28} aria-hidden="true" className="text-success" />
+          }
+          label="précision moyenne"
+          value={`${avgAcc} %`}
+        />
+        <Stat
+          icon={
+            <Keyboard size={28} aria-hidden="true" className="text-purple" />
+          }
+          label="parties"
+          value={count}
+        />
+        <Stat
+          icon={
+            <BookCheck size={28} aria-hidden="true" className="text-pink" />
+          }
+          label="leçons validées"
+          value={`${passed} / ${lessons.length}`}
+        />
+        <Stat
+          icon={
+            <Flame
+              size={28}
+              aria-hidden="true"
+              className={streak > 0 ? "fill-streak text-streak" : "text-subtle"}
+            />
+          }
+          label="jours de série"
+          value={streak}
+        />
       </div>
 
       <Card
         title="Progression"
+        icon={<TrendingUp size={22} aria-hidden="true" className="text-info" />}
         description="Vitesse de tes 50 dernières parties en entraînement libre."
       >
         {count >= 2 ? (
@@ -65,11 +106,14 @@ export function StatsPage({ history, progress, streak, heatmap }: Props) {
 
       <Card
         title="Carte des erreurs"
+        icon={<Crosshair size={22} aria-hidden="true" className="text-error" />}
         description={
           weak.length > 0 ? (
             <>
-              Plus une touche est rouge, plus tu la rates. Touches à travailler
-              : <span className="text-accent">{weak.join(" · ")}</span>
+              Plus une touche est rouge, plus tu la rates. À travailler :{" "}
+              <span className="font-mono font-bold text-accent-ink">
+                {weak.join(" · ")}
+              </span>
             </>
           ) : (
             "Plus une touche est rouge, plus tu la rates. Joue quelques parties pour la remplir."
@@ -78,22 +122,6 @@ export function StatsPage({ history, progress, streak, heatmap }: Props) {
       >
         <VirtualKeyboard nextChar={null} heatmap={heatmap} />
       </Card>
-    </div>
-  );
-}
-
-function StatTile({
-  label,
-  value,
-  highlight,
-}: {
-  label: string;
-  value: string | number;
-  highlight?: boolean;
-}) {
-  return (
-    <div className="rounded-xl bg-surface p-4">
-      <Stat label={label} value={value} highlight={highlight} />
     </div>
   );
 }
@@ -120,7 +148,7 @@ function HistoryChart({ history }: { history: RunResult[] }) {
         viewBox={`0 0 ${W} ${H}`}
         className="w-full"
         role="img"
-        aria-label="Progression du WPM par partie"
+        aria-label="Vitesse en mots par minute, partie après partie"
       >
         {yTicks.map((t) => (
           <g key={t}>
@@ -129,8 +157,7 @@ function HistoryChart({ history }: { history: RunResult[] }) {
               x2={W - PAD.right}
               y1={y(t)}
               y2={y(t)}
-              stroke="var(--color-muted)"
-              strokeOpacity={0.5}
+              stroke="var(--color-border)"
             />
             <text
               x={PAD.left - 8}
@@ -168,7 +195,7 @@ function HistoryChart({ history }: { history: RunResult[] }) {
           points={line}
           fill="none"
           stroke="var(--color-accent)"
-          strokeWidth={2}
+          strokeWidth={3}
           strokeLinejoin="round"
           strokeLinecap="round"
         />
@@ -177,7 +204,7 @@ function HistoryChart({ history }: { history: RunResult[] }) {
             key={i}
             cx={x(i)}
             cy={y(r.wpm)}
-            r={2.5}
+            r={3.5}
             fill="var(--color-accent)"
           />
         ))}

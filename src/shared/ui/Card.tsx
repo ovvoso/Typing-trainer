@@ -2,21 +2,42 @@ import type { ReactNode } from "react";
 
 interface Props {
   title?: string;
+  /** Icône affichée avant le titre (décorative). */
+  icon?: ReactNode;
   description?: ReactNode;
+  /** Contenu aligné à droite du titre (action, valeur). */
+  aside?: ReactNode;
   children: ReactNode;
   className?: string;
 }
 
-/** Bloc de contenu sur fond `surface`, avec un titre facultatif. */
-export function Card({ title, description, children, className = "" }: Props) {
+/** Bloc de contenu bordé, avec un titre facultatif. */
+export function Card({
+  title,
+  icon,
+  description,
+  aside,
+  children,
+  className = "",
+}: Props) {
   return (
     <section
-      className={`flex flex-col gap-4 rounded-xl bg-surface p-5 ${className}`}
+      className={`flex flex-col gap-4 rounded-3xl border-2 border-border bg-surface p-5 sm:p-6 ${className}`}
     >
       {(title ?? description) && (
-        <div className="flex flex-col gap-1">
-          {title && <h2 className="text-base text-text">{title}</h2>}
-          {description && <p className="text-xs text-subtle">{description}</p>}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            {title && (
+              <h2 className="flex items-center gap-2 text-lg font-extrabold text-text">
+                {icon}
+                {title}
+              </h2>
+            )}
+            {description && (
+              <p className="text-sm text-subtle">{description}</p>
+            )}
+          </div>
+          {aside}
         </div>
       )}
       {children}

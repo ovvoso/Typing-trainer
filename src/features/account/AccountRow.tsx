@@ -1,7 +1,11 @@
 import { useState, type FormEvent } from "react";
-import { Card } from "../../shared/ui/Card";
+import { CloudOff, LogOut, Mail, UserRound } from "lucide-react";
+import { Button } from "../../shared/ui/Button";
+import { IconTile } from "../../shared/ui/IconTile";
+import { ListRow } from "../../shared/ui/List";
 import { isEmail, isOtpCode } from "./config";
 import type { AccountState } from "./useAccount";
+import { Avatar } from "./AccountChip";
 import { SyncStatusLine } from "../sync/SyncStatusLine";
 
 interface Props {
@@ -12,55 +16,69 @@ interface Props {
 }
 
 const INPUT =
-  "rounded-md bg-bg px-3 py-2 text-sm text-text ring-1 ring-muted outline-none placeholder:text-subtle focus:ring-accent";
-const PRIMARY =
-  "rounded-md bg-accent px-4 py-2 text-sm text-bg transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60";
+  "min-h-12 rounded-2xl border-2 border-border bg-bg px-4 text-base text-text outline-none placeholder:text-subtle focus:border-accent";
 
-/** Connexion par e-mail et code à usage unique, sans mot de passe. */
-export function AccountCard({ state, sendCode, verifyCode, signOut }: Props) {
+/** Ligne « Compte » des réglages : connexion par e-mail, sans mot de passe. */
+export function AccountRow({ state, sendCode, verifyCode, signOut }: Props) {
+  if (state.status === "disabled") {
+    return (
+      <ListRow
+        icon={
+          <IconTile color="bg-muted">
+            <CloudOff size={22} />
+          </IconTile>
+        }
+        title="Compte"
+        detail="Bientôt disponible."
+      />
+    );
+  }
+  if (state.status === "signedIn") {
+    return (
+      <ListRow
+        icon={<Avatar email={state.email} />}
+        title={state.email}
+        detail={<SyncStatusLine />}
+        control={
+          <Button
+            variant="secondary"
+            onClick={() => {
+              void signOut();
+            }}
+            aria-label="Se déconnecter"
+            icon={<LogOut size={18} aria-hidden="true" />}
+          >
+            <span className="hidden sm:inline">Déconnexion</span>
+          </Button>
+        }
+      />
+    );
+  }
   return (
-    <Card
-      title="Compte"
-      description="Connecte-toi pour retrouver ta progression sur tous tes appareils. Sans compte, tout reste enregistré sur cet appareil."
+    <ListRow
+      icon={
+        <IconTile color="bg-info">
+          <UserRound size={22} />
+        </IconTile>
+      }
+      title="Ton compte"
+      detail={
+        state.status === "loading"
+          ? "Chargement…"
+          : "Retrouve tes progrès sur tous tes appareils."
+      }
     >
-      {state.status === "disabled" && (
-        <p className="text-sm text-subtle">
-          Les comptes ne sont pas encore disponibles dans cette version.
-        </p>
-      )}
-      {state.status === "loading" && (
-        <p className="text-sm text-subtle">Chargement du compte…</p>
-      )}
       {state.status === "signedOut" && (
         <>
           {state.error && (
-            <p role="alert" className="text-sm text-error">
+            <p role="alert" className="text-sm font-semibold text-error">
               {state.error}
             </p>
           )}
           <SignInForm sendCode={sendCode} verifyCode={verifyCode} />
         </>
       )}
-      {state.status === "signedIn" && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <p className="text-sm text-subtle">
-              Connecté en tant que{" "}
-              <span className="text-text">{state.email}</span>
-            </p>
-            <SyncStatusLine />
-          </div>
-          <button
-            onClick={() => {
-              void signOut();
-            }}
-            className="rounded-md px-3 py-1.5 text-sm text-subtle ring-1 ring-muted transition-colors hover:text-text"
-          >
-            Se déconnecter
-          </button>
-        </div>
-      )}
-    </Card>
+    </ListRow>
   );
 }
 
@@ -109,7 +127,7 @@ function SignInForm({
             void submitEmail(e);
           }}
           noValidate
-          className="flex flex-wrap gap-2"
+          className="flex flex-wrap gap-3"
         >
           <label htmlFor="account-email" className="sr-only">
             Adresse e-mail
@@ -125,24 +143,26 @@ function SignInForm({
             }}
             className={`${INPUT} min-w-56 flex-1`}
           />
-          <button type="submit" disabled={busy} className={PRIMARY}>
-            {busy ? "Envoi…" : "Recevoir un e-mail"}
-          </button>
+          <Button
+            type="submit"
+            disabled={busy}
+            icon={<Mail size={18} aria-hidden="true" />}
+          >
+            {busy ? "Envoi…" : "Recevoir un lien"}
+          </Button>
         </form>
       ) : (
         <form
           onSubmit={(e) => {
             void submitCode(e);
           }}
-          className="flex flex-col gap-2"
+          className="flex flex-col gap-3"
         >
           <p className="text-sm text-subtle">
-            E-mail envoyé à <span className="text-text">{email}</span> (il peut
-            mettre une minute à arriver, pense aux indésirables). Clique sur le
-            lien qu'il contient depuis cet appareil, ou entre le code s'il y en
-            a un.
+            E-mail envoyé à <span className="font-bold text-text">{email}</span>
+            . Ouvre le lien sur cet appareil, ou entre le code reçu.
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             <label htmlFor="account-code" className="sr-only">
               Code reçu par e-mail
             </label>
@@ -156,27 +176,26 @@ function SignInForm({
               onChange={(e) => {
                 setCode(e.target.value.replace(/\D/g, ""));
               }}
-              className={`${INPUT} w-40 tracking-widest`}
+              className={`${INPUT} w-40 font-mono tracking-widest`}
             />
-            <button type="submit" disabled={busy} className={PRIMARY}>
+            <Button type="submit" disabled={busy}>
               {busy ? "Vérification…" : "Se connecter"}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="ghost"
               onClick={() => {
                 setStep("email");
                 setCode("");
                 setError(null);
               }}
-              className="rounded-md px-3 py-2 text-sm text-subtle transition-colors hover:text-text"
             >
               Changer d'adresse
-            </button>
+            </Button>
           </div>
         </form>
       )}
       {error && (
-        <p role="alert" className="text-sm text-error">
+        <p role="alert" className="text-sm font-semibold text-error">
           {error}
         </p>
       )}

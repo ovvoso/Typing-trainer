@@ -1,7 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Header } from "./Header";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { BottomNav, Logo, Sidebar } from "./Navigation";
+import { Button } from "../shared/ui/Button";
+import { X } from "lucide-react";
 import { UpdateToast } from "../features/pwa/UpdateToast";
-import { AccountChip } from "../features/account/AccountChip";
+import { AccountChip, AccountPromo } from "../features/account/AccountChip";
 import { useAccount } from "../features/account/useAccount";
 import { useRoute } from "./routes";
 import {
@@ -19,7 +28,6 @@ import {
 import { TypingView } from "../features/typing/TypingView";
 import { Toolbar } from "../features/typing/Toolbar";
 import { Results } from "../features/typing/Results";
-import { LessonList } from "../features/lessons/LessonList";
 import {
   bestWpm,
   clearHistory,
@@ -27,8 +35,6 @@ import {
   compareRun,
   type RunComparison,
 } from "../features/stats/history";
-import { StatsPage } from "../features/stats/StatsPage";
-import { SettingsPage } from "../features/settings/SettingsPage";
 import { useTheme } from "../features/settings/useTheme";
 import { VirtualKeyboard } from "../features/keyboard/VirtualKeyboard";
 import {
@@ -38,7 +44,7 @@ import {
   weakKeys,
 } from "../features/keyboard/heatmap";
 import { useSound } from "../features/settings/useSound";
-import { DailyGoal } from "../features/goals/DailyGoal";
+import { DailyGoalButton, DailyGoalCard } from "../features/goals/DailyGoal";
 import {
   addPractice,
   setGoal,
@@ -55,6 +61,24 @@ import { userData, useUserData } from "../features/sync/userData";
 import { useSync } from "../features/sync/useSync";
 
 const LESSON_WORDS = 25;
+
+// Pages chargées à la demande : le premier écran (entraînement) reste léger.
+// Elles sont préchargées par le service worker pour le hors-ligne.
+const LessonList = lazy(() =>
+  import("../features/lessons/LessonList").then((m) => ({
+    default: m.LessonList,
+  })),
+);
+const StatsPage = lazy(() =>
+  import("../features/stats/StatsPage").then((m) => ({
+    default: m.StatsPage,
+  })),
+);
+const SettingsPage = lazy(() =>
+  import("../features/settings/SettingsPage").then((m) => ({
+    default: m.SettingsPage,
+  })),
+);
 
 /** Réglages de l'entraînement libre (la leçon active est gérée à part). */
 type PracticeConfig = Omit<EngineConfig, "lesson" | "focus" | "session"> & {
@@ -281,18 +305,21 @@ export default function App() {
       : null;
 
   const typingHeader = activeLesson ? (
-    <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3">
-      <button
+    <div className="flex w-full items-center gap-3">
+      <Button
+        variant="ghost"
         onClick={closeLesson}
-        className="text-sm text-subtle transition-colors hover:text-text"
-      >
-        ← toutes les leçons
-      </button>
-      <div className="flex flex-col items-end">
-        <span className="text-xs text-subtle">
-          leçon {lessonIndex + 1}/{lessons.length}
+        aria-label="Retour aux leçons"
+        className="!px-2"
+        icon={<X size={26} aria-hidden="true" />}
+      />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="text-sm font-bold text-subtle">
+          Leçon {lessonIndex + 1} sur {lessons.length}
         </span>
-        <span className="text-text">{activeLesson.name}</span>
+        <span className="truncate text-lg font-extrabold text-text">
+          {activeLesson.name}
+        </span>
       </div>
     </div>
   ) : (
@@ -317,151 +344,188 @@ export default function App() {
     !activeLesson && config.weakKeys ? (
       Object.keys(focusKeys).length > 0 ? (
         <>
-          touches ciblées :{" "}
-          <span className="text-accent">
+          Touches ciblées :{" "}
+          <span className="font-mono font-bold text-accent-ink">
             {Object.keys(focusKeys).join(" · ")}
           </span>
         </>
       ) : (
-        "joue quelques parties pour repérer tes touches faibles"
+        "Joue quelques parties pour repérer tes touches faibles."
       )
     ) : null;
 
+  const goalProps = {
+    summary: dailySummary,
+    goalMinutes: daily.goalMinutes,
+    onSetGoal: changeGoal,
+  };
+  // Colonne de droite sur grand écran, hors frappe (qui garde toute la place).
+  const showRail = !typingVisible;
+
   return (
-    <div className="mx-auto flex min-h-full max-w-5xl flex-col gap-8 px-4 py-6 sm:px-6 sm:py-8">
-      <Header
+    <div className="flex min-h-full">
+      <Sidebar
         route={route}
-        aside={
-          <div className="flex items-center gap-2">
-            <DailyGoal
-              summary={dailySummary}
-              goalMinutes={daily.goalMinutes}
-              onSetGoal={changeGoal}
-            />
-            <AccountChip state={account.state} />
-          </div>
-        }
+        footer={<AccountChip state={account.state} expanded />}
       />
 
-      <main
-        className={`flex flex-1 flex-col gap-8 ${typingVisible ? "justify-center" : ""}`}
-      >
-        {route === "lessons" && !activeLesson && (
-          <LessonList progress={progress} onSelect={setActiveLesson} />
-        )}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Barre du haut : série, objectif et compte (petits écrans, et
+            pendant la frappe). */}
+        <header
+          className={`sticky top-0 z-20 flex items-center justify-between gap-3 border-b-2 border-border bg-bg/95 px-4 py-2 backdrop-blur sm:px-6 ${showRail ? "xl:hidden" : ""}`}
+        >
+          <span className="md:invisible">
+            <Logo compact />
+          </span>
+          <div className="flex items-center gap-1">
+            <DailyGoalButton {...goalProps} />
+            <span className="md:hidden">
+              <AccountChip state={account.state} />
+            </span>
+          </div>
+        </header>
 
-        {route === "stats" && (
-          <StatsPage
-            history={history}
-            progress={progress}
-            streak={dailySummary.streak}
-            heatmap={heatmap}
-          />
-        )}
+        <div className="mx-auto flex w-full max-w-6xl flex-1 gap-10 px-4 py-6 sm:px-8 lg:py-10">
+          <main
+            className={`flex min-w-0 flex-1 flex-col gap-8 ${typingVisible ? "justify-center" : ""}`}
+          >
+            <Suspense fallback={null}>
+              {route === "lessons" && !activeLesson && (
+                <LessonList progress={progress} onSelect={setActiveLesson} />
+              )}
 
-        {route === "settings" && (
-          <SettingsPage
-            account={account}
-            theme={theme}
-            onSelectTheme={selectTheme}
-            sound={sound.enabled}
-            onToggleSound={sound.toggle}
-            goalMinutes={daily.goalMinutes}
-            onSetGoal={changeGoal}
-            hasHistory={history.length > 0}
-            onResetHistory={() => {
-              userData.set({ history: clearHistory(Date.now()) });
-            }}
-            hasHeatmap={Object.keys(heatmap).length > 0}
-            onResetHeatmap={resetHeatmap}
-          />
-        )}
+              {route === "stats" && (
+                <StatsPage
+                  history={history}
+                  progress={progress}
+                  streak={dailySummary.streak}
+                  heatmap={heatmap}
+                />
+              )}
 
-        {typingVisible && status !== "finished" && (
-          <TypingView
-            header={typingHeader}
-            note={weakKeysNote}
-            status={status}
-            live={
-              engineConfig.mode === "time"
-                ? Math.ceil(timeLeft)
-                : `${stats.wpm} wpm`
-            }
-            target={target}
-            input={input}
-          />
-        )}
+              {route === "settings" && (
+                <SettingsPage
+                  account={account}
+                  theme={theme}
+                  onSelectTheme={selectTheme}
+                  sound={sound.enabled}
+                  onToggleSound={sound.toggle}
+                  goalMinutes={daily.goalMinutes}
+                  onSetGoal={changeGoal}
+                  hasHistory={history.length > 0}
+                  onResetHistory={() => {
+                    userData.set({ history: clearHistory(Date.now()) });
+                  }}
+                  hasHeatmap={Object.keys(heatmap).length > 0}
+                  onResetHeatmap={resetHeatmap}
+                />
+              )}
+            </Suspense>
 
-        {typingVisible && status === "finished" && (
-          <div className="flex flex-col gap-6">
-            <Results
-              stats={stats}
-              samples={samples}
-              mode={engineConfig.mode}
-              amount={engineConfig.amount}
-              best={best}
-              comparison={comparison}
-              keyStats={keyStats}
-              goalReachedStreak={goalReachedStreak}
-              onRestart={reset}
-            />
+            {typingVisible && status !== "finished" && (
+              <TypingView
+                header={typingHeader}
+                note={weakKeysNote}
+                status={status}
+                live={
+                  engineConfig.mode === "time"
+                    ? Math.ceil(timeLeft)
+                    : `${stats.wpm} mpm`
+                }
+                target={target}
+                input={input}
+              />
+            )}
 
-            {activeLesson && (
-              <div className="flex flex-col gap-3 rounded-xl bg-surface p-4">
-                <span className={lessonPassed ? "text-accent" : "text-error"}>
-                  {lessonPassed
-                    ? "Leçon validée !"
-                    : `Précision ${stats.accuracy}% — il faut ${PASS_ACCURACY}% pour valider`}
-                </span>
-                <div className="flex gap-3 text-sm">
-                  <button
-                    onClick={closeLesson}
-                    className="rounded px-3 py-1.5 text-subtle transition-colors hover:text-text"
+            {typingVisible && status === "finished" && (
+              <div className="flex flex-col gap-6">
+                <Results
+                  stats={stats}
+                  samples={samples}
+                  mode={engineConfig.mode}
+                  amount={engineConfig.amount}
+                  best={best}
+                  comparison={comparison}
+                  keyStats={keyStats}
+                  goalReachedStreak={goalReachedStreak}
+                  onRestart={reset}
+                />
+
+                {activeLesson && (
+                  <div
+                    className={`flex flex-col gap-4 rounded-3xl border-2 p-5 sm:flex-row sm:items-center sm:justify-between ${
+                      lessonPassed
+                        ? "border-success/50 bg-success/10"
+                        : "border-error/50 bg-error/10"
+                    }`}
                   >
-                    ← toutes les leçons
-                  </button>
-                  {upcoming && (
-                    <button
-                      onClick={() => {
-                        setActiveLesson(upcoming);
-                      }}
-                      disabled={!lessonPassed}
-                      className={`rounded px-3 py-1.5 transition-colors ${
-                        lessonPassed
-                          ? "text-accent hover:text-text"
-                          : "cursor-not-allowed text-muted"
-                      }`}
+                    <span
+                      className={`text-lg font-extrabold ${lessonPassed ? "text-success" : "text-error"}`}
                     >
-                      leçon suivante →
-                    </button>
-                  )}
-                </div>
+                      {lessonPassed
+                        ? "Leçon validée !"
+                        : `Précision de ${stats.accuracy} % : il faut ${PASS_ACCURACY} % pour valider.`}
+                    </span>
+                    <div className="flex flex-wrap gap-3">
+                      <Button variant="secondary" onClick={closeLesson}>
+                        Toutes les leçons
+                      </Button>
+                      {upcoming && lessonPassed && (
+                        <Button
+                          onClick={() => {
+                            setActiveLesson(upcoming);
+                          }}
+                        >
+                          Leçon suivante
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
-          </div>
-        )}
-      </main>
 
-      {typingVisible && (
-        <>
-          {/* Clavier virtuel : prochaine touche, doigt et carte des erreurs
-              (masqué sur petit écran, où il ne tient pas en largeur). */}
-          <div className="hidden sm:block">
-            <VirtualKeyboard nextChar={nextChar} heatmap={heatmap} />
-          </div>
+            {typingVisible && status !== "finished" && (
+              <>
+                {/* Clavier virtuel : prochaine touche, doigt et carte des
+                    erreurs (masqué sur petit écran, où il ne tient pas). */}
+                <div className="hidden sm:block">
+                  <VirtualKeyboard nextChar={nextChar} heatmap={heatmap} />
+                </div>
 
-          <footer className="flex justify-center gap-6 text-xs text-muted">
-            <span>
-              <kbd className="text-subtle">Tab</kbd> recommencer
-            </span>
-            <span>
-              <kbd className="text-subtle">Backspace</kbd> corriger
-            </span>
-          </footer>
-        </>
-      )}
+                <p className="hidden justify-center gap-6 text-sm text-subtle sm:flex">
+                  <span>
+                    <Kbd>Tab</Kbd> recommencer
+                  </span>
+                  <span>
+                    <Kbd>Retour</Kbd> corriger
+                  </span>
+                </p>
+              </>
+            )}
+          </main>
+
+          {showRail && (
+            <aside className="sticky top-10 hidden w-80 shrink-0 flex-col gap-6 self-start xl:flex">
+              <DailyGoalCard {...goalProps} />
+              <AccountPromo state={account.state} />
+            </aside>
+          )}
+        </div>
+
+        <BottomNav route={route} />
+      </div>
 
       <UpdateToast />
     </div>
+  );
+}
+
+function Kbd({ children }: { children: string }) {
+  return (
+    <kbd className="rounded-lg border-2 border-b-4 border-border px-1.5 py-0.5 font-mono text-xs font-bold text-text">
+      {children}
+    </kbd>
   );
 }

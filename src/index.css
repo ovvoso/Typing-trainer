@@ -1,14 +1,32 @@
 @import "tailwindcss";
+/* Polices auto-hébergées (fontsource) : aucune requête vers un service tiers,
+   et disponibles hors ligne. */
+@import "@fontsource-variable/nunito/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
 
+/*
+ * Jetons du design system. Les couleurs de thème sont redéfinies par
+ * `useTheme` (variables CSS) ; les autres sont communes à tous les thèmes.
+ */
 @theme {
-  --color-bg: #0f1114;
-  --color-surface: #1a1d21;
-  --color-text: #d1d0c5;
-  --color-muted: #4b4f54;
-  --color-subtle: #646669;
-  --color-accent: #e2b714;
-  --color-error: #ca4754;
-  --color-error-extra: #7e2a33;
+  --color-bg: #131c22;
+  --color-surface: #1b262d;
+  --color-border: #2f3f49;
+  --color-text: #eef4f7;
+  --color-muted: #4a5c67;
+  --color-subtle: #9aabb5;
+  --color-accent: #ffc21a;
+  --color-accent-ink: #ffc21a;
+  --color-on-accent: #2b1d00;
+  --color-error: #ff6b6b;
+  --color-error-extra: #5c2a2e;
+
+  /* Couleurs fonctionnelles (icônes, jauges), identiques pour tous les thèmes. */
+  --color-success: #58cc02;
+  --color-info: #1cb0f6;
+  --color-streak: #ff9600;
+  --color-purple: #ce82ff;
+  --color-pink: #ff86d0;
 
   /* Couleurs des doigts sur le clavier virtuel (communes à tous les thèmes). */
   --color-finger-pinky: #a78bfa;
@@ -17,9 +35,30 @@
   --color-finger-index: #f59e0b;
   --color-finger-thumb: #94a3b8;
 
+  --font-sans:
+    "Nunito Variable", "Nunito", ui-rounded, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
   --font-mono:
-    "JetBrains Mono", ui-monospace, "SFMono-Regular", "Menlo", "Consolas",
-    monospace;
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular",
+    "Menlo", "Consolas", monospace;
+}
+
+/*
+ * Bouton « en relief » : une ombre pleine sous le bouton, qui s'enfonce au
+ * clic. `--press` règle la couleur de l'ombre.
+ */
+@utility press {
+  box-shadow: 0 4px 0
+    var(--press, color-mix(in oklab, var(--color-border), black 20%));
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out,
+    background-color 150ms,
+    filter 150ms;
+  &:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 transparent;
+  }
 }
 
 @layer base {
@@ -37,13 +76,32 @@
     margin: 0;
     background-color: var(--color-bg);
     color: var(--color-text);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Anneau de focus visible au clavier, sur tous les éléments interactifs. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 
   ::selection {
     background: var(--color-accent);
-    color: var(--color-bg);
+    color: var(--color-on-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+    }
   }
 }
 

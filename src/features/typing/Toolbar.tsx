@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Clock, Crosshair, Hash, Quote, WholeWord } from "lucide-react";
+import { Segmented } from "../../shared/ui/Segmented";
 import type { Mode } from "./engine";
 import type { Lang } from "./generate";
 
@@ -39,106 +41,123 @@ export function Toolbar({
   const options = mode === "time" ? TIME_OPTIONS : WORD_OPTIONS;
 
   return (
-    <div className="flex max-w-full flex-wrap items-end justify-center gap-x-5 gap-y-3 rounded-xl bg-surface px-4 py-3 text-sm">
-      <Group label="langue">
-        <Segment
-          active={lang === "fr"}
-          onClick={() => {
-            onSetLang("fr");
-          }}
-          label="fr"
-        />
-        <Segment
-          active={lang === "en"}
-          onClick={() => {
-            onSetLang("en");
-          }}
-          label="en"
-        />
-      </Group>
-
-      <Group label="options">
-        <Segment
+    <div className="flex w-full flex-col gap-3 rounded-3xl border-2 border-border bg-surface p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
+      <Segmented
+        label="Mode"
+        value={mode}
+        onChange={(next) => {
+          onChange(next, next === "time" ? 30 : 25);
+        }}
+        options={[
+          {
+            value: "time",
+            label: (
+              <>
+                <Clock size={18} aria-hidden="true" /> Temps
+              </>
+            ),
+          },
+          {
+            value: "words",
+            label: (
+              <>
+                <WholeWord size={18} aria-hidden="true" /> Mots
+              </>
+            ),
+          },
+        ]}
+      />
+      <Segmented
+        label={mode === "time" ? "Durée en secondes" : "Nombre de mots"}
+        value={amount}
+        onChange={(next) => {
+          onChange(mode, next);
+        }}
+        options={options.map((opt) => ({
+          value: opt,
+          label: mode === "time" ? `${opt}s` : String(opt),
+        }))}
+      />
+      <Segmented
+        label="Langue"
+        value={lang}
+        onChange={onSetLang}
+        options={[
+          { value: "fr", label: "FR", ariaLabel: "Français" },
+          { value: "en", label: "EN", ariaLabel: "Anglais" },
+        ]}
+      />
+      <div
+        role="group"
+        aria-label="Options"
+        className="flex flex-wrap justify-center gap-2"
+      >
+        <Toggle
           active={punctuation}
           onClick={onTogglePunctuation}
-          label="ponctuation"
+          icon={<Quote size={18} aria-hidden="true" />}
+          label="Ponctuation"
         />
         {lang === "fr" && (
-          <Segment active={accents} onClick={onToggleAccents} label="accents" />
+          <Toggle
+            active={accents}
+            onClick={onToggleAccents}
+            icon={
+              <span
+                aria-hidden="true"
+                className="w-[18px] text-center font-black"
+              >
+                é
+              </span>
+            }
+            label="Accents"
+          />
         )}
-        <Segment active={numbers} onClick={onToggleNumbers} label="chiffres" />
-        <Segment
+        <Toggle
+          active={numbers}
+          onClick={onToggleNumbers}
+          icon={<Hash size={18} aria-hidden="true" />}
+          label="Chiffres"
+        />
+        <Toggle
           active={weakKeys}
           onClick={onToggleWeakKeys}
-          label="touches faibles"
-          title="Choisit plus souvent des mots avec les touches que tu rates le plus"
+          icon={<Crosshair size={18} aria-hidden="true" />}
+          label="Touches faibles"
+          title="Choisit plus souvent les touches que tu rates le plus"
         />
-      </Group>
-
-      <Group label="mode">
-        <Segment
-          active={mode === "time"}
-          onClick={() => {
-            onChange("time", 30);
-          }}
-          label="temps"
-        />
-        <Segment
-          active={mode === "words"}
-          onClick={() => {
-            onChange("words", 25);
-          }}
-          label="mots"
-        />
-      </Group>
-
-      <Group label={mode === "time" ? "secondes" : "mots"}>
-        {options.map((opt) => (
-          <Segment
-            key={opt}
-            active={amount === opt}
-            onClick={() => {
-              onChange(mode, opt);
-            }}
-            label={String(opt)}
-          />
-        ))}
-      </Group>
+      </div>
     </div>
   );
 }
 
-function Group({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-col gap-1">
-      <span className="px-2 text-[11px] tracking-wide text-subtle uppercase">
-        {label}
-      </span>
-      <div className="flex flex-wrap items-center gap-0.5">{children}</div>
-    </div>
-  );
-}
-
-function Segment({
+/** Option activable (bouton à bascule). */
+function Toggle({
   active,
   onClick,
+  icon,
   label,
   title,
 }: {
   active: boolean;
   onClick: () => void;
+  icon: ReactNode;
   label: string;
   title?: string;
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      title={title}
+      title={title ?? label}
       aria-pressed={active}
-      className={`whitespace-nowrap rounded px-2 py-1 transition-colors ${
-        active ? "text-accent" : "text-subtle hover:text-text"
+      className={`flex min-h-10 items-center gap-1.5 rounded-xl border-2 px-3 text-sm font-bold whitespace-nowrap transition-colors ${
+        active
+          ? "border-accent/60 bg-accent/10 text-accent-ink"
+          : "border-border text-subtle hover:text-text"
       }`}
     >
+      {icon}
       {label}
     </button>
   );

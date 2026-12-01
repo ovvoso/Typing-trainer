@@ -31,11 +31,11 @@ export function SyncStatusLine() {
   if (text === null) return null;
   const warn = status.phase === "error" || status.phase === "outdated";
   return (
-    <p
+    <span
       role="status"
-      className={`text-xs ${warn ? "text-error" : "text-subtle"}`}
+      className={`text-sm ${warn ? "font-semibold text-error" : "text-subtle"}`}
     >
       {text}
-    </p>
+    </span>
   );
 }

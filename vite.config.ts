@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-const THEME_COLOR = "#0f1114";
+const THEME_COLOR = "#131c22";
 
 export default defineConfig({
   plugins: [
@@ -42,7 +42,13 @@ export default defineConfig({
       workbox: {
         // Tout le nécessaire est mis en cache à l'installation : l'app
         // fonctionne ensuite sans connexion.
-        globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
+        globPatterns: [
+          "**/*.{js,css,html,svg,png,ico}",
+          // Polices : seulement les alphabets latins (les autres ne sont
+          // téléchargées que si une page en a besoin).
+          "**/*-latin-wght-normal-*.woff2",
+          "**/*-latin-ext-wght-normal-*.woff2",
+        ],
         // La bibliothèque des comptes n'est pas préchargée : elle n'est
         // téléchargée (puis gardée en cache) qu'à la première connexion.
         globIgnores: ["**/supabase-*.js"],
