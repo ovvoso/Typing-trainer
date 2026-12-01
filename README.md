@@ -53,14 +53,22 @@ Les icônes de `public/` ont été générées depuis `public/icon.svg` avec
 
 ## Comptes (facultatif)
 
-La connexion utilise [Supabase Auth](https://supabase.com/docs/guides/auth)
-par e-mail, sans mot de passe. L'e-mail contient soit un lien de connexion
-(modèles par défaut de Supabase, flux implicite : le lien marche aussi ouvert
-dans une autre fenêtre ou un autre navigateur), soit un code à saisir (modèles
-personnalisés, qui demandent un SMTP personnalisé) : l'app gère les deux. Les
-adresses de l'app (production, aperçus, `http://localhost:5173`) doivent être
-déclarées dans Authentication → URL Configuration → Redirect URLs. Sans configuration, les comptes sont désactivés et
-l'app fonctionne sur l'appareil seul.
+Les comptes utilisent [Supabase Auth](https://supabase.com/docs/guides/auth)
+par e-mail et mot de passe (8 caractères au moins, lettres et chiffres) :
+inscription avec confirmation de l'adresse, connexion, mot de passe oublié
+(lien de réinitialisation), changement depuis le profil. Les liens des e-mails
+utilisent le flux implicite : ils marchent aussi ouverts dans une autre fenêtre
+ou un autre navigateur.
+
+Dans le tableau de bord Supabase :
+
+- Authentication → Sign In / Providers → Email : laisser « Confirm email »
+  activé, et régler la longueur minimale du mot de passe à 8.
+- Authentication → URL Configuration : Site URL de production, et les adresses
+  de l'app (production, aperçus, `http://localhost:5173`) dans Redirect URLs.
+
+Sans configuration, les comptes sont désactivés et l'app fonctionne sur
+l'appareil seul.
 
 Copier `.env.example` en `.env` et renseigner :
 
@@ -128,7 +136,7 @@ src/
     session/            enregistrement d'une partie terminée (carte des touches, objectif du jour)
     stats/              historique des parties, page de statistiques
     keyboard/           clavier virtuel et heatmap des erreurs
-    account/            compte et profil : connexion par code e-mail, photo, nom, suppression (Supabase, chargé à la demande)
+    account/            compte et profil : e-mail et mot de passe, photo, nom, suppression (Supabase, chargé à la demande)
     onboarding/         écran d'accueil de la première visite
     sync/               données de progression partagées et synchronisation avec le compte
     goals/              objectif du jour et série de jours

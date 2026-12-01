@@ -7,6 +7,7 @@ import {
   loadClient,
   readAuthCallback,
 } from "./client";
+import { explainAuthError, type AuthResult } from "./auth";
 import { cleanName, profileFromUser, type Profile } from "./profile";
 
 export type AccountState =
@@ -31,32 +32,29 @@ function initialState(): AccountState {
   return needsClient() ? { status: "loading" } : { status: "signedOut" };
 }
 
-/** Message d'erreur lisible pour l'utilisateur. */
-function explain(error: unknown): string {
-  if (!navigator.onLine) return "Pas de connexion internet.";
-  const message = error instanceof Error ? error.message : "";
-  if (/code verifier|code_verifier/i.test(message)) {
-    return "Ouvre le lien dans le navigateur où tu as demandé la connexion.";
-  }
-  if (/expired|invalid/i.test(message)) {
-    return "Code ou lien incorrect ou expiré. Demande un nouvel e-mail.";
-  }
-  if (/rate limit|too many/i.test(message)) {
-    return "Trop de demandes. Réessaie dans quelques minutes.";
-  }
-  return "Une erreur est survenue. Réessaie.";
+/** Adresse où ramènent les liens des e-mails (confirmation, mot de passe). */
+function redirectUrl(): string {
+  return `${window.location.origin}/`;
+}
+
+function failure(error: unknown): AuthResult {
+  return { status: "error", ...explainAuthError(error) };
 }
 
 /**
- * Compte de l'utilisateur : connexion sans mot de passe, par e-mail. L'e-mail
- * contient un code à saisir (modèle personnalisé) ou un lien de connexion
- * (modèle par défaut de Supabase) : les deux fonctionnent.
+ * Compte de l'utilisateur : e-mail et mot de passe (Supabase Auth). Les liens
+ * reçus par e-mail (confirmation de l'adresse, réinitialisation du mot de
+ * passe) ramènent sur l'app, qui ouvre le profil.
  */
 export function useAccount() {
   const [state, setState] = useState<AccountState>(initialState);
-  // Le client n'est chargé que si une session existe déjà (ou au retour
-  // d'un lien de connexion).
+  // Le client n'est chargé que si une session existe déjà, au retour d'un
+  // lien, ou dès que l'utilisateur agit sur son compte.
   const [watching, setWatching] = useState(needsClient);
+  // Arrivée par un lien « mot de passe oublié » : choisir le nouveau.
+  const [recovery, setRecovery] = useState(
+    () => readAuthCallback()?.recovery === true,
+  );
 
   useEffect(() => {
     if (!watching) return;
@@ -67,7 +65,8 @@ export function useAccount() {
     const callback = readAuthCallback();
     void loadClient().then(async (client) => {
       if (!isAlive()) return;
-      const { data } = client.auth.onAuthStateChange((_event, session) => {
+      const { data } = client.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY") setRecovery(true);
         setState(
           session?.user.email
             ? {
@@ -87,10 +86,17 @@ export function useAccount() {
       // connecté, ou avec l'explication de l'échec.
       const { data: current, error } = await client.auth.getSession();
       clearAuthCallback();
-      if (isAlive()) navigate(hrefFor("profile"), true);
-      const failure = callback.error ?? error?.message;
-      if (isAlive() && !current.session && failure) {
-        setState({ status: "signedOut", error: explain(new Error(failure)) });
+      if (!isAlive()) return;
+      navigate(hrefFor("profile"), true);
+      const problem = callback.error ?? error?.message;
+      if (!current.session) {
+        setRecovery(false);
+        if (problem) {
+          setState({
+            status: "signedOut",
+            error: explainAuthError(new Error(problem)).message,
+          });
+        }
       }
     });
     return () => {
@@ -99,51 +105,127 @@ export function useAccount() {
     };
   }, [watching]);
 
-  /**
-   * Envoie le lien de connexion ; crée le compte s'il n'existe pas, avec le
-   * nom choisi (ignoré si le compte existe déjà).
-   */
-  const sendCode = useCallback(
-    async (email: string, name?: string): Promise<string | null> => {
-      const displayName = name === undefined ? "" : cleanName(name);
+  /** Crée le compte ; un e-mail demande ensuite de confirmer l'adresse. */
+  const signUp = useCallback(
+    async (
+      name: string,
+      email: string,
+      password: string,
+    ): Promise<AuthResult> => {
       try {
         const client = await loadClient();
-        const { error } = await client.auth.signInWithOtp({
+        setWatching(true);
+        const { data, error } = await client.auth.signUp({
           email: email.trim(),
+          password,
           options: {
-            shouldCreateUser: true,
-            data:
-              displayName === "" ? undefined : { display_name: displayName },
-            // Le lien de l'e-mail ramène ici.
-            emailRedirectTo: `${window.location.origin}/`,
+            data: { display_name: cleanName(name) },
+            emailRedirectTo: redirectUrl(),
           },
         });
-        if (error) return explain(error);
-        setWatching(true);
-        return null;
+        if (error) return failure(error);
+        // Adresse déjà inscrite : Supabase ne le dit pas directement (pour
+        // ne pas révéler les comptes), mais l'utilisateur n'a aucune identité.
+        if (data.user?.identities?.length === 0) {
+          return failure(new Error("User already registered"));
+        }
+        return data.session ? { status: "signedIn" } : { status: "checkEmail" };
       } catch (error) {
-        return explain(error);
+        return failure(error);
       }
     },
     [],
   );
 
-  const verifyCode = useCallback(
-    async (email: string, code: string): Promise<string | null> => {
+  const signIn = useCallback(
+    async (email: string, password: string): Promise<AuthResult> => {
       try {
         const client = await loadClient();
-        const { error } = await client.auth.verifyOtp({
+        setWatching(true);
+        const { error } = await client.auth.signInWithPassword({
           email: email.trim(),
-          token: code.trim(),
-          type: "email",
+          password,
         });
-        return error ? explain(error) : null;
+        return error ? failure(error) : { status: "signedIn" };
       } catch (error) {
-        return explain(error);
+        return failure(error);
       }
     },
     [],
   );
+
+  /** Renvoie l'e-mail de confirmation de l'adresse. */
+  const resendConfirmation = useCallback(
+    async (email: string): Promise<AuthResult> => {
+      try {
+        const client = await loadClient();
+        const { error } = await client.auth.resend({
+          type: "signup",
+          email: email.trim(),
+          options: { emailRedirectTo: redirectUrl() },
+        });
+        return error ? failure(error) : { status: "checkEmail" };
+      } catch (error) {
+        return failure(error);
+      }
+    },
+    [],
+  );
+
+  /** Envoie le lien pour choisir un nouveau mot de passe. */
+  const requestPasswordReset = useCallback(
+    async (email: string): Promise<AuthResult> => {
+      try {
+        const client = await loadClient();
+        setWatching(true);
+        const { error } = await client.auth.resetPasswordForEmail(
+          email.trim(),
+          { redirectTo: redirectUrl() },
+        );
+        return error ? failure(error) : { status: "checkEmail" };
+      } catch (error) {
+        return failure(error);
+      }
+    },
+    [],
+  );
+
+  /**
+   * Nouveau mot de passe. Hors réinitialisation, l'actuel est vérifié
+   * d'abord (comme sur les grands services).
+   */
+  const changePassword = useCallback(
+    async (password: string, current?: string): Promise<AuthResult> => {
+      try {
+        const client = await loadClient();
+        if (current !== undefined) {
+          const { data } = await client.auth.getSession();
+          const email = data.session?.user.email;
+          if (!email) return failure(new Error("no session"));
+          const { error } = await client.auth.signInWithPassword({
+            email,
+            password: current,
+          });
+          if (error) {
+            return /invalid login credentials/i.test(error.message)
+              ? { status: "error", message: "Mot de passe actuel incorrect." }
+              : failure(error);
+          }
+        }
+        const { error } = await client.auth.updateUser({ password });
+        if (error) return failure(error);
+        setRecovery(false);
+        return { status: "signedIn" };
+      } catch (error) {
+        return failure(error);
+      }
+    },
+    [],
+  );
+
+  const cancelRecovery = useCallback(() => {
+    setRecovery(false);
+  }, []);
 
   const signOut = useCallback(async () => {
     try {
@@ -151,9 +233,20 @@ export function useAccount() {
       // « local » : se déconnecte de cet appareil seulement.
       await client.auth.signOut({ scope: "local" });
     } finally {
+      setRecovery(false);
       setState({ status: "signedOut" });
     }
   }, []);
 
-  return { state, sendCode, verifyCode, signOut };
+  return {
+    state,
+    recovery,
+    signUp,
+    signIn,
+    resendConfirmation,
+    requestPasswordReset,
+    changePassword,
+    cancelRecovery,
+    signOut,
+  };
 }

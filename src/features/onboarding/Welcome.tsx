@@ -7,7 +7,8 @@ import {
   Map as MapIcon,
 } from "lucide-react";
 import { Button } from "../../shared/ui/Button";
-import { SignInForm } from "../account/SignInForm";
+import { AUTH_TEXTS, type AuthMode } from "../account/auth";
+import { AuthForm } from "../account/AuthForm";
 import type { useAccount } from "../account/useAccount";
 
 interface Props {
@@ -40,6 +41,7 @@ const FEATURES = [
  */
 export function Welcome({ account, onStart }: Props) {
   const [step, setStep] = useState<"intro" | "signin">("intro");
+  const [mode, setMode] = useState<AuthMode>("signin");
   const canSignIn = account.state.status === "signedOut";
 
   return (
@@ -98,25 +100,15 @@ export function Welcome({ account, onStart }: Props) {
           <>
             <div className="flex flex-col gap-3">
               <h1 className="text-3xl font-black text-text">
-                Content de te revoir !
+                {AUTH_TEXTS[mode].title}
               </h1>
-              <p className="text-base text-subtle">
-                Entre ton e-mail : tu recevras un lien de connexion, et tes
-                leçons, ta série et tes statistiques reviendront aussitôt.
-              </p>
+              <p className="text-base text-subtle">{AUTH_TEXTS[mode].intro}</p>
             </div>
             <div className="w-full text-left">
-              {account.state.status === "signedOut" && account.state.error && (
-                <p
-                  role="alert"
-                  className="mb-3 text-sm font-semibold text-error"
-                >
-                  {account.state.error}
-                </p>
-              )}
-              <SignInForm
-                sendCode={account.sendCode}
-                verifyCode={account.verifyCode}
+              <AuthForm
+                account={account}
+                mode={mode}
+                onModeChange={setMode}
                 id="welcome"
               />
             </div>

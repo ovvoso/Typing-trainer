@@ -54,16 +54,21 @@ function callbackParams(): URLSearchParams {
 export interface AuthCallback {
   /** Message d'erreur fourni par Supabase (lien expiré, déjà utilisé…). */
   error: string | null;
+  /** Lien de réinitialisation du mot de passe. */
+  recovery: boolean;
 }
 
 /** La page a été ouverte depuis un lien de connexion. */
 export function readAuthCallback(): AuthCallback | null {
   const params = callbackParams();
+  const recovery = params.get("type") === "recovery";
   // « access_token » : flux implicite ; « code » : ancien flux PKCE (liens
   // envoyés avant le changement).
-  if (params.has("access_token") || params.has("code")) return { error: null };
+  if (params.has("access_token") || params.has("code")) {
+    return { error: null, recovery };
+  }
   const error = params.get("error_description") ?? params.get("error");
-  return error === null ? null : { error };
+  return error === null ? null : { error, recovery };
 }
 
 /** Retire les paramètres de connexion de l'adresse (sans recharger). */
@@ -75,6 +80,7 @@ export function clearAuthCallback(): void {
     "error_code",
     "error_description",
     "sb",
+    "type",
   ]) {
     url.searchParams.delete(key);
   }

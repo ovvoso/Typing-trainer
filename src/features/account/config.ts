@@ -28,12 +28,7 @@ export const accountConfig = readAccountConfig(import.meta.env);
 /** Clé (sous `frappe.`) où la session de connexion est gardée. */
 export const AUTH_STORAGE_KEY = "auth";
 
-/** Adresse e-mail plausible (la vraie vérification est le code reçu). */
+/** Adresse e-mail plausible (la vraie vérification est l'e-mail de confirmation). */
 export function isEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
-}
-
-/** Code à usage unique envoyé par e-mail (6 à 10 chiffres selon le projet). */
-export function isOtpCode(value: string): boolean {
-  return /^\d{6,10}$/.test(value.trim());
 }
