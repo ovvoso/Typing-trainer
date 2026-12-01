@@ -125,6 +125,10 @@ l'appareil).
 - Niveaux : 50 XP pour le niveau 2, puis 25 de plus à chaque niveau.
 - Compteurs par jour et par appareil, qui ne font qu'augmenter : la fusion
   prend le maximum de chacun, l'XP totale se recalcule.
+- Huit badges à cinq niveaux (série, XP, leçons, trois étoiles, vitesse,
+  sans faute, chapitres, temps de frappe), déduits des progrès déjà
+  synchronisés : rien de plus à stocker. Un niveau gagné s'affiche en fin de
+  partie ; la vitrine est dans Statistiques et sur le profil.
 
 ## Design
 
@@ -156,7 +160,7 @@ src/
     onboarding/         écran d'accueil de la première visite
     sync/               données de progression partagées et synchronisation avec le compte
     goals/              objectif du jour et série de jours
-    rewards/            XP, quêtes du jour et niveaux
+    rewards/            XP, quêtes du jour, niveaux et badges
     pwa/                installation de l'app, mises à jour du service worker
     settings/           page Réglages : thèmes, son, objectif, données
   shared/storage.ts     seul accès à localStorage (données versionnées et migrées)

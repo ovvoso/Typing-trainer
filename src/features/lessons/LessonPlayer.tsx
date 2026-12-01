@@ -3,8 +3,7 @@ import { X } from "lucide-react";
 import { goBack, hrefFor, navigate } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
 import type { Heatmap } from "../keyboard/heatmap";
-import type { PlayRewards } from "../rewards/rewards";
-import { recordPlay } from "../session/recordPlay";
+import { recordPlay, type Earned } from "../session/recordPlay";
 import { userData } from "../sync/userData";
 import { selectStats } from "../typing/engine";
 import { TypingFooter } from "../typing/TypingFooter";
@@ -36,7 +35,7 @@ interface Props {
 interface Finished {
   outcome: LessonOutcome;
   goalStreak: number | null;
-  rewards: PlayRewards;
+  earned: Earned;
   durationMs: number;
 }
 
@@ -107,7 +106,7 @@ export function LessonPlayer({ lesson, heatmap, onType, onPlayed }: Props) {
       wpm,
       accuracy,
     );
-    const { goalStreak, rewards } = recordPlay(
+    const { goalStreak, rewards, badges } = recordPlay(
       state,
       now,
       {
@@ -123,7 +122,7 @@ export function LessonPlayer({ lesson, heatmap, onType, onPlayed }: Props) {
     setFinished({
       outcome,
       goalStreak,
-      rewards,
+      earned: { rewards, badges },
       durationMs:
         state.startedAt !== null && state.finishedAt !== null
           ? state.finishedAt - state.startedAt
@@ -191,7 +190,7 @@ export function LessonPlayer({ lesson, heatmap, onType, onPlayed }: Props) {
         durationMs={finished.durationMs}
         keyStats={keyStats}
         goalStreak={finished.goalStreak}
-        rewards={finished.rewards}
+        earned={finished.earned}
         hasNext={upcoming !== null}
         onContinue={goNext}
         onRetry={retry}

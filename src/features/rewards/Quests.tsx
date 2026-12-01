@@ -9,7 +9,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Card } from "../../shared/ui/Card";
-import type { PlayRewards, QuestKind, QuestProgress } from "./rewards";
+import type { QuestKind, QuestProgress } from "./rewards";
 
 const QUEST_ICONS: Readonly<
   Record<QuestKind, { Icon: LucideIcon; color: string }>
@@ -104,27 +104,5 @@ export function QuestsCard({
     <Card title="Quêtes du jour" aside={<XpBadge xp={xp} />}>
       <QuestList quests={quests} />
     </Card>
-  );
-}
-
-/** XP gagnée et quêtes terminées, sur l'écran de fin de partie. */
-export function EarnedRewards({ rewards }: { rewards: PlayRewards }) {
-  if (rewards.xp <= 0) return null;
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <span className="flex animate-pop items-center gap-2 rounded-full bg-purple/15 px-4 py-1.5 text-lg font-black text-xp-ink">
-        <Zap size={22} aria-hidden="true" className="fill-xp-ink" />+
-        {rewards.xp} XP
-      </span>
-      {rewards.quests.map((quest) => (
-        <span
-          key={quest.id}
-          className="flex items-center gap-2 text-sm font-bold text-success"
-        >
-          <Check size={18} strokeWidth={3} aria-hidden="true" />
-          Quête terminée : {quest.label}
-        </span>
-      ))}
-    </div>
   );
 }

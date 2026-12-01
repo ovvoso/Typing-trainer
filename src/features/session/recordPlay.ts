@@ -1,5 +1,6 @@
 import { addPractice, summarize } from "../goals/daily";
 import { recordKeyStats } from "../keyboard/heatmap";
+import { newBadges, type BadgeUnlock } from "../rewards/badges";
 import { recordRewards, type Play, type PlayRewards } from "../rewards/rewards";
 import { userData, type UserData } from "../sync/userData";
 import { selectStats, type EngineState } from "../typing/engine";
@@ -9,7 +10,12 @@ export interface PlayOutcome {
   goalStreak: number | null;
   /** XP gagnée et quêtes terminées. */
   rewards: PlayRewards;
+  /** Niveaux de badges gagnés par cette partie. */
+  badges: BadgeUnlock[];
 }
+
+/** Ce que la partie a rapporté, pour l'écran de fin. */
+export type Earned = Pick<PlayOutcome, "rewards" | "badges">;
 
 /**
  * Enregistre une partie terminée (entraînement ou leçon) : statistiques par
@@ -47,5 +53,6 @@ export function recordPlay(
   return {
     goalStreak: !before.metToday && after.metToday ? after.streak : null,
     rewards: earned,
+    badges: newBadges(data, userData.get()),
   };
 }
