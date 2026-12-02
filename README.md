@@ -219,6 +219,9 @@ descendent, comme ceux qui n'ont pas joué.
   70), date et code (`FRP-XXXX-XXXX`, calculé à partir du contenu).
 - Imprimable ou enregistrable en PDF : à l'impression, seul le certificat
   sort, en A4 paysage. Le meilleur certificat est gardé sur l'appareil.
+- Partage en image : un PNG de 2400 px dessiné avec l'API Canvas
+  (`certificateImage.ts`, chargé au premier clic), partagé par la feuille de
+  partage du système (Web Share API, surtout sur mobile) ou téléchargé.
 - Pas encore de vérification en ligne du code (il faudra un serveur).
 
 ## Course contre le fantôme
