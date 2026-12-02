@@ -15,7 +15,7 @@ export function CertificateEntry() {
         <h2 className="text-lg font-black text-text">
           Test de vitesse certifié
         </h2>
-        <p className="text-sm font-semibold text-muted">
+        <p className="text-sm font-semibold text-subtle">
           {best
             ? `Ton meilleur certificat : ${String(best.wpm)} mpm à ${String(best.accuracy)} %, niveau ${levelOf(best.wpm).name}.`
             : "Une minute pour obtenir ton certificat imprimable, avec ta vitesse et ton niveau."}

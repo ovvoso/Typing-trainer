@@ -17,7 +17,7 @@
   --color-muted: #c3ccd1;
   --color-subtle: #5b6770;
   --color-accent: #ffb700;
-  --color-accent-ink: #9a6500;
+  --color-accent-ink: #875800;
   --color-on-accent: #2b1d00;
   --color-error: #c62828;
   --color-error-extra: #fde2e2;
@@ -29,6 +29,8 @@
   --color-purple: #ce82ff;
   /** Texte de l'XP : violet lisible sur le fond du thème (voir useTheme). */
   --color-xp-ink: #8b3fd1;
+  /** Bleu « info » utilisable comme texte (voir useTheme). */
+  --color-info-ink: #0b6a9c;
   --color-pink: #ff86d0;
   --color-red: #ff4b4b;
   --color-teal: #2bd2bc;

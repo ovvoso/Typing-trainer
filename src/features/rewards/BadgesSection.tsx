@@ -16,7 +16,7 @@ const RARITY_CHIPS: Readonly<Record<Rarity, string>> = {
     "bg-[#cd7f32]/20 text-[color-mix(in_oklab,#cd7f32_60%,var(--color-text))]",
   silver: "bg-[#c3ccd5]/20 text-subtle",
   gold: "bg-accent/20 text-accent-ink",
-  diamond: "bg-info/20 text-info",
+  diamond: "bg-info/20 text-info-ink",
   legendary: "bg-purple/20 text-xp-ink",
 };
 
@@ -132,7 +132,7 @@ export function BadgesPreview() {
         <h2 className="text-lg font-black text-text">Mes badges</h2>
         <a
           href={hrefFor("badges")}
-          className="flex items-center gap-1 text-sm font-bold text-info hover:underline"
+          className="flex items-center gap-1 text-sm font-bold text-info-ink hover:underline"
         >
           {earned.length} / {badges.length}
           <ChevronRight size={18} aria-hidden="true" />

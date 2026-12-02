@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPreference } from "../../shared/storage";
-import { DEFAULT_THEME_ID, findTheme, xpInk, type Theme } from "./themes";
+import {
+  DEFAULT_THEME_ID,
+  findTheme,
+  infoInk,
+  xpInk,
+  type Theme,
+} from "./themes";
 
 /** Thème choisi par l'utilisateur (enregistré seulement à son choix). */
 const themePreference = createPreference(
@@ -42,6 +48,7 @@ function applyTheme(theme: Theme) {
   s.setProperty("--color-error", c.error);
   s.setProperty("--color-error-extra", c.errorExtra);
   s.setProperty("--color-xp-ink", xpInk(theme.scheme));
+  s.setProperty("--color-info-ink", infoInk(theme.scheme));
   document.documentElement.style.colorScheme = theme.scheme;
   // Barre d'état du navigateur et de l'app installée.
   document

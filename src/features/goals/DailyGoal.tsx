@@ -105,9 +105,6 @@ export function DailyGoalButton({
 }) {
   const { open, setOpen, ref } = usePopover<HTMLDivElement>();
   const done = Math.min(minutes(summary.todayMs), goalMinutes);
-  const label = summary.metToday
-    ? "Objectif du jour atteint"
-    : `Objectif du jour : ${done} min sur ${goalMinutes}`;
 
   return (
     <div ref={ref} className="relative">
@@ -116,19 +113,27 @@ export function DailyGoalButton({
         onClick={() => {
           setOpen((v) => !v);
         }}
-        aria-label={`${label}. Série : ${days(summary.streak)}.`}
         aria-haspopup="dialog"
         aria-expanded={open}
         className="flex min-h-11 items-center gap-3 rounded-2xl px-3 transition-colors hover:bg-surface"
       >
+        {/* Nom accessible tiré du texte visible, complété pour les lecteurs
+            d'écran (le nom contient ainsi tout ce qui est affiché). */}
         {badge}
+        <span className="sr-only">, série :</span>
         <StreakBadge streak={summary.streak} />
+        <span className="sr-only">
+          {summary.streak > 1 ? "jours" : "jour"}, objectif du jour :
+        </span>
         <span className="flex items-center gap-1.5 font-black tabular-nums">
           <GoalRing ratio={summary.ratio} size={22} />
           <span
             className={summary.metToday ? "text-accent-ink" : "text-subtle"}
           >
             {done}/{goalMinutes}
+          </span>
+          <span className="sr-only">
+            {summary.metToday ? "min, atteint" : "min"}
           </span>
         </span>
       </button>

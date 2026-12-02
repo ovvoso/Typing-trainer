@@ -198,17 +198,17 @@ function ChapterSection({
 
   return (
     <li style={style} className="flex flex-col gap-8">
-      <header className="sticky top-[4.75rem] z-10 flex items-center justify-between gap-4 rounded-3xl bg-[var(--chapter)] px-5 py-4 text-on-bright shadow-[0_4px_0_color-mix(in_oklab,var(--chapter),black_30%)] xl:top-4">
+      <header className="sticky top-[4.75rem] z-20 flex items-center justify-between gap-4 rounded-3xl bg-[var(--chapter)] px-5 py-4 text-on-bright shadow-[0_4px_0_color-mix(in_oklab,var(--chapter),black_30%)] xl:top-4">
         <div className="flex min-w-0 flex-col">
-          <span className="text-sm font-extrabold tracking-wider uppercase opacity-80">
+          <span className="text-sm font-extrabold tracking-wider uppercase">
             Chapitre {index + 1}
           </span>
           <h2 className="truncate text-xl font-black">{chapter.title}</h2>
-          <p className="hidden text-sm font-semibold opacity-80 sm:block">
+          <p className="hidden text-sm font-semibold sm:block">
             {chapter.goal}
           </p>
         </div>
-        <span className="flex shrink-0 items-center gap-1.5 rounded-2xl bg-black/15 px-3 py-1.5 font-black tabular-nums">
+        <span className="flex shrink-0 items-center gap-1.5 rounded-2xl bg-white/40 px-3 py-1.5 font-black tabular-nums">
           {complete ? (
             <Check size={20} strokeWidth={3} aria-hidden="true" />
           ) : null}
@@ -217,7 +217,9 @@ function ChapterSection({
         </span>
       </header>
 
-      <div className="relative">
+      {/* Marge haute : la bulle « Commencer » de la première leçon ne passe
+          pas sous le bandeau du chapitre. */}
+      <div className="relative pt-10">
         <ol className="flex flex-col items-center gap-6">
           {chapter.lessons.map((lesson, i) => {
             const globalIndex = lessonIndex(lesson);
@@ -336,7 +338,7 @@ function LessonNode({
       {state === "current" && !open && (
         <span
           aria-hidden="true"
-          className="animate-bounce-soft absolute -top-12 z-10 rounded-xl border-2 border-border bg-surface px-3 py-1.5 text-sm font-black tracking-wide whitespace-nowrap text-[var(--chapter)] uppercase after:absolute after:top-full after:left-1/2 after:-mt-[2px] after:-translate-x-1/2 after:border-8 after:border-transparent after:border-t-border"
+          className="animate-bounce-soft absolute -top-12 z-10 rounded-xl border-2 border-border bg-white px-3 py-1.5 text-sm font-black tracking-wide whitespace-nowrap text-[color-mix(in_oklab,var(--chapter),black_50%)] uppercase after:absolute after:top-full after:left-1/2 after:-mt-[2px] after:-translate-x-1/2 after:border-8 after:border-transparent after:border-t-border"
         >
           Commencer
         </span>
@@ -430,7 +432,7 @@ function LessonCard({
           <span className="text-lg leading-tight font-black">
             {lesson.name}
           </span>
-          <span className="text-sm font-bold opacity-80">
+          <span className="text-sm font-bold">
             Leçon {number} sur {total}
           </span>
         </div>

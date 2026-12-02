@@ -4,6 +4,7 @@ import {
   DEFAULT_THEME_ID,
   findTheme,
   themes,
+  infoInk,
   xpInk,
 } from "./themes";
 
@@ -34,6 +35,13 @@ describe("contrastes des thèmes (WCAG AA)", () => {
         expect(contrastRatio(c.subtle, background)).toBeGreaterThanOrEqual(AA);
         expect(contrastRatio(c.error, background)).toBeGreaterThanOrEqual(AA);
         expect(contrastRatio(xpInk(scheme), background)).toBeGreaterThanOrEqual(
+          AA,
+        );
+        expect(
+          contrastRatio(infoInk(scheme), background),
+        ).toBeGreaterThanOrEqual(AA);
+        // Accent en texte sur son propre fond pâle (boutons enfoncés, puces).
+        expect(contrastRatio(c.accentInk, background)).toBeGreaterThanOrEqual(
           AA,
         );
       }

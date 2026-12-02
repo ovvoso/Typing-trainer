@@ -145,7 +145,7 @@ export function AccountPromo({ state }: { state: AccountState }) {
       </p>
       <a
         href={PROFILE_HREF}
-        className="press flex min-h-11 items-center justify-center rounded-2xl bg-info px-4 text-sm font-extrabold tracking-wide text-white uppercase [--press:color-mix(in_oklab,var(--color-info),black_30%)]"
+        className="press flex min-h-11 items-center justify-center rounded-2xl bg-info px-4 text-sm font-extrabold tracking-wide text-on-bright uppercase [--press:color-mix(in_oklab,var(--color-info),black_30%)]"
       >
         Créer un profil
       </a>

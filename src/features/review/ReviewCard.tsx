@@ -22,7 +22,7 @@ export function ReviewCard({ weak }: { weak: readonly WeakKey[] }) {
           <h2 id="review-card-title" className="text-lg font-black text-text">
             Révision intelligente
           </h2>
-          <p className="text-sm font-semibold text-muted">
+          <p className="text-sm font-semibold text-subtle">
             Deux minutes pour renforcer les touches que tu rates le plus.
           </p>
         </div>

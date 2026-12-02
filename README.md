@@ -39,6 +39,10 @@ ligne, inscription et connexion) sur ordinateur et sur mobile. Ils tournent sur
 un build de production (`npm run build:e2e`, comptes activés par `.env.e2e`) ;
 le serveur Supabase est simulé, aucune requête ne sort.
 
+`e2e/a11y.spec.ts` passe chaque écran (thèmes jour et nuit) au crible
+d'[axe-core](https://github.com/dequelabs/axe-core) : WCAG 2.2 niveaux A et AA,
+contrastes compris. Une leçon se fait aussi entièrement au clavier.
+
 ```bash
 npx playwright install chromium   # une fois
 npm run e2e
