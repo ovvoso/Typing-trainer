@@ -247,6 +247,24 @@ l'application par `LayoutContext`.
   leçons est tapable dans chaque disposition.
 - Le certificat indique la disposition utilisée.
 
+## Pages d'erreur
+
+Clac accompagne chaque impasse :
+
+- **Page introuvable** : une adresse inconnue de l'app (`#/…`), une leçon
+  qui n'existe pas ou un chemin autre que la racine affichent la page
+  introuvable dans l'app. L'hébergeur sert `404.html` (même page, sans
+  JavaScript) pour les adresses qui n'existent pas sur le site.
+- **Plantage** : une erreur d'affichage remplace l'app par un écran qui
+  propose de recharger ou de revenir aux leçons
+  (`src/features/errors/`). Si un morceau de l'app ne peut pas être
+  téléchargé (hors ligne, nouvelle version en ligne), le message le dit.
+- **Maintenance** : `public/maintenance.html` est autonome (styles et
+  mascotte dans le fichier). Pour l'afficher à la place du site pendant une
+  intervention, ajouter un fichier `public/_redirects` contenant
+  `/*  /maintenance.html  200`, puis le retirer à la fin. Une app déjà
+  installée continue de s'ouvrir depuis son cache, hors ligne.
+
 ## Mascotte
 
 - Clac, une touche de clavier jaune aux grands yeux, accueille l'utilisateur

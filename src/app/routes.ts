@@ -54,22 +54,39 @@ const HASHES: Readonly<Record<Route, string>> = {
 
 export const DEFAULT_ROUTE: Route = "lessons";
 
-/** Onglet et, dans l'onglet Leçons, la leçon ouverte (`#/lecons/l4`). */
+/**
+ * Onglet et, dans l'onglet Leçons, la leçon ouverte (`#/lecons/l4`).
+ * `notFound` : l'adresse ne mène à aucune page (onglet inconnu, ou chemin
+ * autre que la racine servi par le service worker).
+ */
 export interface AppLocation {
   route: Route;
   lessonId: string | null;
+  notFound: boolean;
 }
 
-export function parseHash(hash: string): AppLocation {
+/** Chemins de l'app : elle vit à la racine, les pages sont dans le `#`. */
+const APP_PATHS = ["/", "/index.html"];
+
+export function parseHash(hash: string, pathname = "/"): AppLocation {
+  if (!APP_PATHS.includes(pathname)) {
+    return { route: DEFAULT_ROUTE, lessonId: null, notFound: true };
+  }
   const lessons = `${HASHES.lessons}/`;
   if (hash.startsWith(lessons) && hash.length > lessons.length) {
     return {
       route: "lessons",
       lessonId: decodeURIComponent(hash.slice(lessons.length)),
+      notFound: false,
     };
   }
-  const route = ROUTES.find((r) => HASHES[r] === hash) ?? DEFAULT_ROUTE;
-  return { route, lessonId: null };
+  // Barre finale tolérée (`#/lecons/`).
+  const path = hash.endsWith("/") ? hash.slice(0, -1) : hash;
+  const route = ROUTES.find((r) => HASHES[r] === path);
+  // Seules les adresses en `#/…` sont des pages : un autre fragment (retour
+  // d'un lien de connexion, `#access_token=…`) mène à l'accueil.
+  const notFound = route === undefined && path.startsWith("#/");
+  return { route: route ?? DEFAULT_ROUTE, lessonId: null, notFound };
 }
 
 export function routeFromHash(hash: string): Route {
@@ -121,12 +138,18 @@ function subscribe(onChange: () => void): () => void {
   };
 }
 
-function getHash(): string {
-  return window.location.hash;
+/** Chemin et fragment : une chaîne, pour comparer les instantanés. */
+function getLocation(): string {
+  return window.location.pathname + window.location.hash;
 }
 
 /** Adresse courante, synchronisée (boutons précédent/suivant compris). */
 export function useAppLocation(): AppLocation {
-  const hash = useSyncExternalStore(subscribe, getHash);
-  return useMemo(() => parseHash(hash), [hash]);
+  const location = useSyncExternalStore(subscribe, getLocation);
+  return useMemo(() => {
+    const index = location.indexOf("#");
+    return index === -1
+      ? parseHash("", location)
+      : parseHash(location.slice(index), location.slice(0, index));
+  }, [location]);
 }

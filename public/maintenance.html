@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Petite pause · frappe</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <meta name="theme-color" content="#ffffff" />
+    <!--
+      Page de maintenance : à servir à la place du site pendant une
+      intervention (voir le README, « Maintenance »). Tout est dans ce
+      fichier (styles, mascotte) : elle s'affiche même si le reste du site
+      est indisponible.
+    -->
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --surface: #f5f7f8;
+        --border: #e1e6e9;
+        --text: #26313a;
+        --subtle: #5b6770;
+        --accent: #ffb700;
+        --on-accent: #2b1d00;
+        --streak-ink: #a34b00;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131c22;
+          --surface: #1b262d;
+          --border: #2f3f49;
+          --text: #eef4f7;
+          --subtle: #9aabb5;
+          --streak-ink: #ffb066;
+        }
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        min-height: 100%;
+      }
+      body {
+        display: grid;
+        place-items: center;
+        padding: 40px 16px;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          "Nunito Variable", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+        line-height: 1.5;
+        text-align: center;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+        max-width: 34rem;
+      }
+      .clac {
+        overflow: visible;
+      }
+      .badge {
+        padding: 4px 14px;
+        border: 2px solid var(--border);
+        border-radius: 999px;
+        color: var(--streak-ink);
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      h1 {
+        font-size: clamp(1.9rem, 6vw, 2.5rem);
+        font-weight: 900;
+        line-height: 1.15;
+      }
+      p {
+        color: var(--subtle);
+        font-size: 1.125rem;
+      }
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 52px;
+        padding: 0 24px;
+        border-radius: 16px;
+        background: var(--accent);
+        color: var(--on-accent);
+        box-shadow: 0 4px 0 color-mix(in oklab, var(--accent), black 30%);
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+      a:hover {
+        filter: brightness(1.05);
+      }
+      a:active {
+        transform: translateY(4px);
+        box-shadow: none;
+      }
+      a:focus-visible {
+        outline: 3px solid var(--text);
+        outline-offset: 3px;
+      }
+      .bob {
+        transform-origin: 50% 100%;
+        animation: bob 2.6s ease-in-out infinite;
+      }
+      .eyes {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: blink 4.2s ease-in-out infinite;
+      }
+      @keyframes bob {
+        50% {
+          transform: translateY(-3px) scale(1.01, 0.99);
+        }
+      }
+      @keyframes blink {
+        0%,
+        92%,
+        100% {
+          transform: scaleY(1);
+        }
+        95% {
+          transform: scaleY(0.1);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bob,
+        .eyes {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg
+        viewBox="0 0 120 132"
+        width="160"
+        height="176"
+        aria-hidden="true"
+        class="clac"
+      >
+        <defs>
+          <linearGradient id="clac-top" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffe27a"></stop>
+            <stop offset="0.55" stop-color="#ffc21a"></stop>
+          </linearGradient>
+          <linearGradient id="clac-side" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0.6" stop-color="#eb9e00"></stop>
+            <stop offset="1" stop-color="#c77d00"></stop>
+          </linearGradient>
+        </defs>
+        <ellipse
+          cx="60"
+          cy="126"
+          rx="30"
+          ry="4.5"
+          fill="#000"
+          opacity="0.2"
+        ></ellipse>
+        <g class="bob">
+          <path
+            d="M60 22 C60 12 70 14 69 7 C68 1 60 1 61 -5"
+            fill="none"
+            stroke="#2b1d00"
+            stroke-width="3"
+            stroke-linecap="round"
+          ></path>
+          <circle
+            cx="61"
+            cy="-7"
+            r="5.5"
+            fill="#ff6b8b"
+            stroke="#2b1d00"
+            stroke-width="2.5"
+          ></circle>
+          <ellipse
+            cx="43"
+            cy="117"
+            rx="12"
+            ry="6.5"
+            fill="#c77d00"
+            stroke="#2b1d00"
+            stroke-width="3"
+          ></ellipse>
+          <ellipse
+            cx="77"
+            cy="117"
+            rx="12"
+            ry="6.5"
+            fill="#c77d00"
+            stroke="#2b1d00"
+            stroke-width="3"
+          ></ellipse>
+          <g>
+            <path
+              d="M23 72 Q11 80 13 92"
+              fill="none"
+              stroke="#2b1d00"
+              stroke-width="10"
+              stroke-linecap="round"
+            ></path>
+            <path
+              d="M23 72 Q11 80 13 92"
+              fill="none"
+              stroke="#eb9e00"
+              stroke-width="5"
+              stroke-linecap="round"
+            ></path>
+            <circle
+              cx="13"
+              cy="92"
+              r="6"
+              fill="#ffc21a"
+              stroke="#2b1d00"
+              stroke-width="3"
+            ></circle>
+          </g>
+          <g>
+            <path
+              d="M97 72 Q109 80 107 92"
+              fill="none"
+              stroke="#2b1d00"
+              stroke-width="10"
+              stroke-linecap="round"
+            ></path>
+            <path
+              d="M97 72 Q109 80 107 92"
+              fill="none"
+              stroke="#eb9e00"
+              stroke-width="5"
+              stroke-linecap="round"
+            ></path>
+            <circle
+              cx="107"
+              cy="92"
+              r="6"
+              fill="#ffc21a"
+              stroke="#2b1d00"
+              stroke-width="3"
+            ></circle>
+          </g>
+          <rect
+            x="19"
+            y="26"
+            width="82"
+            height="90"
+            rx="22"
+            fill="url(#clac-side)"
+            stroke="#2b1d00"
+            stroke-width="3.5"
+          ></rect>
+          <rect
+            x="25"
+            y="20"
+            width="70"
+            height="82"
+            rx="18"
+            fill="url(#clac-top)"
+            stroke="#2b1d00"
+            stroke-width="3"
+          ></rect>
+          <path
+            d="M33 30 Q36 25 44 25 L56 25"
+            fill="none"
+            stroke="#fff"
+            stroke-width="4"
+            stroke-linecap="round"
+            opacity="0.7"
+          ></path>
+          <g class="eyes">
+            <g>
+              <ellipse
+                cx="47"
+                cy="54"
+                rx="11"
+                ry="13"
+                fill="#fff"
+                stroke="#2b1d00"
+                stroke-width="2.5"
+              ></ellipse>
+              <ellipse
+                cx="47"
+                cy="56"
+                rx="6.5"
+                ry="7.5"
+                fill="#2b1d00"
+              ></ellipse>
+              <circle cx="49.5" cy="52.5" r="2.6" fill="#fff"></circle>
+              <circle cx="45" cy="60" r="1.2" fill="#fff"></circle>
+            </g>
+            <g>
+              <ellipse
+                cx="73"
+                cy="54"
+                rx="11"
+                ry="13"
+                fill="#fff"
+                stroke="#2b1d00"
+                stroke-width="2.5"
+              ></ellipse>
+              <ellipse
+                cx="73"
+                cy="56"
+                rx="6.5"
+                ry="7.5"
+                fill="#2b1d00"
+              ></ellipse>
+              <circle cx="75.5" cy="52.5" r="2.6" fill="#fff"></circle>
+              <circle cx="71" cy="60" r="1.2" fill="#fff"></circle>
+            </g>
+          </g>
+          <ellipse
+            cx="34"
+            cy="72"
+            rx="6"
+            ry="4"
+            fill="#ff8a9b"
+            opacity="0.75"
+          ></ellipse>
+          <ellipse
+            cx="86"
+            cy="72"
+            rx="6"
+            ry="4"
+            fill="#ff8a9b"
+            opacity="0.75"
+          ></ellipse>
+          <path
+            d="M49 71 Q60 83 71 71"
+            fill="none"
+            stroke="#2b1d00"
+            stroke-width="3.5"
+            stroke-linecap="round"
+          ></path>
+          <g>
+            <path
+              d="M26 30 C26 8 94 8 94 30 Z"
+              fill="#ff9600"
+              stroke="#2b1d00"
+              stroke-width="3"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M52 12 C55 9 65 9 68 12 L68 30 L52 30 Z"
+              fill="#ffb03a"
+              stroke="#2b1d00"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+            <rect
+              x="14"
+              y="27"
+              width="92"
+              height="8"
+              rx="4"
+              fill="#ff9600"
+              stroke="#2b1d00"
+              stroke-width="3"
+            />
+          </g>
+        </g>
+      </svg>
+      <span class="badge">Maintenance en cours</span>
+      <h1>frappe fait une petite pause</h1>
+      <p>
+        Clac a mis son casque : il resserre quelques touches pour que tout
+        tourne encore mieux. Reviens dans quelques minutes, tes progrès
+        t'attendent bien au chaud.
+      </p>
+      <a href="/">Réessayer</a>
+    </main>
+  </body>
+</html>

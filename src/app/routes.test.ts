@@ -17,23 +17,42 @@ describe("routes", () => {
     }
   });
 
-  it("retombe sur les leçons (accueil) pour une adresse inconnue", () => {
-    expect(routeFromHash("")).toBe(DEFAULT_ROUTE);
-    expect(routeFromHash("#/inconnu")).toBe(DEFAULT_ROUTE);
+  it("ouvre l'accueil (les leçons) sans adresse", () => {
+    for (const hash of ["", "#", "#/"]) {
+      expect(parseHash(hash)).toEqual({
+        route: DEFAULT_ROUTE,
+        lessonId: null,
+        notFound: false,
+      });
+    }
+  });
+
+  it("signale une page introuvable", () => {
+    expect(parseHash("#/inconnu").notFound).toBe(true);
+    expect(parseHash("#/lecons", "/ancienne-page").notFound).toBe(true);
+    expect(parseHash("#/lecons", "/index.html").notFound).toBe(false);
+  });
+
+  it("ne prend pas un retour de connexion pour une page introuvable", () => {
+    expect(parseHash("#access_token=abc&type=recovery").notFound).toBe(false);
+    expect(parseHash("#error=access_denied").notFound).toBe(false);
   });
 
   it("donne une adresse à chaque leçon", () => {
     expect(parseHash(hrefFor("lessons", "l4"))).toEqual({
       route: "lessons",
       lessonId: "l4",
+      notFound: false,
     });
     expect(parseHash("#/lecons")).toEqual({
       route: "lessons",
       lessonId: null,
+      notFound: false,
     });
     expect(parseHash("#/lecons/")).toEqual({
       route: "lessons",
       lessonId: null,
+      notFound: false,
     });
   });
 });
