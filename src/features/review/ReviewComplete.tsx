@@ -124,7 +124,7 @@ export function ReviewComplete({
         >
           {all ? "Touches maîtrisées !" : "Révision terminée !"}
         </h1>
-        <p className="text-lg font-semibold text-muted">
+        <p className="text-lg font-semibold text-subtle">
           {all
             ? "Tu n'as presque plus fait d'erreur sur ces touches."
             : `${String(mastered)} touche${mastered > 1 ? "s" : ""} réussie${mastered > 1 ? "s" : ""} sur ${String(report.length)}. Une autre séance les fera progresser.`}

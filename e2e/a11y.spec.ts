@@ -1,0 +1,121 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+import { expect, open, test, typeShownText } from "./fixtures";
+
+/**
+ * Accessibilité (WCAG 2.2 A et AA) de chaque écran, vérifiée par axe-core :
+ * https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright
+ */
+async function audit(page: Page) {
+  // Fin des animations d'entrée (pas des boucles infinies) : axe mesure
+  // alors les contrastes finaux.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    // Taille des cibles : axe compte comme « cachée » la partie d'un bouton
+    // qui passe sous la barre d'onglets fixe ; il suffit de faire défiler.
+    .disableRules(["target-size"])
+    .analyze();
+  return violations.map(({ id, impact, nodes }) => ({
+    id,
+    impact,
+    targets: nodes.map((node) => node.target.join(" ")),
+  }));
+}
+
+const PAGES = [
+  ["carte des leçons", "#/lecons"],
+  ["entraînement", "#/entrainement"],
+  ["ligues", "#/ligues"],
+  ["révision", "#/revision"],
+  ["test certifié", "#/certificat"],
+  ["badges", "#/badges"],
+  ["statistiques", "#/statistiques"],
+  ["profil", "#/profil"],
+  ["réglages", "#/reglages"],
+] as const;
+
+for (const [name, hash] of PAGES) {
+  test(`accessibilité : ${name}`, async ({ page }) => {
+    await open(page, hash);
+    await expect(page.getByRole("main")).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+  });
+}
+
+test.describe("thème nuit", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("frappe.theme-choice", "frappe");
+    });
+  });
+
+  for (const [name, hash] of PAGES.slice(0, 3)) {
+    test(`accessibilité : ${name}`, async ({ page }) => {
+      await open(page, hash);
+      await expect(page.getByRole("main")).toBeVisible();
+      expect(await audit(page)).toEqual([]);
+    });
+  }
+});
+
+test("accessibilité : fin d'une leçon", async ({ page }) => {
+  await open(page, "#/lecons/l1");
+  await page.getByRole("button", { name: "C'est parti" }).click();
+  await typeShownText(page);
+  await expect(page.getByRole("img", { name: /sur 3$/ })).toBeVisible();
+  expect(await audit(page)).toEqual([]);
+});
+
+test("accessibilité : début d'une leçon", async ({ page }) => {
+  await open(page, "#/lecons/l1");
+  await expect(page.getByRole("button", { name: "C'est parti" })).toBeVisible();
+  expect(await audit(page)).toEqual([]);
+});
+
+test.describe("première visite", () => {
+  test.use({ welcomed: false });
+
+  test("accessibilité : accueil", async ({ page }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("button", { name: "Commencer", exact: true }),
+    ).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+  });
+});
+
+test("une leçon se fait entièrement au clavier", async ({ page }) => {
+  await open(page, "#/lecons");
+  await page
+    .getByRole("button", { name: /^Leçon 1 sur \d+ : Index : f et j/ })
+    .focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Commencer", exact: true }).focus();
+  await page.keyboard.press("Enter");
+
+  // Le bouton « C'est parti » reçoit le focus : Entrée lance la leçon.
+  await expect(page.getByRole("button", { name: "C'est parti" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await typeShownText(page);
+
+  // « Continuer » reçoit le focus : Entrée ouvre la leçon suivante.
+  await expect(page.getByRole("button", { name: "Continuer" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "C'est parti" })).toBeVisible();
+
+  // Échap ramène à la carte.
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", {
+      name: /^Leçon 1 sur \d+ : Index : f et j, validée/,
+    }),
+  ).toBeVisible();
+});

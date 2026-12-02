@@ -59,7 +59,7 @@ export const themes: Theme[] = [
       muted: "#c3ccd1",
       subtle: "#5b6770",
       accent: "#ffb700",
-      accentInk: "#9a6500",
+      accentInk: "#875800",
       onAccent: "#2b1d00",
       error: "#c62828",
       errorExtra: "#fde2e2",
@@ -223,6 +223,11 @@ function luminance(hex: string): number {
 export function contrastRatio(a: string, b: string): number {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
+}
+
+/** Bleu des liens et petits textes « info », lisible sur le fond du thème. */
+export function infoInk(scheme: Theme["scheme"]): string {
+  return scheme === "light" ? "#0b6a9c" : "#5cc8ff";
 }
 
 /** Violet de l'XP, assez contrasté pour du texte sur le fond du thème. */

@@ -62,7 +62,7 @@ function NothingToReview({ afterSession }: { afterSession: boolean }) {
         <h1 className="text-3xl font-black text-text">
           {afterSession ? "Plus rien à réviser !" : "Rien à réviser"}
         </h1>
-        <p className="max-w-md text-lg font-semibold text-muted">
+        <p className="max-w-md text-lg font-semibold text-subtle">
           {afterSession
             ? "Toutes tes touches sont au niveau de ta moyenne. Continue ton parcours."
             : "Je n'ai pas repéré de touche fragile. Joue quelques leçons : je te proposerai une révision dès qu'une touche te pose problème."}

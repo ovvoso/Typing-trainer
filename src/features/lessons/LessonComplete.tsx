@@ -146,7 +146,7 @@ export function LessonComplete({
         >
           {title}
         </h1>
-        <p className="text-lg font-semibold text-muted">{subtitle}</p>
+        <p className="text-lg font-semibold text-subtle">{subtitle}</p>
       </header>
 
       <span
@@ -203,7 +203,7 @@ export function LessonComplete({
       )}
 
       {missed.length > 0 && (
-        <p className="flex flex-wrap items-center justify-center gap-2 text-sm font-bold text-muted">
+        <p className="flex flex-wrap items-center justify-center gap-2 text-sm font-bold text-subtle">
           À revoir :
           {missed.map((m) => (
             <Kbd key={m.key}>{m.key === " " ? "espace" : m.key}</Kbd>
