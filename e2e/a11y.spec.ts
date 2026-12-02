@@ -1,6 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, open, test, typeShownText } from "./fixtures";
+import {
+  expect,
+  open,
+  passCertificateTest,
+  test,
+  typeShownText,
+} from "./fixtures";
 
 /**
  * Accessibilité (WCAG 2.2 A et AA) de chaque écran, vérifiée par axe-core :
@@ -78,6 +84,14 @@ test("accessibilité : fin d'une leçon", async ({ page }) => {
 test("accessibilité : début d'une leçon", async ({ page }) => {
   await open(page, "#/lecons/l1");
   await expect(page.getByRole("button", { name: "C'est parti" })).toBeVisible();
+  expect(await audit(page)).toEqual([]);
+});
+
+test("accessibilité : certificat obtenu", async ({ page }) => {
+  await passCertificateTest(page);
+  await expect(
+    page.getByRole("article", { name: "Certificat de vitesse de frappe" }),
+  ).toBeVisible();
   expect(await audit(page)).toEqual([]);
 });
 

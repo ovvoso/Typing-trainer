@@ -1,0 +1,316 @@
+/*
+ * Certificat : une feuille au format A4 paysage, aux couleurs fixes (papier,
+ * or, encre), identique à l'écran et à l'impression. Toutes les mesures sont
+ * en `cqw` (centièmes de la largeur du certificat) : il se met à l'échelle
+ * comme une image, sans changer de mise en page.
+ * https://developer.mozilla.org/docs/Web/CSS/CSS_containment/Container_queries
+ */
+@import "@fontsource-variable/fraunces/wght.css";
+@import "@fontsource-variable/fraunces/wght-italic.css";
+@import "@fontsource/great-vibes/latin-400.css";
+
+.cert {
+  --gold: #c8930a;
+  --gold-dark: #9a6c00;
+  --ink: #1f2328;
+  --muted: #5b6470;
+  --serif: "Fraunces Variable", Georgia, serif;
+  container-type: inline-size;
+  width: 100%;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.2;
+}
+.cert-sheet {
+  aspect-ratio: 297 / 210;
+  padding: 1.75cqw;
+  border-radius: 1cqw;
+  background: linear-gradient(
+    135deg,
+    #d9a520,
+    #f3d77a 30%,
+    #c8930a 55%,
+    #f0cf6a 80%,
+    #b9850a
+  );
+  box-shadow: 0 1cqw 3cqw rgb(0 0 0 / 0.18);
+}
+.cert-paper {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0.375cqw;
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    #fffef9 0%,
+    #fffcf3 55%,
+    #f8f0dc 100%
+  );
+}
+.cert-guilloche {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.55;
+}
+.cert-frame {
+  position: absolute;
+  inset: 1.375cqw;
+  border: max(1px, 0.125cqw) solid var(--gold);
+  border-radius: 0.25cqw;
+}
+.cert-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0.44cqw;
+  border: max(1px, 0.0625cqw) solid var(--gold);
+  border-radius: 0.125cqw;
+  opacity: 0.6;
+}
+.cert-corner {
+  position: absolute;
+  width: 3.375cqw;
+  height: 3.375cqw;
+}
+.cert-corner:nth-of-type(1) {
+  top: 0.75cqw;
+  left: 0.75cqw;
+}
+.cert-corner:nth-of-type(2) {
+  top: 0.75cqw;
+  right: 0.75cqw;
+  transform: scaleX(-1);
+}
+.cert-corner:nth-of-type(3) {
+  bottom: 0.75cqw;
+  left: 0.75cqw;
+  transform: scaleY(-1);
+}
+.cert-corner:nth-of-type(4) {
+  right: 0.75cqw;
+  bottom: 0.75cqw;
+  transform: scale(-1);
+}
+.cert-content {
+  position: absolute;
+  inset: 3.75cqw 6.875cqw 3.375cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.cert-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75cqw;
+  color: var(--gold-dark);
+  font-size: 1.625cqw;
+  font-weight: 900;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+.cert-key {
+  display: grid;
+  place-items: center;
+  width: 2.375cqw;
+  height: 2.375cqw;
+  border-radius: 0.625cqw;
+  background: linear-gradient(#ffe27a, #ffc21a);
+  box-shadow: 0 0.25cqw 0 #c77d00;
+  color: #2b1d00;
+}
+.cert-key svg {
+  width: 1.5cqw;
+  height: 1.5cqw;
+}
+.cert-kicker {
+  margin-top: 2.5cqw;
+  color: var(--muted);
+  font-size: 1.0625cqw;
+  font-weight: 800;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+}
+.cert-title {
+  margin-top: 0.625cqw;
+  font-family: var(--serif);
+  font-size: 3.875cqw;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+.cert-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.875cqw;
+  margin: 1.875cqw 0 0.625cqw;
+}
+.cert-rule i {
+  width: 7.5cqw;
+  height: max(1px, 0.094cqw);
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.cert-rule i:last-child {
+  transform: scaleX(-1);
+}
+.cert-rule svg {
+  width: 1.125cqw;
+  height: 1.125cqw;
+}
+.cert-to {
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 1.375cqw;
+  font-style: italic;
+}
+.cert-name {
+  max-width: 100%;
+  margin-top: 0.25cqw;
+  padding: 0 2.5cqw 0.375cqw;
+  border-bottom: max(1px, 0.156cqw) solid var(--gold);
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.cert-desc {
+  max-width: 56.25cqw;
+  margin-top: 1.875cqw;
+  color: #3d4450;
+  font-size: 1.375cqw;
+  line-height: 1.5;
+}
+.cert-desc strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+.cert-stats {
+  display: flex;
+  gap: 1.75cqw;
+  margin-top: 2.625cqw;
+}
+.cert-stat {
+  min-width: 12.5cqw;
+  padding: 0.875cqw 1.625cqw 0.75cqw;
+  border: max(1px, 0.125cqw) solid #ecd9a4;
+  border-radius: 1.125cqw;
+  background: #fff;
+  box-shadow: 0 0.3125cqw 0 #ecd9a4;
+}
+.cert-stat dd {
+  font-size: 3.25cqw;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  line-height: 1;
+}
+.cert-stat small {
+  margin-left: 0.25cqw;
+  font-size: 1.75cqw;
+}
+.cert-stat dt {
+  margin-top: 0.375cqw;
+  color: var(--muted);
+  font-size: 0.875cqw;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.cert-foot {
+  display: grid;
+  grid-template-columns: 1fr 16.25cqw 1fr;
+  align-items: end;
+  width: 100%;
+  margin-top: auto;
+}
+.cert-sig {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-self: center;
+  width: 20.625cqw;
+}
+.cert-sig-value {
+  display: flex;
+  align-items: flex-end;
+  height: 4.375cqw;
+  padding-bottom: 0.5cqw;
+  font-family: var(--serif);
+  font-size: 1.875cqw;
+  font-weight: 500;
+}
+.cert-hand {
+  padding-bottom: 0;
+  color: #1d3a6e;
+  font-family: "Great Vibes", cursive;
+  font-size: 3.75cqw;
+  font-weight: 400;
+  line-height: 1;
+  transform: rotate(-4deg);
+}
+.cert-line {
+  width: 100%;
+  height: max(1px, 0.094cqw);
+  margin-top: 0.25cqw;
+  background: var(--ink);
+  opacity: 0.7;
+}
+.cert-caption {
+  margin-top: 0.5cqw;
+  color: var(--muted);
+  font-size: 0.9375cqw;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.cert-sub {
+  margin-top: 0.125cqw;
+  color: var(--muted);
+  font-size: 0.9375cqw;
+}
+.cert-code {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.cert-seal {
+  position: relative;
+  justify-self: center;
+  width: 15cqw;
+  height: 15cqw;
+  margin-bottom: -0.375cqw;
+}
+.cert-seal > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cert-clac {
+  position: absolute;
+  top: 2.125cqw;
+  left: 50%;
+  width: 7.5cqw;
+  transform: translateX(-50%);
+}
+.cert-clac svg {
+  width: 100%;
+  height: auto;
+}
+.cert-level {
+  position: absolute;
+  bottom: 1.875cqw;
+  left: 50%;
+  padding: 0.375cqw 1cqw;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffe27a;
+  font-size: 1.0625cqw;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}

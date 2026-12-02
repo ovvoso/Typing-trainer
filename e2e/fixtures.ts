@@ -48,7 +48,7 @@ const ASCII = /^[\x20-\x7e]$/;
  * absentes du clavier américain (é, ç, ê…) sont envoyées directement :
  * `keyboard.type` ne ferait que les insérer, sans événement clavier.
  */
-async function pressChar(page: Page, char: string): Promise<void> {
+export async function pressChar(page: Page, char: string): Promise<void> {
   if (ASCII.test(char)) {
     await page.keyboard.press(char === " " ? "Space" : char);
     return;
@@ -70,4 +70,18 @@ export async function typeShownText(page: Page): Promise<void> {
 /** Ouvre une page de l'app par son adresse (`#/…`). */
 export async function open(page: Page, hash: string): Promise<void> {
   await page.goto(`/${hash}`);
+}
+
+/**
+ * Passe le test certifié : quelques mots sans faute, puis la minute file
+ * grâce à l'horloge simulée de Playwright (https://playwright.dev/docs/clock).
+ */
+export async function passCertificateTest(page: Page): Promise<void> {
+  await page.clock.install();
+  await open(page, "#/certificat");
+  await page.getByLabel("Nom inscrit sur le certificat").fill("Ada Lovelace");
+  await page.getByRole("button", { name: "Commencer le test" }).click();
+  const text = (await page.getByTestId("typing-text").textContent()) ?? "";
+  for (const char of text.slice(0, 40)) await pressChar(page, char);
+  await page.clock.runFor(61_000);
 }
