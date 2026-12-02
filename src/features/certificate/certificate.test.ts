@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   certificateCode,
+  durationLabel,
   keepBest,
   levelOf,
   MIN_ACCURACY,
@@ -8,6 +9,12 @@ import {
 } from "./certificate";
 
 describe("certificat", () => {
+  it("écrit la durée du test en toutes lettres", () => {
+    expect(durationLabel(60)).toBe("une minute");
+    expect(durationLabel(120)).toBe("2 minutes");
+    expect(durationLabel(30)).toBe("30 secondes");
+  });
+
   it("donne le niveau d'après la vitesse", () => {
     expect(levelOf(0).name).toBe("Débutant");
     expect(levelOf(19).name).toBe("Débutant");

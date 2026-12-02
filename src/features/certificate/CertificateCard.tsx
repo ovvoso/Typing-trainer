@@ -1,97 +1,238 @@
+import { useId } from "react";
+import { Keyboard } from "lucide-react";
 import { Mascot } from "../mascot/Mascot";
 import { LAYOUTS } from "../keyboard/layout";
-import { levelOf, type Certificate } from "./certificate";
+import {
+  durationLabel,
+  levelOf,
+  TEST_SECONDS,
+  type Certificate,
+} from "./certificate";
+import "./certificate.css";
 
 const DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
 
-/** Couleurs fixes (papier) : le certificat est le même à l'écran et imprimé. */
-const PAPER = "#fffdf6";
-const INK = "#1f2328";
-const GOLD = "#c8930a";
-const MUTED = "#5b6470";
+/** Rosette du sceau : 48 pointes autour du centre (120, 116). */
+const ROSETTE = Array.from({ length: 48 }, (_, i) => {
+  const radius = i % 2 === 0 ? 112 : 100;
+  const angle = (Math.PI * 2 * i) / 48;
+  return `${(120 + radius * Math.cos(angle)).toFixed(1)},${(116 + radius * Math.sin(angle)).toFixed(1)}`;
+}).join(" ");
+
+/** Taille du nom (en `cqw`) : réduite pour qu'un long nom tienne sur une ligne. */
+function nameSize(name: string): string {
+  return `${String(Math.min(5.25, 150 / Math.max(name.length, 1)))}cqw`;
+}
+
+function Corner() {
+  return (
+    <svg className="cert-corner" viewBox="0 0 54 54" aria-hidden="true">
+      <path
+        d="M4 50 V14 Q4 4 14 4 H50"
+        fill="none"
+        stroke="#c8930a"
+        strokeWidth={3}
+      />
+      <rect
+        x={12}
+        y={12}
+        width={16}
+        height={16}
+        rx={4}
+        fill="#ffc21a"
+        stroke="#9a6c00"
+        strokeWidth={1.5}
+      />
+      <circle cx={38} cy={14} r={2.5} fill="#c8930a" />
+      <circle cx={14} cy={38} r={2.5} fill="#c8930a" />
+    </svg>
+  );
+}
 
 /**
- * Le certificat, au format paysage. Identifié par `#certificate` pour
+ * Le certificat, au format A4 paysage. Identifié par `#certificate` pour
  * l'impression : seul lui sort sur la page (voir index.css).
  */
 export function CertificateCard({ certificate }: { certificate: Certificate }) {
+  const id = useId();
   const level = levelOf(certificate.wpm);
+  const name = certificate.name || "Anonyme";
+  const layout = LAYOUTS[certificate.layout ?? "azerty"].name;
+
   return (
     <article
       id="certificate"
       aria-label="Certificat de vitesse de frappe"
-      className="relative w-full max-w-3xl overflow-hidden rounded-3xl p-3 shadow-xl"
-      style={{ background: GOLD }}
+      className="cert max-w-3xl"
     >
-      <div
-        className="relative flex flex-col items-center gap-4 rounded-2xl border-4 border-double px-6 py-8 text-center sm:px-12"
-        style={{ background: PAPER, color: INK, borderColor: GOLD }}
-      >
-        <div className="flex items-center gap-2">
-          <span
-            className="text-sm font-black tracking-[0.3em] uppercase"
-            style={{ color: GOLD }}
-          >
-            frappe
-          </span>
-        </div>
-        <h1 className="text-2xl font-black sm:text-4xl">
-          Certificat de vitesse de frappe
-        </h1>
-        <p className="text-base" style={{ color: MUTED }}>
-          décerné à
-        </p>
-        <p
-          className="border-b-2 px-6 pb-1 text-3xl font-black sm:text-4xl"
-          style={{ borderColor: GOLD }}
-        >
-          {certificate.name || "Anonyme"}
-        </p>
-        <p className="max-w-lg text-base" style={{ color: MUTED }}>
-          pour avoir tapé un texte français, accents et ponctuation compris,
-          pendant une minute, au clavier{" "}
-          {LAYOUTS[certificate.layout ?? "azerty"].name}.
-        </p>
+      <div className="cert-sheet">
+        <div className="cert-paper">
+          <svg className="cert-guilloche" aria-hidden="true">
+            <defs>
+              <pattern
+                id={`${id}-waves`}
+                width="56"
+                height="28"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  d="M0 14 Q14 0 28 14 T56 14"
+                  fill="none"
+                  stroke="#e8d7a8"
+                />
+                <path
+                  d="M0 22 Q14 8 28 22 T56 22"
+                  fill="none"
+                  stroke="#efe2bd"
+                  strokeWidth={0.8}
+                />
+              </pattern>
+              <radialGradient id={`${id}-fade`} cx="50%" cy="45%" r="60%">
+                <stop offset="0.55" stopColor="#fff" stopOpacity={0} />
+                <stop offset="1" stopColor="#fff" />
+              </radialGradient>
+              <mask id={`${id}-mask`}>
+                <rect width="100%" height="100%" fill={`url(#${id}-fade)`} />
+              </mask>
+            </defs>
+            <rect
+              width="100%"
+              height="100%"
+              fill={`url(#${id}-waves)`}
+              mask={`url(#${id}-mask)`}
+            />
+          </svg>
+          <div className="cert-frame" />
+          <Corner />
+          <Corner />
+          <Corner />
+          <Corner />
 
-        <div className="flex flex-wrap items-stretch justify-center gap-3 sm:gap-6">
-          <Figure label="mots par minute" value={String(certificate.wpm)} />
-          <Figure
-            label="précision"
-            value={`${String(certificate.accuracy)} %`}
-          />
-          <Figure label="niveau" value={level.name} />
-        </div>
+          <div className="cert-content">
+            <p className="cert-brand">
+              <span className="cert-key" aria-hidden="true">
+                <Keyboard strokeWidth={2.5} />
+              </span>
+              frappe
+            </p>
+            <p className="cert-kicker">Certificat officiel</p>
+            <h1 className="cert-title">Certificat de vitesse de frappe</h1>
+            <div className="cert-rule" aria-hidden="true">
+              <i />
+              <svg viewBox="0 0 18 18">
+                <path
+                  d="M9 0 L11 7 L18 9 L11 11 L9 18 L7 11 L0 9 L7 7Z"
+                  fill="#c8930a"
+                />
+              </svg>
+              <i />
+            </div>
+            <p className="cert-to">est décerné à</p>
+            <p className="cert-name" style={{ fontSize: nameSize(name) }}>
+              {name}
+            </p>
+            <p className="cert-desc">
+              pour avoir tapé pendant{" "}
+              <strong>{durationLabel(TEST_SECONDS)}</strong> un texte français,
+              accents et ponctuation compris, au clavier{" "}
+              <strong>{layout}</strong>, avec les résultats suivants :
+            </p>
 
-        <div
-          className="flex w-full flex-col items-center justify-between gap-3 pt-2 text-sm sm:flex-row"
-          style={{ color: MUTED }}
-        >
-          <span>Le {DATE.format(certificate.date)}</span>
-          <Mascot mood="happy" size={56} className="hidden sm:block" />
-          <span className="font-mono font-bold tracking-wider">
-            {certificate.code}
-          </span>
+            <dl className="cert-stats">
+              <Stat label="mots par minute" value={String(certificate.wpm)} />
+              <Stat
+                label="précision"
+                value={String(certificate.accuracy)}
+                unit="%"
+              />
+              <Stat label="niveau atteint" value={level.name} />
+            </dl>
+
+            <div className="cert-foot">
+              <div className="cert-sig">
+                <p className="cert-sig-value">
+                  {DATE.format(certificate.date)}
+                </p>
+                <div className="cert-line" />
+                <p className="cert-caption">Délivré le</p>
+                <p className="cert-sub">
+                  Code <span className="cert-code">{certificate.code}</span>
+                </p>
+              </div>
+
+              <div className="cert-seal">
+                <svg viewBox="0 0 240 240" aria-hidden="true">
+                  <defs>
+                    <radialGradient id={`${id}-gold`} cx="50%" cy="40%">
+                      <stop offset="0" stopColor="#fff1b8" />
+                      <stop offset="0.7" stopColor="#f3c843" />
+                      <stop offset="1" stopColor="#c8930a" />
+                    </radialGradient>
+                  </defs>
+                  <path
+                    d="M70 170 L50 238 L82 222 L98 248 L112 182Z"
+                    fill="#c0392b"
+                  />
+                  <path
+                    d="M170 170 L190 238 L158 222 L142 248 L128 182Z"
+                    fill="#a93226"
+                  />
+                  <polygon points={ROSETTE} fill="#c8930a" />
+                  <circle
+                    cx={120}
+                    cy={116}
+                    r={94}
+                    fill={`url(#${id}-gold)`}
+                    stroke="#9a6c00"
+                    strokeWidth={2}
+                  />
+                  <circle
+                    cx={120}
+                    cy={116}
+                    r={84}
+                    fill="none"
+                    stroke="#9a6c00"
+                    strokeDasharray="2 4"
+                  />
+                </svg>
+                <div className="cert-clac">
+                  <Mascot mood="wave" />
+                </div>
+                <p className="cert-level">{level.name}</p>
+              </div>
+
+              <div className="cert-sig">
+                <p className="cert-sig-value cert-hand" aria-hidden="true">
+                  Clac
+                </p>
+                <div className="cert-line" />
+                <p className="cert-caption">Clac</p>
+                <p className="cert-sub">Coach en chef, frappe</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </article>
   );
 }
 
-function Figure({ label, value }: { label: string; value: string }) {
+function Stat({
+  label,
+  value,
+  unit,
+}: {
+  label: string;
+  value: string;
+  unit?: string;
+}) {
   return (
-    <div
-      className="flex min-w-28 flex-col items-center rounded-2xl border-2 px-4 py-2"
-      style={{ borderColor: GOLD }}
-    >
-      <span className="text-3xl font-black tabular-nums sm:text-4xl">
+    <div className="cert-stat flex flex-col-reverse">
+      <dt>{label}</dt>
+      <dd>
         {value}
-      </span>
-      <span
-        className="text-xs font-bold tracking-wider uppercase"
-        style={{ color: MUTED }}
-      >
-        {label}
-      </span>
+        {unit && <small>{unit}</small>}
+      </dd>
     </div>
   );
 }

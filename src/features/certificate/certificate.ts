@@ -14,6 +14,13 @@ import { LAYOUTS, type LayoutId } from "../keyboard/layout";
 
 /** Durée du test, en secondes. */
 export const TEST_SECONDS = 60;
+/** Durée en toutes lettres, pour le certificat (« une minute »). */
+export function durationLabel(seconds: number): string {
+  if (seconds % 60 !== 0) return `${String(seconds)} secondes`;
+  const minutes = seconds / 60;
+  return minutes === 1 ? "une minute" : `${String(minutes)} minutes`;
+}
+
 /** Précision minimale pour obtenir le certificat. */
 export const MIN_ACCURACY = 90;
 

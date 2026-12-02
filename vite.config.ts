@@ -92,6 +92,9 @@ export default defineConfig({
           // téléchargées que si une page en a besoin).
           "**/*-latin-wght-normal-*.woff2",
           "**/*-latin-ext-wght-normal-*.woff2",
+          // Certificat : titres, nom en italique et signature.
+          "**/fraunces-latin-wght-italic-*.woff2",
+          "**/great-vibes-latin-400-normal-*.woff2",
         ],
         // La bibliothèque des comptes n'est pas préchargée : elle n'est
         // téléchargée (puis gardée en cache) qu'à la première connexion.

@@ -387,12 +387,15 @@
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+  /* Toute la page, sans dépasser sa hauteur (format A4 paysage). */
   #certificate {
     position: fixed;
     inset: 0;
     margin: auto;
     height: fit-content;
-    max-width: none;
+    max-width: calc(100vh * 297 / 210);
+  }
+  #certificate .cert-sheet {
     box-shadow: none;
   }
 }
