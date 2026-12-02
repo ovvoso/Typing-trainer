@@ -1,0 +1,5 @@
+/*
+ * Page de présentation publique (/decouvrir/) : mêmes jetons, polices et
+ * utilitaires que l'app, sans JavaScript.
+ */
+@import "../index.css";
