@@ -88,6 +88,7 @@ export function TypingArea({ target, input, dimmed }: Props) {
   return (
     <div
       ref={containerRef}
+      data-testid="typing-text"
       className={`relative max-h-[4.9em] w-full overflow-hidden font-mono text-2xl leading-relaxed tracking-wide transition-opacity sm:text-3xl ${
         dimmed ? "opacity-70" : "opacity-100"
       }`}
