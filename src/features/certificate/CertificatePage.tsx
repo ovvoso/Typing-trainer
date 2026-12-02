@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, Award, Printer, RotateCcw, Timer } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowLeft, Award, RotateCcw, Timer } from "lucide-react";
 import { goBack, hrefFor } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
 import { INPUT, LABEL } from "../account/fields";
@@ -29,6 +29,7 @@ import {
   type TestResult,
 } from "./certificate";
 import { CertificateCard } from "./CertificateCard";
+import { CertificateShare } from "./CertificateShare";
 
 interface Props {
   heatmap: Heatmap;
@@ -285,6 +286,7 @@ function Result({
   onRetry: () => void;
   onClose: () => void;
 }) {
+  const card = useRef<HTMLDivElement>(null);
   if (!result.valid) {
     return (
       <section className="flex flex-col items-center gap-6 text-center">
@@ -307,18 +309,11 @@ function Result({
           ? "Certificat obtenu ! C'est ton meilleur résultat."
           : "Certificat obtenu, bravo !"}
       </MascotSays>
-      <CertificateCard certificate={certificate} />
+      <div ref={card} className="flex w-full justify-center">
+        <CertificateCard certificate={certificate} />
+      </div>
       <div className="flex w-full max-w-lg flex-col gap-3">
-        <Button
-          size="lg"
-          block
-          onClick={() => {
-            window.print();
-          }}
-          icon={<Printer size={20} aria-hidden="true" />}
-        >
-          Imprimer ou enregistrer en PDF
-        </Button>
+        <CertificateShare certificate={certificate} card={card} />
         <Actions onRetry={onRetry} onClose={onClose} />
       </div>
     </section>

@@ -24,9 +24,13 @@ function nameSize(name: string): string {
   return `${String(Math.min(5.25, 150 / Math.max(name.length, 1)))}cqw`;
 }
 
-function Corner() {
+function Corner({ at }: { at: "tl" | "tr" | "bl" | "br" }) {
   return (
-    <svg className="cert-corner" viewBox="0 0 54 54" aria-hidden="true">
+    <svg
+      className={`cert-corner cert-corner-${at}`}
+      viewBox="0 0 54 54"
+      aria-hidden="true"
+    >
       <path
         d="M4 50 V14 Q4 4 14 4 H50"
         fill="none"
@@ -103,10 +107,10 @@ export function CertificateCard({ certificate }: { certificate: Certificate }) {
             />
           </svg>
           <div className="cert-frame" />
-          <Corner />
-          <Corner />
-          <Corner />
-          <Corner />
+          <Corner at="tl" />
+          <Corner at="tr" />
+          <Corner at="bl" />
+          <Corner at="br" />
 
           <div className="cert-content">
             <p className="cert-brand">
