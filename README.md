@@ -70,6 +70,20 @@ Les icônes de `public/` ont été générées depuis `public/icon.svg` avec
 [@vite-pwa/assets-generator](https://vite-pwa-org.netlify.app/assets-generator/)
 (préréglage `minimal-2023`, fond `#0f1114` pour les icônes masquables).
 
+## Page de présentation et référencement
+
+- `decouvrir/index.html` : page publique statique (HTML et CSS, sans
+  JavaScript) qui présente frappe, avec une FAQ. Deuxième entrée du build Vite.
+- `index.html` et la présentation ont titre, description, lien canonique,
+  aperçu de partage (Open Graph, `public/og-image.png`, 1200 × 630) et données
+  structurées schema.org.
+- `robots.txt` et `sitemap.xml` sont produits au build (`vite.config.ts`).
+  L'adresse du site vient de la variable `SITE_URL` (par défaut
+  `https://typing-trainer-9pg.pages.dev`) : à définir dans Cloudflare Pages en
+  cas de nom de domaine.
+- `public/clac.svg` : rendu statique de `<Mascot mood="wave">`, utilisé par la
+  présentation et l'image d'aperçu.
+
 ## Rappels d'entraînement
 
 Réglages → Pratique → « Rappel quotidien » : une notification par jour, à

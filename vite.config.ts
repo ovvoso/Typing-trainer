@@ -1,15 +1,54 @@
 /// <reference types="vitest/config" />
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { fileURLToPath } from "node:url";
+import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 const THEME_COLOR = "#ffffff";
+
+/** Adresse publique du site (liens canoniques, aperçus, sitemap). */
+const SITE_URL = (
+  process.env.SITE_URL ?? "https://typing-trainer-9pg.pages.dev"
+).replace(/\/$/, "");
+
+/** Pages publiques, à indexer. L'app vit à la racine (adresses en `#/…`). */
+const PUBLIC_PAGES = ["/", "/decouvrir/"];
+
+/**
+ * Référencement : remplace `%SITE_URL%` dans les pages HTML et produit
+ * robots.txt et sitemap.xml (https://www.sitemaps.org/protocol.html).
+ */
+function seo(): Plugin {
+  return {
+    name: "frappe-seo",
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html) => html.replaceAll("%SITE_URL%", SITE_URL),
+    },
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "robots.txt",
+        source: `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+      });
+      const urls = PUBLIC_PAGES.map(
+        (page) => `  <url><loc>${SITE_URL}${page}</loc></url>`,
+      ).join("\n");
+      this.emitFile({
+        type: "asset",
+        fileName: "sitemap.xml",
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+      });
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    seo(),
     // Application installable et utilisable hors ligne (https://vite-pwa-org.netlify.app).
     VitePWA({
       // La mise à jour est proposée, jamais imposée : un rechargement
@@ -56,12 +95,20 @@ export default defineConfig({
         ],
         // La bibliothèque des comptes n'est pas préchargée : elle n'est
         // téléchargée (puis gardée en cache) qu'à la première connexion.
-        globIgnores: ["**/supabase-*.js"],
+        // L'image d'aperçu (réseaux sociaux) ne sert pas à l'app.
+        globIgnores: ["**/supabase-*.js", "og-image.png"],
       },
     }),
   ],
   build: {
     rollupOptions: {
+      // L'app, et la page de présentation publique (HTML et CSS seulement).
+      input: {
+        index: fileURLToPath(new URL("index.html", import.meta.url)),
+        decouvrir: fileURLToPath(
+          new URL("decouvrir/index.html", import.meta.url),
+        ),
+      },
       output: {
         // Nom stable pour le morceau chargé à la demande (voir globIgnores).
         manualChunks: (id) =>

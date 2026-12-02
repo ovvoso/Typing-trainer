@@ -92,6 +92,12 @@ export function Welcome({ account, onStart }: Props) {
                 </Button>
               )}
             </div>
+            <a
+              href="/decouvrir/"
+              className="text-sm font-bold text-info-ink underline-offset-4 hover:underline"
+            >
+              En savoir plus sur frappe
+            </a>
           </>
         ) : (
           <>

@@ -83,6 +83,12 @@ test("accessibilité : début d'une leçon", async ({ page }) => {
 test.describe("première visite", () => {
   test.use({ welcomed: false });
 
+  test("accessibilité : page de présentation", async ({ page }) => {
+    await page.goto("/decouvrir/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+  });
+
   test("accessibilité : accueil", async ({ page }) => {
     await page.goto("/");
     await expect(
