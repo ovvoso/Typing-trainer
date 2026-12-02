@@ -76,6 +76,11 @@ const LeaguesPage = lazy(() =>
     default: m.LeaguesPage,
   })),
 );
+const NotFoundPage = lazy(() =>
+  import("../features/errors/NotFoundPage").then((m) => ({
+    default: m.NotFoundPage,
+  })),
+);
 const Welcome = lazy(() =>
   import("../features/onboarding/Welcome").then((m) => ({
     default: m.Welcome,
@@ -108,7 +113,7 @@ function usePrefetchPages() {
 }
 
 export default function App() {
-  const { route, lessonId } = useAppLocation();
+  const { route, lessonId, notFound: unknownAddress } = useAppLocation();
 
   // Données de progression (locales, synchronisées si un compte est connecté).
   const {
@@ -165,14 +170,19 @@ export default function App() {
     }
   }, [welcomed, showWelcome, account.state.status]);
 
+  // Leçon de l'adresse : `undefined` si elle n'existe pas.
+  const found = useMemo(
+    () => (lessonId === null ? null : findLesson(lessonId, layout.id)),
+    [lessonId, layout.id],
+  );
   // Leçon ouverte par l'adresse, seulement si elle est débloquée.
-  const lesson = useMemo(() => {
-    const found =
-      lessonId === null ? undefined : findLesson(lessonId, layout.id);
-    return found && isUnlocked(lessonIndex(found), progress) ? found : null;
-  }, [lessonId, progress, layout.id]);
-  // Écran de frappe (ou de leçon) : toute la place, sans colonne de droite.
+  const lesson =
+    found && isUnlocked(lessonIndex(found), progress) ? found : null;
+  const notFound = unknownAddress || found === undefined;
+  // Écran de frappe (ou de leçon, ou page introuvable) : toute la place,
+  // sans colonne de droite.
   const focused =
+    notFound ||
     route === "practice" ||
     route === "review" ||
     route === "certificate" ||
@@ -263,7 +273,9 @@ export default function App() {
               className={`flex min-w-0 flex-1 flex-col gap-8 ${focused ? "justify-center" : ""}`}
             >
               <Suspense fallback={null}>
-                {route === "lessons" && (
+                {notFound && <NotFoundPage />}
+
+                {!notFound && route === "lessons" && (
                   <LessonsPage
                     progress={progress}
                     lesson={lesson}

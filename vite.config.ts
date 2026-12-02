@@ -95,16 +95,24 @@ export default defineConfig({
         ],
         // La bibliothèque des comptes n'est pas préchargée : elle n'est
         // téléchargée (puis gardée en cache) qu'à la première connexion.
-        // L'image d'aperçu (réseaux sociaux) ne sert pas à l'app.
-        globIgnores: ["**/supabase-*.js", "og-image.png"],
+        // L'image d'aperçu (réseaux sociaux) et les pages servies par
+        // l'hébergeur (introuvable, maintenance) ne servent pas à l'app.
+        globIgnores: [
+          "**/supabase-*.js",
+          "og-image.png",
+          "404.html",
+          "maintenance.html",
+        ],
       },
     }),
   ],
   build: {
     rollupOptions: {
-      // L'app, et la page de présentation publique (HTML et CSS seulement).
+      // L'app, la page de présentation publique et la page introuvable
+      // (HTML et CSS seulement).
       input: {
         index: fileURLToPath(new URL("index.html", import.meta.url)),
+        notFound: fileURLToPath(new URL("404.html", import.meta.url)),
         decouvrir: fileURLToPath(
           new URL("decouvrir/index.html", import.meta.url),
         ),

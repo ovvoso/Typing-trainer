@@ -40,6 +40,7 @@ const PAGES = [
   ["statistiques", "#/statistiques"],
   ["profil", "#/profil"],
   ["réglages", "#/reglages"],
+  ["page introuvable", "#/page-inconnue"],
 ] as const;
 
 for (const [name, hash] of PAGES) {
@@ -79,6 +80,28 @@ test("accessibilité : début d'une leçon", async ({ page }) => {
   await expect(page.getByRole("button", { name: "C'est parti" })).toBeVisible();
   expect(await audit(page)).toEqual([]);
 });
+
+test("accessibilité : écran de plantage", async ({ page }) => {
+  await page.route(/\/assets\/LessonsPage-[\w-]+\.js$/, (route) =>
+    route.abort(),
+  );
+  await open(page, "#/lecons");
+  await expect(
+    page.getByRole("button", { name: "Recharger la page" }),
+  ).toBeVisible();
+  expect(await audit(page)).toEqual([]);
+});
+
+for (const [name, path] of [
+  ["page introuvable de l'hébergeur", "/404.html"],
+  ["page de maintenance", "/maintenance.html"],
+] as const) {
+  test(`accessibilité : ${name}`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+  });
+}
 
 test.describe("première visite", () => {
   test.use({ welcomed: false });
