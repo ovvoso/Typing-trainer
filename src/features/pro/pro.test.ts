@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  formatFcfa,
   isCertificateUnlocked,
   isPromoCode,
   isProActive,
   normalizePromoCode,
   parseRedeemResult,
-  yearlySaving,
 } from "./pro";
 
 describe("frappe Pro", () => {
@@ -70,10 +68,5 @@ describe("frappe Pro", () => {
     expect(isPromoCode("AMIS2026")).toBe(true);
     expect(isPromoCode("AB")).toBe(false);
     expect(isPromoCode("AMIS_2026")).toBe(false);
-  });
-
-  it("affiche les prix en francs CFA", () => {
-    expect(formatFcfa(15000).replace(/\s/g, " ")).toBe("15 000 FCFA");
-    expect(yearlySaving(2000, 15000)).toBe(38);
   });
 });

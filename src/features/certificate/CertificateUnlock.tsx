@@ -4,13 +4,13 @@ import { hrefFor } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
 import { loadClient } from "../account/client";
 import type { AccountState } from "../account/useAccount";
-import { explainProError, unlockCertificate } from "../pro/api";
-import { formatFcfa, isProActive, OFFERS } from "../pro/pro";
+import { canPay, explainProError, unlockCertificate } from "../pro/api";
+import { Checkout } from "../pro/Checkout";
+import { countryOf, formatPrice, loadCountry, PRICES } from "../pro/pricing";
+import { isProActive } from "../pro/pro";
 import { PromoForm } from "../pro/PromoForm";
-import type { ProView } from "../pro/usePro";
+import type { PaymentView, ProView } from "../pro/usePro";
 import type { Certificate } from "./certificate";
-
-const PRICE = OFFERS.find((offer) => offer.id === "certificate")?.price ?? 0;
 
 const LINK_BUTTON =
   "press flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl px-6 text-base font-extrabold tracking-wide uppercase";
@@ -23,13 +23,19 @@ export function CertificateUnlock({
   certificate,
   account,
   view,
+  payment,
   onUnlocked,
 }: {
   certificate: Certificate;
   account: AccountState;
   view: ProView;
+  payment: PaymentView;
   onUnlocked: () => void;
 }) {
+  const [checkout, setCheckout] = useState(false);
+  const [currency] = useState(() => countryOf(loadCountry()).currency);
+  const price = formatPrice(PRICES[currency].certificate, currency);
+  const open = payment.status === "ready" && canPay(payment.value);
   const [error, setError] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
   const [now] = useState(Date.now);
@@ -86,7 +92,7 @@ export function CertificateUnlock({
         Impossible de vérifier ton accès. Vérifie ta connexion et réessaie.
       </p>
     );
-  } else if (view.status === "ready" && isProActive(view.pro, now)) {
+  } else if (view.status === "ready" && isProActive(view.value, now)) {
     body = (
       <Button
         size="lg"
@@ -98,16 +104,34 @@ export function CertificateUnlock({
         Débloquer avec Pro
       </Button>
     );
+  } else if (checkout) {
+    return (
+      <Checkout
+        offer="certificate"
+        certificate={certificate}
+        onPaid={onUnlocked}
+        onCancel={() => {
+          setCheckout(false);
+        }}
+      />
+    );
   } else {
     body = (
       <>
         <p className="text-base text-subtle">
           Télécharge, partage et imprime ton certificat pour{" "}
-          <strong className="text-text">{formatFcfa(PRICE)}</strong>, ou
-          débloque tous tes certificats avec frappe Pro.
+          <strong className="text-text">{price}</strong>, ou débloque tous tes
+          certificats avec frappe Pro.
         </p>
-        <Button size="lg" block disabled>
-          Payer {formatFcfa(PRICE)} (bientôt)
+        <Button
+          size="lg"
+          block
+          disabled={!open}
+          onClick={() => {
+            setCheckout(true);
+          }}
+        >
+          {open ? `Payer ${price}` : `Payer ${price} (bientôt)`}
         </Button>
         <a
           href={hrefFor("pro")}

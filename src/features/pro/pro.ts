@@ -83,8 +83,7 @@ export function isPromoCode(value: string): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// Offres (prix de référence en francs CFA ; d'autres devises viendront avec
-// le paiement).
+// Offres (prix par pays : voir pricing.ts)
 // ---------------------------------------------------------------------------
 
 export type OfferId = "monthly" | "yearly" | "certificate";
@@ -92,29 +91,21 @@ export type OfferId = "monthly" | "yearly" | "certificate";
 export interface Offer {
   id: OfferId;
   name: string;
-  /** Prix en francs CFA (XOF). */
-  price: number;
   period: string;
 }
 
-export const OFFERS: readonly Offer[] = [
-  { id: "monthly", name: "Pro mensuel", price: 2000, period: "par mois" },
-  { id: "yearly", name: "Pro annuel", price: 15000, period: "par an" },
-  {
-    id: "certificate",
-    name: "Un certificat",
-    price: 1500,
-    period: "à l'unité",
-  },
+export const OFFER_IDS: readonly OfferId[] = [
+  "monthly",
+  "yearly",
+  "certificate",
 ];
 
-const FCFA = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
-
-export function formatFcfa(amount: number): string {
-  return `${FCFA.format(amount)} FCFA`;
-}
-
-/** Économie de l'offre annuelle par rapport à douze mois (en %). */
-export function yearlySaving(monthly: number, yearly: number): number {
-  return Math.round((1 - yearly / (monthly * 12)) * 100);
-}
+export const OFFERS: Readonly<Record<OfferId, Offer>> = {
+  monthly: { id: "monthly", name: "Pro mensuel", period: "par mois" },
+  yearly: { id: "yearly", name: "Pro annuel", period: "par an" },
+  certificate: {
+    id: "certificate",
+    name: "Un certificat",
+    period: "à l'unité",
+  },
+};

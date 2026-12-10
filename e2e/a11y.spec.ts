@@ -107,6 +107,20 @@ test("accessibilité : certificat à débloquer (connecté)", async ({ page }) =
   expect(await audit(page)).toEqual([]);
 });
 
+test("accessibilité : paiement en mode test", async ({ page }) => {
+  await signIn(page);
+  await page.route(/\/rest\/v1\/(pro_access|certificates)/, (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.route(/\/rest\/v1\/rpc\/payment_config/, (route) =>
+    route.fulfill({ json: { mode: "test", tester: true } }),
+  );
+  await open(page, "#/pro");
+  await page.getByRole("button", { name: "Choisir Pro mensuel" }).click();
+  await expect(page.getByLabel("Pays")).toBeVisible();
+  expect(await audit(page)).toEqual([]);
+});
+
 test("accessibilité : écran de plantage", async ({ page }) => {
   await page.route(/\/assets\/LessonsPage-[\w-]+\.js$/, (route) =>
     route.abort(),

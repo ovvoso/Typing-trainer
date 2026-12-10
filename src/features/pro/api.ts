@@ -1,7 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isRecord } from "../../shared/storage";
 import type { Certificate } from "../certificate/certificate";
+import type { Currency } from "./pricing";
 import {
+  type OfferId,
   parseRedeemResult,
   parseTime,
   type ProStatus,
@@ -32,6 +34,14 @@ export class ProRequiredError extends Error {
   }
 }
 
+/** Paiement fermé (mode « off ») ou réservé aux testeurs. */
+export class PaymentClosedError extends Error {
+  constructor() {
+    super("Paiement indisponible");
+    this.name = "PaymentClosedError";
+  }
+}
+
 interface ServerError {
   code?: string;
   message: string;
@@ -46,6 +56,7 @@ function fail(error: ServerError): never {
   }
   if (error.code === "P0002") throw new TooManyAttemptsError();
   if (error.code === "P0003") throw new ProRequiredError();
+  if (error.code === "P0004") throw new PaymentClosedError();
   throw new Error(error.message);
 }
 
@@ -126,6 +137,112 @@ export async function unlockCertificate(
   return result.data;
 }
 
+// ---------------------------------------------------------------------------
+// Paiement
+// ---------------------------------------------------------------------------
+
+export type PaymentMode = "off" | "test" | "live";
+
+export interface PaymentConfig {
+  mode: PaymentMode;
+  /** Le compte peut simuler des paiements (mode test). */
+  tester: boolean;
+}
+
+/** Le compte peut payer : paiement réel ouvert, ou testeur en mode test. */
+export function canPay(config: PaymentConfig): boolean {
+  return config.mode === "live" || (config.mode === "test" && config.tester);
+}
+
+export async function fetchPaymentConfig(
+  client: SupabaseClient,
+): Promise<PaymentConfig> {
+  const result: { data: unknown; error: ServerError | null } =
+    await client.rpc("payment_config");
+  if (result.error) fail(result.error);
+  const data = result.data;
+  if (
+    !isRecord(data) ||
+    (data.mode !== "off" && data.mode !== "test" && data.mode !== "live")
+  ) {
+    throw new Error("Réponse inattendue du serveur");
+  }
+  return { mode: data.mode, tester: data.tester === true };
+}
+
+export interface Payment {
+  id: string;
+  amount: number;
+  currency: Currency;
+  /** `test` : paiement simulé. */
+  test: boolean;
+}
+
+export type CreatePaymentResult =
+  | { status: "created"; payment: Payment }
+  /** Certificat déjà débloqué par ce compte : rien à payer. */
+  | { status: "already_unlocked" };
+
+const CURRENCIES = new Set<string>(["XOF", "XAF", "GNF", "EUR"]);
+
+/** Demande de paiement ; le serveur fixe le montant. */
+export async function createPayment(
+  client: SupabaseClient,
+  offer: OfferId,
+  currency: Currency,
+  country: string,
+  certificate: Certificate | null,
+): Promise<CreatePaymentResult> {
+  const result: { data: unknown; error: ServerError | null } = await client.rpc(
+    "create_payment",
+    {
+      p_offer: offer,
+      p_currency: currency,
+      p_country: country,
+      p_certificate: certificate ? certificatePayload(certificate) : null,
+    },
+  );
+  if (result.error) fail(result.error);
+  const data = result.data;
+  if (isRecord(data) && data.status === "already_unlocked") {
+    return { status: "already_unlocked" };
+  }
+  if (
+    !isRecord(data) ||
+    data.status !== "created" ||
+    typeof data.id !== "string" ||
+    typeof data.amount !== "number" ||
+    typeof data.currency !== "string" ||
+    !CURRENCIES.has(data.currency)
+  ) {
+    throw new Error("Réponse inattendue du serveur");
+  }
+  return {
+    status: "created",
+    payment: {
+      id: data.id,
+      amount: data.amount,
+      currency: data.currency as Currency,
+      test: data.provider === "test",
+    },
+  };
+}
+
+/** Mode test : simule l'issue du paiement. Renvoie son nouvel état. */
+export async function simulatePayment(
+  client: SupabaseClient,
+  id: string,
+  success: boolean,
+): Promise<"paid" | "failed"> {
+  const result: { data: unknown; error: ServerError | null } = await client.rpc(
+    "simulate_payment",
+    { p_id: id, p_success: success },
+  );
+  if (result.error) fail(result.error);
+  if (result.data === "paid" || result.data === "failed") return result.data;
+  throw new Error("Réponse inattendue du serveur");
+}
+
 /** Message à montrer pour une erreur de ces fonctions. */
 export function explainProError(error: unknown): string {
   if (error instanceof TooManyAttemptsError) {
@@ -136,6 +253,9 @@ export function explainProError(error: unknown): string {
   }
   if (error instanceof ProRequiredError) {
     return "Ton abonnement Pro n'est plus actif.";
+  }
+  if (error instanceof PaymentClosedError) {
+    return "Le paiement n'est pas encore ouvert.";
   }
   return "Impossible de joindre le serveur. Vérifie ta connexion et réessaie.";
 }
