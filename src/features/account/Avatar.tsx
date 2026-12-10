@@ -49,17 +49,18 @@ export function Avatar({
       />
     );
   }
+  // Initiale en contenu CSS (`::before`) : elle n'entre pas dans le texte
+  // visible du bouton qui contient l'avatar (WCAG 2.5.3, nom et libellé).
   return (
     <span
       aria-hidden="true"
+      data-initial={Array.from(name)[0] ?? "?"}
       style={{
         ...style,
         fontSize: size * 0.45,
         backgroundColor: colorFor(name),
       }}
-      className="flex shrink-0 items-center justify-center rounded-full font-black text-on-bright uppercase"
-    >
-      {Array.from(name)[0] ?? "?"}
-    </span>
+      className="flex shrink-0 items-center justify-center rounded-full font-black text-on-bright uppercase before:content-[attr(data-initial)]"
+    />
   );
 }

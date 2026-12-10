@@ -223,6 +223,39 @@ descendent, comme ceux qui n'ont pas joué.
   (`certificateImage.ts`, chargé au premier clic), partagé par la feuille de
   partage du système (Web Share API, surtout sur mobile) ou téléchargé.
 - Pas encore de vérification en ligne du code (il faudra un serveur).
+- Passer le test et voir son résultat est gratuit ; télécharger, partager ou
+  imprimer le certificat demande de le débloquer (voir frappe Pro). Avant,
+  il s'affiche en aperçu, avec un filigrane, et ne s'imprime pas.
+
+## frappe Pro
+
+Page `#/pro` : offres (2 000 FCFA par mois, 15 000 FCFA par an, 1 500 FCFA
+le certificat), ce que Pro ajoute et ce qui reste gratuit, code promo.
+
+- Serveur : `supabase/migrations/20261210000000_pro.sql` (à lancer dans le
+  SQL Editor). Tables `pro_access` (fin de l'abonnement) et `certificates`
+  (certificats débloqués), en lecture seule pour l'app : seules des
+  fonctions du serveur y écrivent. Le paiement passera par une Edge Function
+  qui vérifie la signature du prestataire ; un simple retour de paiement ne
+  donne jamais accès.
+- Codes promo : `redeem_promo(code, certificat)` ; un code sert une fois par
+  compte, dans la limite de `max_uses`. Cinq codes faux par heure au plus.
+  Personne ne peut lire la liste des codes depuis l'app.
+- Créer un code (SQL Editor) :
+
+  ```sql
+  -- 20 certificats offerts (un par compte) :
+  insert into public.promo_codes (code, grants, max_uses, note)
+  values ('AMIS2026', 'certificate', 20, 'Amis');
+  -- 30 jours de Pro, 10 comptes, jusqu'au 31 janvier :
+  insert into public.promo_codes (code, grants, pro_days, max_uses, expires_at)
+  values ('PRO30', 'pro', 30, 10, '2027-01-31');
+  -- Désactiver un code :
+  update public.promo_codes set active = false where code = 'PRO30';
+  ```
+
+- Limite connue : le résultat du test est envoyé par l'app ; le serveur
+  enregistre le certificat débloqué tel quel (contrôles de forme seulement).
 
 ## Course contre le fantôme
 

@@ -3,6 +3,7 @@ import {
   Award,
   BrainCircuit,
   ChartColumn,
+  Crown,
   Ellipsis,
   Keyboard,
   Map as MapIcon,
@@ -31,6 +32,7 @@ const ITEMS: Readonly<Record<NavRoute, { label: string; Icon: LucideIcon }>> = {
   certificate: { label: "Test certifié", Icon: Award },
   badges: { label: "Badges", Icon: Medal },
   stats: { label: "Statistiques", Icon: ChartColumn },
+  pro: { label: "frappe Pro", Icon: Crown },
   profile: { label: "Profil", Icon: UserRound },
   settings: { label: "Réglages", Icon: Settings },
 };

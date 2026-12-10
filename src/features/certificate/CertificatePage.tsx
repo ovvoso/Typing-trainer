@@ -3,10 +3,13 @@ import { ArrowLeft, Award, RotateCcw, Timer } from "lucide-react";
 import { goBack, hrefFor } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
 import { INPUT, LABEL } from "../account/fields";
+import type { AccountState } from "../account/useAccount";
 import type { Heatmap } from "../keyboard/heatmap";
 import { useLayout } from "../keyboard/LayoutContext";
 import { LESSON_CONTENT } from "../lessons/content";
 import { MascotSays } from "../mascot/Mascot";
+import { isCertificateUnlocked } from "../pro/pro";
+import { usePro, type ProView } from "../pro/usePro";
 import { recordPlay } from "../session/recordPlay";
 import { selectStats } from "../typing/engine";
 import { TypingFooter } from "../typing/TypingFooter";
@@ -30,11 +33,12 @@ import {
 } from "./certificate";
 import { CertificateCard } from "./CertificateCard";
 import { CertificateShare } from "./CertificateShare";
+import { CertificateUnlock } from "./CertificateUnlock";
 
 interface Props {
   heatmap: Heatmap;
-  /** Nom du compte connecté (inscrit sur le certificat), sinon `null`. */
-  accountName: string | null;
+  /** Compte : son nom est inscrit sur le certificat, ses droits le débloquent. */
+  account: AccountState;
   onType: (correct: boolean) => void;
   onPlayed: (now: number) => void;
 }
@@ -53,18 +57,19 @@ const close = () => {
 type Step =
   | { kind: "intro" }
   | { kind: "test"; round: number }
-  | { kind: "result"; result: TestResult };
+  | { kind: "result"; result: TestResult }
+  /** Le meilleur certificat, revu depuis l'accueil du test. */
+  | { kind: "best"; certificate: Certificate };
 
 /** Test de vitesse certifié : règles, test d'une minute, certificat. */
-export function CertificatePage({
-  heatmap,
-  accountName,
-  onType,
-  onPlayed,
-}: Props) {
+export function CertificatePage({ heatmap, account, onType, onPlayed }: Props) {
+  const accountName = account.status === "signedIn" ? account.name : null;
+  const pro = usePro(account.status === "signedIn" ? account.userId : null);
   const [step, setStep] = useState<Step>({ kind: "intro" });
   const [best, setBest] = useState(() => certificateStore.load().best);
-  const [name, setName] = useState(() => accountName ?? certificateName.load());
+  const [typedName, setName] = useState(certificateName.load);
+  // Connecté : le nom du compte (même s'il arrive après l'ouverture).
+  const name = accountName ?? typedName;
   const round = step.kind === "test" ? step.round : 0;
   const layout = useLayout();
 
@@ -94,11 +99,19 @@ export function CertificatePage({
     );
   }
 
-  if (step.kind === "result") {
+  if (step.kind === "result" || step.kind === "best") {
+    const result: TestResult =
+      step.kind === "best"
+        ? { valid: true, certificate: step.certificate }
+        : step.result;
     return (
       <Result
-        result={step.result}
+        result={result}
         best={best}
+        review={step.kind === "best"}
+        account={account}
+        pro={pro.view}
+        onUnlocked={pro.refresh}
         onRetry={start}
         onClose={close}
       />
@@ -142,7 +155,7 @@ export function CertificatePage({
             id="certificate-name"
             autoComplete="name"
             maxLength={40}
-            value={name}
+            value={typedName}
             onChange={(e) => {
               setName(e.target.value);
             }}
@@ -173,10 +186,21 @@ export function CertificatePage({
       </div>
 
       {best && (
-        <p className="text-sm font-bold text-subtle">
-          Ton meilleur certificat : {best.wpm} mpm, {best.accuracy} % (
-          {levelOf(best.wpm).name})
-        </p>
+        <div className="flex flex-col items-center gap-2">
+          <p className="text-sm font-bold text-subtle">
+            Ton meilleur certificat : {best.wpm} mpm, {best.accuracy} % (
+            {levelOf(best.wpm).name})
+          </p>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setStep({ kind: "best", certificate: best });
+            }}
+            icon={<Award size={20} aria-hidden="true" />}
+          >
+            Voir mon meilleur certificat
+          </Button>
+        </div>
       )}
     </section>
   );
@@ -278,11 +302,20 @@ function TestRun({
 function Result({
   result,
   best,
+  review,
+  account,
+  pro,
+  onUnlocked,
   onRetry,
   onClose,
 }: {
   result: TestResult;
   best: Certificate | null;
+  /** Certificat revu (pas un test qui vient de finir). */
+  review: boolean;
+  account: AccountState;
+  pro: ProView;
+  onUnlocked: () => void;
   onRetry: () => void;
   onClose: () => void;
 }) {
@@ -302,18 +335,28 @@ function Result({
 
   const { certificate } = result;
   const isBest = best?.code === certificate.code;
+  const unlocked =
+    pro.status === "ready" && isCertificateUnlocked(pro.pro, certificate.code);
+  let message = "Certificat obtenu, bravo !";
+  if (review) message = "Voici ton meilleur certificat.";
+  else if (isBest) message = "Certificat obtenu ! C'est ton meilleur résultat.";
   return (
     <section className="flex flex-col items-center gap-6 text-center">
-      <MascotSays mood="cheer">
-        {isBest
-          ? "Certificat obtenu ! C'est ton meilleur résultat."
-          : "Certificat obtenu, bravo !"}
-      </MascotSays>
+      <MascotSays mood="cheer">{message}</MascotSays>
       <div ref={card} className="flex w-full justify-center">
-        <CertificateCard certificate={certificate} />
+        <CertificateCard certificate={certificate} preview={!unlocked} />
       </div>
       <div className="flex w-full max-w-lg flex-col gap-3">
-        <CertificateShare certificate={certificate} card={card} />
+        {unlocked ? (
+          <CertificateShare certificate={certificate} card={card} />
+        ) : (
+          <CertificateUnlock
+            certificate={certificate}
+            account={account}
+            view={pro}
+            onUnlocked={onUnlocked}
+          />
+        )}
         <Actions onRetry={onRetry} onClose={onClose} />
       </div>
     </section>
