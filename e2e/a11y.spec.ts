@@ -4,6 +4,7 @@ import {
   expect,
   open,
   passCertificateTest,
+  signIn,
   test,
   typeShownText,
 } from "./fixtures";
@@ -46,6 +47,7 @@ const PAGES = [
   ["statistiques", "#/statistiques"],
   ["profil", "#/profil"],
   ["réglages", "#/reglages"],
+  ["frappe Pro", "#/pro"],
   ["page introuvable", "#/page-inconnue"],
 ] as const;
 
@@ -92,6 +94,16 @@ test("accessibilité : certificat obtenu", async ({ page }) => {
   await expect(
     page.getByRole("article", { name: "Certificat de vitesse de frappe" }),
   ).toBeVisible();
+  expect(await audit(page)).toEqual([]);
+});
+
+test("accessibilité : certificat à débloquer (connecté)", async ({ page }) => {
+  await signIn(page);
+  await page.route(/\/rest\/v1\/(pro_access|certificates)/, (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await passCertificateTest(page, { signedIn: true });
+  await expect(page.getByLabel("Code promo")).toBeVisible();
   expect(await audit(page)).toEqual([]);
 });
 

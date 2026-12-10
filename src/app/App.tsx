@@ -71,6 +71,9 @@ const BadgesPage = lazy(() =>
     default: m.BadgesPage,
   })),
 );
+const ProPage = lazy(() =>
+  import("../features/pro/ProPage").then((m) => ({ default: m.ProPage })),
+);
 const LeaguesPage = lazy(() =>
   import("../features/leagues/LeaguesPage").then((m) => ({
     default: m.LeaguesPage,
@@ -305,11 +308,7 @@ export default function App() {
                 {route === "certificate" && (
                   <CertificatePage
                     heatmap={heatmap}
-                    accountName={
-                      account.state.status === "signedIn"
-                        ? account.state.name
-                        : null
-                    }
+                    account={account.state}
                     onType={sound.play}
                     onPlayed={setDailyNow}
                   />
@@ -333,6 +332,8 @@ export default function App() {
                     now={dailyNow}
                   />
                 )}
+
+                {route === "pro" && <ProPage account={account.state} />}
 
                 {route === "profile" && (
                   <ProfilePage

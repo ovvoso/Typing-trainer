@@ -55,9 +55,16 @@ function Corner({ at }: { at: "tl" | "tr" | "bl" | "br" }) {
 
 /**
  * Le certificat, au format A4 paysage. Identifié par `#certificate` pour
- * l'impression : seul lui sort sur la page (voir index.css).
+ * l'impression : seul lui sort sur la page (voir index.css). `preview` :
+ * certificat pas encore débloqué, marqué « Aperçu » et non imprimable.
  */
-export function CertificateCard({ certificate }: { certificate: Certificate }) {
+export function CertificateCard({
+  certificate,
+  preview = false,
+}: {
+  certificate: Certificate;
+  preview?: boolean;
+}) {
   const id = useId();
   const level = levelOf(certificate.wpm);
   const name = certificate.name || "Anonyme";
@@ -65,7 +72,7 @@ export function CertificateCard({ certificate }: { certificate: Certificate }) {
 
   return (
     <article
-      id="certificate"
+      id={preview ? undefined : "certificate"}
       aria-label="Certificat de vitesse de frappe"
       className="cert max-w-3xl"
     >
@@ -107,6 +114,12 @@ export function CertificateCard({ certificate }: { certificate: Certificate }) {
             />
           </svg>
           <div className="cert-frame" />
+          {preview && (
+            <p className="cert-preview">
+              <span aria-hidden="true">Aperçu</span>
+              <span className="sr-only">Aperçu, non débloqué</span>
+            </p>
+          )}
           <Corner at="tl" />
           <Corner at="tr" />
           <Corner at="bl" />

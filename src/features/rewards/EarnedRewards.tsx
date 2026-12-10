@@ -18,9 +18,14 @@ export function EarnedRewards({ earned }: { earned: Earned }) {
       {rewards.quests.map((quest) => (
         <span
           key={quest.id}
-          className="flex items-center gap-2 text-sm font-bold text-success"
+          className="flex items-center gap-2 text-sm font-bold text-text"
         >
-          <Check size={18} strokeWidth={3} aria-hidden="true" />
+          <Check
+            size={18}
+            strokeWidth={3}
+            aria-hidden="true"
+            className="text-success"
+          />
           Quête terminée : {quest.label}
         </span>
       ))}

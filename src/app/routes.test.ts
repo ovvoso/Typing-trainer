@@ -66,6 +66,7 @@ describe("navigation", () => {
       "review",
       "certificate",
       "stats",
+      "pro",
       "profile",
       "settings",
     ]);
