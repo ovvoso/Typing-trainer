@@ -2,10 +2,15 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import type { Certificate } from "../certificate/certificate";
 import {
+  canPay,
+  createPayment,
+  fetchPaymentConfig,
   fetchProStatus,
+  PaymentClosedError,
   ProRequiredError,
   ProUnavailableError,
   redeemPromo,
+  simulatePayment,
   TooManyAttemptsError,
   unlockCertificate,
 } from "./api";
@@ -137,5 +142,75 @@ describe("API de frappe Pro", () => {
       CERTIFICATE.code,
     );
     expect((calls[0] as unknown[])[0]).toBe("unlock_certificate");
+  });
+
+  it("lit le mode de paiement", async () => {
+    const { client } = fakeClient({
+      rpc: { data: { mode: "test", tester: true }, error: null },
+    });
+    const config = await fetchPaymentConfig(client);
+    expect(config).toEqual({ mode: "test", tester: true });
+    expect(canPay(config)).toBe(true);
+    expect(canPay({ mode: "test", tester: false })).toBe(false);
+    expect(canPay({ mode: "off", tester: true })).toBe(false);
+    expect(canPay({ mode: "live", tester: false })).toBe(true);
+  });
+
+  it("crée un paiement sans envoyer de montant", async () => {
+    const { client, calls } = fakeClient({
+      rpc: {
+        data: {
+          status: "created",
+          id: "p1",
+          offer: "certificate",
+          currency: "GNF",
+          amount: 22000,
+          provider: "test",
+        },
+        error: null,
+      },
+    });
+    const result = await createPayment(
+      client,
+      "certificate",
+      "GNF",
+      "GN",
+      CERTIFICATE,
+    );
+    expect(result).toEqual({
+      status: "created",
+      payment: { id: "p1", amount: 22000, currency: "GNF", test: true },
+    });
+    expect(calls[0]).toEqual([
+      "create_payment",
+      {
+        p_offer: "certificate",
+        p_currency: "GNF",
+        p_country: "GN",
+        p_certificate: expect.objectContaining({
+          code: CERTIFICATE.code,
+        }) as unknown,
+      },
+    ]);
+  });
+
+  it("paiement fermé : erreur dédiée", async () => {
+    const { client } = fakeClient({
+      rpc: { data: null, error: { code: "P0004", message: "fermé" } },
+    });
+    await expect(
+      createPayment(client, "monthly", "XOF", "SN", null),
+    ).rejects.toBeInstanceOf(PaymentClosedError);
+  });
+
+  it("simule l'issue d'un paiement", async () => {
+    const { client, calls } = fakeClient({
+      rpc: { data: "paid", error: null },
+    });
+    await expect(simulatePayment(client, "p1", true)).resolves.toBe("paid");
+    expect(calls[0]).toEqual([
+      "simulate_payment",
+      { p_id: "p1", p_success: true },
+    ]);
   });
 });

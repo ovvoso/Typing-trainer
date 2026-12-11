@@ -1,60 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
-import { loadClient } from "../account/client";
-import { fetchProStatus, ProUnavailableError } from "./api";
+import { fetchPaymentConfig, fetchProStatus, type PaymentConfig } from "./api";
 import type { ProStatus } from "./pro";
+import { useServerQuery, type QueryView } from "./useServerQuery";
 
-export type ProView =
-  | { status: "signedOut" }
-  | { status: "loading" }
-  /** Script SQL de frappe Pro pas encore lancé sur le serveur. */
-  | { status: "unavailable" }
-  | { status: "error" }
-  | { status: "ready"; pro: ProStatus };
+export type ProView = QueryView<ProStatus>;
+export type PaymentView = QueryView<PaymentConfig>;
 
-/**
- * Droits Pro du compte connecté, lus sur le serveur. `refresh` les relit
- * (après un code promo ou un déblocage) ; l'ancien état reste affiché
- * pendant la lecture.
- */
-export function usePro(userId: string | null): {
-  view: ProView;
-  refresh: () => void;
-} {
-  const [version, setVersion] = useState(0);
-  const [loaded, setLoaded] = useState<{
-    userId: string;
-    view: ProView;
-  } | null>(null);
+/** Droits Pro du compte connecté (abonnement, certificats débloqués). */
+export function usePro(userId: string | null) {
+  return useServerQuery(userId, fetchProStatus);
+}
 
-  useEffect(() => {
-    if (userId === null) return;
-    let alive = true;
-    // Lu via une fonction : la valeur change pendant les `await`.
-    const isAlive = () => alive;
-    void (async () => {
-      let view: ProView;
-      try {
-        const client = await loadClient();
-        view = { status: "ready", pro: await fetchProStatus(client, userId) };
-      } catch (error) {
-        view =
-          error instanceof ProUnavailableError
-            ? { status: "unavailable" }
-            : { status: "error" };
-      }
-      if (isAlive()) setLoaded({ userId, view });
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [userId, version]);
-
-  const refresh = useCallback(() => {
-    setVersion((v) => v + 1);
-  }, []);
-
-  if (userId === null) return { view: { status: "signedOut" }, refresh };
-  if (loaded?.userId !== userId)
-    return { view: { status: "loading" }, refresh };
-  return { view: loaded.view, refresh };
+/** Paiement ouvert ou non, pour le compte connecté. */
+export function usePaymentConfig(userId: string | null) {
+  return useServerQuery(userId, fetchPaymentConfig);
 }

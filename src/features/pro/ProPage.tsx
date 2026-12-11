@@ -16,15 +16,27 @@ import { Card } from "../../shared/ui/Card";
 import { PageHeader } from "../../shared/ui/PageHeader";
 import type { AccountState } from "../account/useAccount";
 import { MascotSays } from "../mascot/Mascot";
+import { canPay } from "./api";
+import { Checkout } from "./Checkout";
 import {
-  formatFcfa,
-  isProActive,
-  OFFERS,
+  COUNTRIES,
+  countryOf,
+  countryPreference,
+  formatPrice,
+  loadCountry,
+  PRICES,
   yearlySaving,
+  type Currency,
+} from "./pricing";
+import {
+  isProActive,
+  OFFER_IDS,
+  OFFERS,
   type Offer,
+  type OfferId,
 } from "./pro";
 import { PromoForm } from "./PromoForm";
-import { usePro, type ProView } from "./usePro";
+import { usePaymentConfig, usePro, type ProView } from "./usePro";
 
 const DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
 
@@ -69,16 +81,16 @@ const FREE = [
   "Les statistiques",
 ];
 
-const monthly = OFFERS.find((o) => o.id === "monthly");
-const yearly = OFFERS.find((o) => o.id === "yearly");
-const SAVING =
-  monthly && yearly ? yearlySaving(monthly.price, yearly.price) : 0;
-
 /** Page frappe Pro : offres, état de l'abonnement, code promo. */
 export function ProPage({ account }: { account: AccountState }) {
   const userId = account.status === "signedIn" ? account.userId : null;
   const { view, refresh } = usePro(userId);
+  const payment = usePaymentConfig(userId);
   const [now] = useState(Date.now);
+  const [countryCode, setCountryCode] = useState(loadCountry);
+  const [checkout, setCheckout] = useState<OfferId | null>(null);
+  const country = countryOf(countryCode);
+  const open = payment.view.status === "ready" && canPay(payment.view.value);
 
   return (
     <div className="flex flex-col gap-8">
@@ -89,15 +101,69 @@ export function ProPage({ account }: { account: AccountState }) {
 
       <Status account={account} view={view} now={now} />
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        {OFFERS.map((offer) => (
-          <OfferCard key={offer.id} offer={offer} />
-        ))}
-      </div>
-      <p className="-mt-4 text-sm text-subtle">
-        Paiement par mobile money ou carte bientôt disponible, d'abord en mode
-        test. Aucun montant n'est encore prélevé.
-      </p>
+      {checkout ? (
+        <Checkout
+          key={checkout}
+          offer={checkout}
+          certificate={null}
+          onPaid={() => {
+            setCheckout(null);
+            refresh();
+          }}
+          onCancel={() => {
+            setCheckout(null);
+            setCountryCode(loadCountry());
+          }}
+        />
+      ) : (
+        <section aria-labelledby="pro-offers" className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 id="pro-offers" className="text-xl font-black text-text">
+              Les offres
+            </h2>
+            <label className="flex items-center gap-2 text-sm font-bold text-subtle">
+              Prix pour
+              <select
+                value={country.code}
+                onChange={(e) => {
+                  setCountryCode(e.target.value);
+                  countryPreference.save(e.target.value);
+                }}
+                className="min-h-11 rounded-xl border-2 border-border bg-bg px-3 text-base text-text"
+              >
+                {COUNTRIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {OFFER_IDS.map((offer) => (
+              <OfferCard
+                key={offer}
+                offer={OFFERS[offer]}
+                currency={country.currency}
+                onChoose={
+                  open && offer !== "certificate"
+                    ? () => {
+                        setCheckout(offer);
+                      }
+                    : null
+                }
+              />
+            ))}
+          </div>
+          <p className="text-sm text-subtle">
+            {payment.view.status === "ready" &&
+            payment.view.value.mode === "test" &&
+            payment.view.value.tester
+              ? "Mode test : les paiements sont simulés, aucun montant n'est prélevé."
+              : "Paiement par mobile money ou carte bientôt disponible. Aucun montant n'est encore prélevé."}
+          </p>
+        </section>
+      )}
 
       <Card title="Avec Pro" icon={<Crown size={22} aria-hidden="true" />}>
         <ul className="flex flex-col gap-3">
@@ -183,10 +249,10 @@ function Status({
       </div>
     );
   }
-  if (view.status === "ready" && isProActive(view.pro, now)) {
+  if (view.status === "ready" && isProActive(view.value, now)) {
     return (
       <MascotSays mood="cheer">
-        Tu es Pro jusqu'au {DATE.format(view.pro.proUntil ?? now)}. Merci !
+        Tu es Pro jusqu'au {DATE.format(view.value.proUntil ?? now)}. Merci !
       </MascotSays>
     );
   }
@@ -207,8 +273,18 @@ function Status({
   return null;
 }
 
-function OfferCard({ offer }: { offer: Offer }) {
+function OfferCard({
+  offer,
+  currency,
+  onChoose,
+}: {
+  offer: Offer;
+  currency: Currency;
+  /** `null` : paiement fermé, ou offre achetée ailleurs (certificat). */
+  onChoose: (() => void) | null;
+}) {
   const highlight = offer.id === "yearly";
+  const saving = yearlySaving(currency);
   return (
     <section
       aria-labelledby={`offer-${offer.id}`}
@@ -219,18 +295,30 @@ function OfferCard({ offer }: { offer: Offer }) {
       </h2>
       <p className="flex flex-col">
         <span className="text-2xl font-black text-text">
-          {formatFcfa(offer.price)}
+          {formatPrice(PRICES[currency][offer.id], currency)}
         </span>
         <span className="text-sm text-subtle">{offer.period}</span>
       </p>
-      {highlight && SAVING > 0 && (
+      {highlight && saving > 0 && (
         <p className="text-sm font-extrabold text-accent-ink">
-          {SAVING} % d'économie
+          {saving} % d'économie
         </p>
       )}
-      <Button block disabled className="mt-auto">
-        Bientôt
-      </Button>
+      {offer.id === "certificate" ? (
+        <p className="mt-auto text-sm text-subtle">
+          À débloquer sous ton certificat, après le test.
+        </p>
+      ) : (
+        <Button
+          block
+          disabled={!onChoose}
+          onClick={onChoose ?? undefined}
+          className="mt-auto"
+          aria-label={onChoose ? `Choisir ${offer.name}` : undefined}
+        >
+          {onChoose ? "Choisir" : "Bientôt"}
+        </Button>
+      )}
     </section>
   );
 }

@@ -254,6 +254,29 @@ le certificat), ce que Pro ajoute et ce qui reste gratuit, code promo.
   update public.promo_codes set active = false where code = 'PRO30';
   ```
 
+- Paiement : `supabase/migrations/20261211000000_payments.sql` (après le
+  script Pro). Prix par devise dans `payment_prices` (FCFA de l'UEMOA et de
+  la CEMAC, franc guinéen, euro) ; l'app choisit le pays (langue ou fuseau
+  horaire, modifiable) mais n'envoie jamais de montant. `create_payment()`
+  crée une demande en attente ; seul `complete_payment()` (interne) donne
+  l'accès, une fois par paiement.
+- Modes (`payment_settings.mode`) : `off` (par défaut, offres « bientôt »),
+  `test` (paiements simulés, réservés aux comptes de `payment_testers`),
+  `live` (prestataire réel, à venir : Edge Function qui vérifie la
+  notification signée et appelle `complete_payment`).
+
+  ```sql
+  -- Passer en mode test et devenir testeur :
+  update public.payment_settings set mode = 'test';
+  insert into public.payment_testers (user_id)
+    select id from auth.users where email = 'ton-adresse@exemple.com';
+  -- Modifier un prix :
+  update public.payment_prices set amount = 25000
+    where currency = 'GNF' and offer = 'monthly';
+  ```
+
+- Les prix affichés viennent de `features/pro/pricing.ts` (mêmes valeurs que
+  `payment_prices`, à modifier ensemble) ; le serveur applique les siens.
 - Limite connue : le résultat du test est envoyé par l'app ; le serveur
   enregistre le certificat débloqué tel quel (contrôles de forme seulement).
 

@@ -9,7 +9,12 @@ import { useLayout } from "../keyboard/LayoutContext";
 import { LESSON_CONTENT } from "../lessons/content";
 import { MascotSays } from "../mascot/Mascot";
 import { isCertificateUnlocked } from "../pro/pro";
-import { usePro, type ProView } from "../pro/usePro";
+import {
+  usePaymentConfig,
+  usePro,
+  type PaymentView,
+  type ProView,
+} from "../pro/usePro";
 import { recordPlay } from "../session/recordPlay";
 import { selectStats } from "../typing/engine";
 import { TypingFooter } from "../typing/TypingFooter";
@@ -64,7 +69,9 @@ type Step =
 /** Test de vitesse certifié : règles, test d'une minute, certificat. */
 export function CertificatePage({ heatmap, account, onType, onPlayed }: Props) {
   const accountName = account.status === "signedIn" ? account.name : null;
-  const pro = usePro(account.status === "signedIn" ? account.userId : null);
+  const userId = account.status === "signedIn" ? account.userId : null;
+  const pro = usePro(userId);
+  const payment = usePaymentConfig(userId);
   const [step, setStep] = useState<Step>({ kind: "intro" });
   const [best, setBest] = useState(() => certificateStore.load().best);
   const [typedName, setName] = useState(certificateName.load);
@@ -111,6 +118,7 @@ export function CertificatePage({ heatmap, account, onType, onPlayed }: Props) {
         review={step.kind === "best"}
         account={account}
         pro={pro.view}
+        payment={payment.view}
         onUnlocked={pro.refresh}
         onRetry={start}
         onClose={close}
@@ -305,6 +313,7 @@ function Result({
   review,
   account,
   pro,
+  payment,
   onUnlocked,
   onRetry,
   onClose,
@@ -315,6 +324,7 @@ function Result({
   review: boolean;
   account: AccountState;
   pro: ProView;
+  payment: PaymentView;
   onUnlocked: () => void;
   onRetry: () => void;
   onClose: () => void;
@@ -336,7 +346,8 @@ function Result({
   const { certificate } = result;
   const isBest = best?.code === certificate.code;
   const unlocked =
-    pro.status === "ready" && isCertificateUnlocked(pro.pro, certificate.code);
+    pro.status === "ready" &&
+    isCertificateUnlocked(pro.value, certificate.code);
   let message = "Certificat obtenu, bravo !";
   if (review) message = "Voici ton meilleur certificat.";
   else if (isBest) message = "Certificat obtenu ! C'est ton meilleur résultat.";
@@ -354,6 +365,7 @@ function Result({
             certificate={certificate}
             account={account}
             view={pro}
+            payment={payment}
             onUnlocked={onUnlocked}
           />
         )}
