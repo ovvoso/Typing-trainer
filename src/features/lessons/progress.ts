@@ -11,6 +11,11 @@ export interface LessonStat {
   bestAcc: number;
   /** Meilleur nombre d'étoiles obtenu en une partie (0 à 3). */
   stars: number;
+  /**
+   * Défi légendaire du chapitre réussi (frappe Pro). Porté par la dernière
+   * leçon du chapitre.
+   */
+  legend?: boolean;
 }
 export type LessonProgress = Record<string, LessonStat>;
 
@@ -20,7 +25,8 @@ function isLessonStat(value: unknown): value is LessonStat {
     typeof value.passed === "boolean" &&
     isFiniteNumber(value.bestWpm) &&
     isFiniteNumber(value.bestAcc) &&
-    isFiniteNumber(value.stars)
+    isFiniteNumber(value.stars) &&
+    (value.legend === undefined || typeof value.legend === "boolean")
   );
 }
 
@@ -123,6 +129,7 @@ export function saveLessonResult(
   const next: LessonProgress = {
     ...progress,
     [lesson.id]: {
+      ...cur,
       passed: cur.passed || passes(lesson, wpm, accuracy),
       bestWpm: Math.max(cur.bestWpm, wpm),
       bestAcc: Math.max(cur.bestAcc, accuracy),
@@ -155,6 +162,9 @@ export function mergeProgress(
           bestWpm: Math.max(cur.bestWpm, stat.bestWpm),
           bestAcc: Math.max(cur.bestAcc, stat.bestAcc),
           stars: Math.max(cur.stars, stat.stars),
+          ...(cur.legend === true || stat.legend === true
+            ? { legend: true }
+            : {}),
         }
       : stat;
   }

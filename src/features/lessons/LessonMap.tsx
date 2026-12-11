@@ -9,6 +9,7 @@ import {
 } from "react";
 import {
   Check,
+  Crown,
   Keyboard,
   Lock,
   Star,
@@ -29,6 +30,8 @@ import {
   type LessonKind,
 } from "./catalog";
 import { currentLesson, isUnlocked, type LessonProgress } from "./progress";
+import { hrefFor } from "../../app/routes";
+import { chapterComplete, isLegend, legendId } from "./legend";
 import { CAST } from "../mascot/castIds";
 import { CastMember } from "../mascot/Cast";
 import { Mascot } from "../mascot/Mascot";
@@ -36,6 +39,8 @@ import { Stars } from "./Stars";
 
 interface Props {
   progress: LessonProgress;
+  /** Abonné frappe Pro : défis légendaires ouverts. */
+  pro: boolean;
   onStart: (lesson: Lesson) => void;
 }
 
@@ -82,7 +87,7 @@ type NodeState = "done" | "current" | "open" | "locked";
  * Carte du parcours : chapitres en bannières colorées, leçons en pastilles le
  * long d'un chemin. Une pastille ouvre une fiche avec le bouton de départ.
  */
-export function LessonMap({ progress, onStart }: Props) {
+export function LessonMap({ progress, pro, onStart }: Props) {
   const chapters = chaptersFor(useLayout().id);
   const current = currentLesson(progress);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -153,6 +158,7 @@ export function LessonMap({ progress, onStart }: Props) {
             index={chapterIndex}
             castStart={castStarts[chapterIndex] ?? 0}
             progress={progress}
+            pro={pro}
             currentId={current?.id ?? null}
             openId={openId}
             onToggle={(id) => {
@@ -172,6 +178,7 @@ function ChapterSection({
   index,
   castStart,
   progress,
+  pro,
   currentId,
   openId,
   onToggle,
@@ -183,6 +190,7 @@ function ChapterSection({
   /** Rang du premier ami de Clac du chapitre (ils défilent à tour de rôle). */
   castStart: number;
   progress: LessonProgress;
+  pro: boolean;
   currentId: string | null;
   openId: string | null;
   onToggle: (id: string) => void;
@@ -190,7 +198,12 @@ function ChapterSection({
   currentRef: RefObject<HTMLLIElement>;
 }) {
   const passed = chapter.lessons.filter((l) => progress[l.id]?.passed).length;
-  const complete = passed === chapter.lessons.length;
+  const complete = chapterComplete(chapter, progress);
+  const legend = isLegend(chapter, progress);
+  const stars = chapter.lessons.reduce(
+    (sum, l) => sum + (progress[l.id]?.stars ?? 0),
+    0,
+  );
   const first = chapter.lessons[0];
   // Chapitre pas encore ouvert : ses personnages dorment (gris, immobiles).
   const asleep = first ? !isUnlocked(lessonIndex(first), progress) : true;
@@ -208,12 +221,23 @@ function ChapterSection({
             {chapter.goal}
           </p>
         </div>
-        <span className="flex shrink-0 items-center gap-1.5 rounded-2xl bg-white/40 px-3 py-1.5 font-black tabular-nums">
-          {complete ? (
-            <Check size={20} strokeWidth={3} aria-hidden="true" />
-          ) : null}
-          {passed} / {chapter.lessons.length}
-          <span className="sr-only">leçons validées</span>
+        <span className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center">
+          <span className="flex items-center gap-1.5 rounded-2xl bg-white/40 px-3 py-1.5 font-black tabular-nums">
+            {legend ? (
+              <Crown size={20} aria-hidden="true" fill="currentColor" />
+            ) : complete ? (
+              <Check size={20} strokeWidth={3} aria-hidden="true" />
+            ) : null}
+            {passed} / {chapter.lessons.length}
+            <span className="sr-only">
+              leçons validées{legend ? ", chapitre légendaire" : ""}
+            </span>
+          </span>
+          <span className="flex items-center gap-1 rounded-2xl bg-white/40 px-3 py-1.5 font-black tabular-nums">
+            <Star size={18} aria-hidden="true" fill="currentColor" />
+            {stars} / {chapter.lessons.length * 3}
+            <span className="sr-only">étoiles</span>
+          </span>
         </span>
       </header>
 
@@ -290,9 +314,77 @@ function ChapterSection({
               </li>
             );
           })}
+          <li className="flex flex-col items-center">
+            <LegendNode
+              href={hrefFor("lessons", legendId(chapter))}
+              title={chapter.title}
+              open={complete}
+              done={legend}
+              pro={pro}
+            />
+          </li>
         </ol>
       </div>
     </li>
+  );
+}
+
+/**
+ * Défi légendaire en fin de chapitre (frappe Pro) : couronne grise tant que
+ * le chapitre n'est pas terminé, dorée ensuite.
+ */
+function LegendNode({
+  href,
+  title,
+  open,
+  done,
+  pro,
+}: {
+  href: string;
+  title: string;
+  open: boolean;
+  done: boolean;
+  pro: boolean;
+}) {
+  const status = done
+    ? "réussi"
+    : !open
+      ? "verrouillé"
+      : pro
+        ? "ouvert"
+        : "avec frappe Pro";
+  return (
+    <a
+      href={href}
+      aria-label={`Défi légendaire : ${title}, ${status}`}
+      className="flex flex-col items-center gap-2"
+    >
+      <span
+        className={`press relative flex h-24 w-24 items-center justify-center rounded-full ${
+          open
+            ? "bg-[#ffc21a] text-[#5c3d00] [--press:#b98500] hover:brightness-105"
+            : "bg-border text-subtle [--press:color-mix(in_oklab,var(--color-border),black_35%)]"
+        }`}
+      >
+        <Crown
+          size={44}
+          strokeWidth={2.5}
+          aria-hidden="true"
+          fill={done ? "currentColor" : "none"}
+        />
+        {open && !pro && !done && (
+          <span className="absolute -right-1 -bottom-1 flex size-8 items-center justify-center rounded-full border-2 border-surface bg-text text-surface">
+            <Lock size={16} strokeWidth={3} aria-hidden="true" />
+          </span>
+        )}
+      </span>
+      <span
+        aria-hidden="true"
+        className={`text-sm font-black tracking-wider uppercase ${open ? "text-text" : "text-subtle"}`}
+      >
+        {done ? "Légendaire" : "Défi légendaire"}
+      </span>
+    </a>
   );
 }
 

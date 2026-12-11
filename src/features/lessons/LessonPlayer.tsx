@@ -9,14 +9,10 @@ import { userData } from "../sync/userData";
 import { selectStats } from "../typing/engine";
 import { TypingFooter } from "../typing/TypingFooter";
 import { TypingView } from "../typing/TypingView";
-import {
-  useTypingEngine,
-  type EngineConfig,
-  type EngineState,
-} from "../typing/useTypingEngine";
+import { useTypingEngine, type EngineState } from "../typing/useTypingEngine";
 import { useLayout } from "../keyboard/LayoutContext";
 import { chapterOf, needsIntro, type Lesson } from "./catalog";
-import { LESSON_CONTENT } from "./content";
+import { lessonConfig } from "./lessonConfig";
 import { LessonComplete } from "./LessonComplete";
 import { LessonIntro } from "./LessonIntro";
 import {
@@ -39,29 +35,6 @@ interface Finished {
   goalStreak: number | null;
   earned: Earned;
   durationMs: number;
-}
-
-/** Réglages du moteur de frappe pour une leçon. */
-function lessonConfig(lesson: Lesson): EngineConfig {
-  const content = lesson.content ? LESSON_CONTENT[lesson.content] : undefined;
-  return {
-    mode: "words",
-    amount: lesson.length,
-    lang: "fr",
-    punctuation: !!lesson.punctuation,
-    accents: true,
-    numbers: !!lesson.numbers,
-    lesson: {
-      keys: lesson.keys,
-      newKeys: lesson.newKeys,
-      words: lesson.words,
-      capitals: lesson.capitals,
-      list: content?.list,
-      texts: content?.texts,
-    },
-    focus: null,
-    session: lesson.id,
-  };
 }
 
 /**

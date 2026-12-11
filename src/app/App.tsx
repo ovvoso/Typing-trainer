@@ -28,7 +28,11 @@ import {
 } from "../features/goals/daily";
 import { QuestList, QuestsCard, XpBadge } from "../features/rewards/Quests";
 import { questProgress, totalXp } from "../features/rewards/rewards";
-import { findLesson, lessonIndex } from "../features/lessons/catalog";
+import {
+  findLesson,
+  LEGEND_PREFIX,
+  lessonIndex,
+} from "../features/lessons/catalog";
 import { isUnlocked } from "../features/lessons/progress";
 import { userData, useUserData } from "../features/sync/userData";
 import { useSync } from "../features/sync/useSync";
@@ -185,10 +189,18 @@ export default function App() {
     }
   }, [welcomed, showWelcome, account.state.status]);
 
+  // Défi légendaire de l'adresse : identifiant du chapitre (vérifié par la
+  // page des leçons).
+  const legend = lessonId?.startsWith(LEGEND_PREFIX)
+    ? lessonId.slice(LEGEND_PREFIX.length)
+    : null;
   // Leçon de l'adresse : `undefined` si elle n'existe pas.
   const found = useMemo(
-    () => (lessonId === null ? null : findLesson(lessonId, layout.id)),
-    [lessonId, layout.id],
+    () =>
+      lessonId === null || legend !== null
+        ? null
+        : findLesson(lessonId, layout.id),
+    [lessonId, legend, layout.id],
   );
   // Leçon ouverte par l'adresse, seulement si elle est débloquée.
   const lesson =
@@ -201,7 +213,7 @@ export default function App() {
     route === "practice" ||
     route === "review" ||
     route === "certificate" ||
-    (route === "lessons" && lesson !== null);
+    (route === "lessons" && (lesson !== null || legend !== null));
 
   const resetHeatmap = useCallback(() => {
     userData.set({ heatmap: clearHeatmap(Date.now()) });
@@ -299,6 +311,7 @@ export default function App() {
                   <LessonsPage
                     progress={progress}
                     lesson={lesson}
+                    legend={legend}
                     heatmap={heatmap}
                     pro={isPro}
                     onType={sound.play}

@@ -44,6 +44,7 @@ const CATEGORY_LOOKS: Readonly<
   Record<BadgeCategory, { Icon: LucideIcon; color: string }>
 > = {
   chapters: { Icon: GraduationCap, color: "var(--color-success)" },
+  legends: { Icon: Crown, color: "var(--color-yellow)" },
   streak: { Icon: Flame, color: "var(--color-streak)" },
   quests: { Icon: Scroll, color: "var(--color-indigo)" },
   xp: { Icon: Zap, color: "var(--color-purple)" },
