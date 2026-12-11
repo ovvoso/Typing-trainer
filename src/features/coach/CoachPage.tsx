@@ -474,7 +474,7 @@ function Fingers({ report }: { report: CoachReport }) {
             {fingers.map((f, i) => (
               <li key={f.finger} className="flex items-center gap-3">
                 <span className="w-32 shrink-0 text-sm font-bold text-text first-letter:uppercase">
-                  {FINGER_LABELS[f.finger]}
+                  {FINGER_LABELS[f.finger].fr}
                 </span>
                 <span className="h-3 flex-1 overflow-hidden rounded-full bg-border">
                   <span

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Heatmap } from "../keyboard/heatmap";
 import { VirtualKeyboard } from "../keyboard/VirtualKeyboard";
+import { useT } from "../../shared/i18n";
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
@@ -21,6 +22,7 @@ export function TypingFooter({
   nextChar: string | null;
   heatmap: Heatmap;
 }) {
+  const t = useT();
   return (
     <>
       <div className="hidden sm:block">
@@ -28,10 +30,11 @@ export function TypingFooter({
       </div>
       <p className="hidden justify-center gap-6 text-sm text-subtle sm:flex">
         <span>
-          <Kbd>Tab</Kbd> recommencer
+          <Kbd>Tab</Kbd> {t({ fr: "recommencer", en: "restart" })}
         </span>
         <span>
-          <Kbd>Retour</Kbd> corriger
+          <Kbd>{t({ fr: "Retour", en: "Backspace" })}</Kbd>{" "}
+          {t({ fr: "corriger", en: "correct" })}
         </span>
       </p>
     </>

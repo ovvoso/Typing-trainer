@@ -22,7 +22,7 @@ describe("Clac pendant la frappe", () => {
     const state = typeAll(target, target.slice(0, 10));
     expect(state.streak).toBe(10);
     expect(state.line?.mood).toBe("cheer");
-    expect(state.line?.text).toMatch(/10/);
+    expect(state.line?.text.fr).toMatch(/10/);
     const quiet = nextLive(state, target.slice(0, 11), target);
     expect(quiet.said).toBe(state.said);
   });
@@ -44,7 +44,7 @@ describe("Clac pendant la frappe", () => {
   it("annonce la fin d'un texte court", () => {
     const short = "abcdefghij".repeat(3);
     const state = typeAll(short, short.slice(0, short.length - 12));
-    expect(state.line?.text).toMatch(/Presque|quelques/);
+    expect(state.line?.text.fr).toMatch(/Presque|quelques/);
   });
 
   it("repart de zéro quand la saisie est vidée", () => {

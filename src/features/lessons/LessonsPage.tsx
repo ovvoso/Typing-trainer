@@ -22,6 +22,7 @@ import {
   trackOfLesson,
   TRACKS_HOME,
 } from "../tracks/tracks";
+import { useT } from "../../shared/i18n";
 
 interface Props {
   progress: LessonProgress;
@@ -46,6 +47,7 @@ export function LessonsPage({
   onType,
   onPlayed,
 }: Props) {
+  const t = useT();
   const layout = useLayout().id;
   // Parcours métiers : liste, parcours, ou une de leurs leçons.
   const trackId = lessonId?.startsWith(`${TRACKS_HOME}-`)
@@ -104,7 +106,7 @@ export function LessonsPage({
         onType={onType}
         onPlayed={onPlayed}
         place={{
-          label: `Parcours métier · ${track.title}`,
+          label: `${t({ fr: "Parcours métier", en: "Career track" })} · ${track.title}`,
           back: trackHref(track),
           next: last ? null : (track.lessons[index + 1] ?? null),
         }}

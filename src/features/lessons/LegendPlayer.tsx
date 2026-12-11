@@ -24,6 +24,7 @@ import type { Chapter, Lesson } from "./catalog";
 import { Confetti } from "../../shared/ui/Confetti";
 import { chapterComplete, isLegend, legendSeconds, saveLegend } from "./legend";
 import { lessonConfig } from "./lessonConfig";
+import { useT } from "../../shared/i18n";
 
 interface Props {
   chapter: Chapter;
@@ -61,6 +62,7 @@ export function LegendPlayer({
   onType,
   onPlayed,
 }: Props) {
+  const t = useT();
   const [phase, setPhase] = useState<Phase>({ kind: "intro" });
   // Lu par les gestionnaires du moteur, avant le rendu suivant.
   const failed = useRef(false);
@@ -154,8 +156,14 @@ export function LegendPlayer({
     };
   }, []);
 
-  const title = `${chapter.title} légendaire`;
-  const label = `Chapitre ${String(number)} · Défi légendaire`;
+  const title = t({
+    fr: `${chapter.title} légendaire`,
+    en: `Legendary ${chapter.title}`,
+  });
+  const label = t({
+    fr: `Chapitre ${String(number)} · Défi légendaire`,
+    en: `Chapter ${String(number)} · Legendary challenge`,
+  });
 
   if (phase.kind === "playing") {
     const left =
@@ -172,32 +180,46 @@ export function LegendPlayer({
               <Button
                 variant="ghost"
                 onClick={close}
-                aria-label="Quitter le défi"
+                aria-label={t({
+                  fr: "Quitter le défi",
+                  en: "Quit the challenge",
+                })}
                 className="!px-2"
                 icon={
                   <ArrowLeft size={28} strokeWidth={2.5} aria-hidden="true" />
                 }
               />
               <ProgressBar
-                label="Avancement du défi"
+                label={t({
+                  fr: "Avancement du défi",
+                  en: "Challenge progress",
+                })}
                 value={target.length > 0 ? input.length / target.length : 0}
               />
               <span
                 className={`flex shrink-0 items-center gap-1.5 rounded-2xl px-3 py-1.5 font-black tabular-nums ${GOLD}`}
               >
                 <Timer size={20} aria-hidden="true" />
-                {seconds} s<span className="sr-only">{" restantes"}</span>
+                {seconds} s
+                <span className="sr-only">
+                  {t({ fr: " restantes", en: " left" })}
+                </span>
               </span>
             </div>
           }
           note={
             <span className="font-bold">
               {title}
-              <span className="font-normal"> · aucune faute permise</span>
+              <span className="font-normal">
+                {t({
+                  fr: " · aucune faute permise",
+                  en: " · no mistakes allowed",
+                })}
+              </span>
             </span>
           }
           status={status}
-          live={`${stats.wpm} mpm`}
+          live={`${String(stats.wpm)} ${t({ fr: "mpm", en: "wpm" })}`}
           target={target}
           input={input}
         />
@@ -219,7 +241,7 @@ export function LegendPlayer({
         <Button
           variant="ghost"
           onClick={close}
-          aria-label="Retour à la carte"
+          aria-label={t({ fr: "Retour à la carte", en: "Back to the map" })}
           className="!px-2"
           icon={<ArrowLeft size={28} strokeWidth={2.5} aria-hidden="true" />}
         />
@@ -241,11 +263,11 @@ export function LegendPlayer({
           className="text-3xl font-black text-text sm:text-4xl"
         >
           {phase.kind === "won"
-            ? "Légendaire !"
+            ? t({ fr: "Légendaire !", en: "Legendary!" })
             : phase.kind === "lost"
               ? phase.reason === "fault"
-                ? "Une faute…"
-                : "Temps écoulé"
+                ? t({ fr: "Une faute…", en: "A mistake…" })
+                : t({ fr: "Temps écoulé", en: "Time's up" })
               : title}
         </h1>
       </header>
@@ -259,7 +281,10 @@ export function LegendPlayer({
                 aria-hidden="true"
                 className="shrink-0 text-error"
               />
-              Aucune faute permise : la première arrête le défi.
+              {t({
+                fr: "Aucune faute permise : la première arrête le défi.",
+                en: "No mistakes allowed: the first one ends the challenge.",
+              })}
             </li>
             <li className="flex items-center gap-3 rounded-2xl border-2 border-border bg-surface px-5 py-4">
               <Timer
@@ -267,19 +292,27 @@ export function LegendPlayer({
                 aria-hidden="true"
                 className="shrink-0 text-streak"
               />
-              {Math.round(limit / 1000)} secondes pour {lesson.length} mots.
+              {t({
+                fr: `${String(Math.round(limit / 1000))} secondes pour ${String(lesson.length)} mots.`,
+                en: `${String(Math.round(limit / 1000))} seconds for ${String(lesson.length)} words.`,
+              })}
             </li>
           </ul>
           {!open ? (
             <p className="max-w-md text-lg font-semibold text-subtle">
-              Valide toutes les leçons du chapitre pour ouvrir son défi
-              légendaire.
+              {t({
+                fr: "Valide toutes les leçons du chapitre pour ouvrir son défi légendaire.",
+                en: "Pass every lesson in the chapter to open its legendary challenge.",
+              })}
             </p>
           ) : pro ? (
             <div className="flex flex-col items-center gap-3">
               {already && (
                 <p className="font-bold text-subtle">
-                  Déjà réussi : rejoue-le pour le plaisir.
+                  {t({
+                    fr: "Déjà réussi : rejoue-le pour le plaisir.",
+                    en: "Already completed: play it again for fun.",
+                  })}
                 </p>
               )}
               <Button
@@ -288,24 +321,27 @@ export function LegendPlayer({
                 icon={<Play size={20} aria-hidden="true" />}
                 autoFocus
               >
-                Relever le défi
+                {t({ fr: "Relever le défi", en: "Take the challenge" })}
               </Button>
               <span className="hidden text-sm text-subtle sm:block">
-                ou <Kbd>Entrée</Kbd>
+                {t({ fr: "ou", en: "or" })}{" "}
+                <Kbd>{t({ fr: "Entrée", en: "Enter" })}</Kbd>
               </span>
             </div>
           ) : (
             <div className="flex max-w-md flex-col items-center gap-3">
               <p className="text-lg font-semibold text-subtle">
-                Les défis légendaires font partie de frappe Pro. Réussis-les
-                pour couronner tes chapitres et gagner des badges dorés.
+                {t({
+                  fr: "Les défis légendaires font partie de frappe Pro. Réussis-les pour couronner tes chapitres et gagner des badges dorés.",
+                  en: "Legendary challenges are part of frappe Pro. Complete them to crown your chapters and earn gold badges.",
+                })}
               </p>
               <a
                 href={hrefFor("pro")}
                 className={`press flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 font-extrabold tracking-wide uppercase [--press:#b98500] ${GOLD}`}
               >
                 <Crown size={20} aria-hidden="true" fill="currentColor" />
-                Découvrir frappe Pro
+                {t({ fr: "Découvrir frappe Pro", en: "Discover frappe Pro" })}
               </a>
             </div>
           )}
@@ -316,13 +352,19 @@ export function LegendPlayer({
         <>
           <MascotSays mood="encourage">
             {phase.reason === "fault"
-              ? "Pas de panique : un défi légendaire, ça se gagne à force d'essayer !"
-              : "Presque ! Encore un peu de vitesse et la couronne est à toi."}
+              ? t({
+                  fr: "Pas de panique : un défi légendaire, ça se gagne à force d'essayer !",
+                  en: "Don't panic: a legendary challenge is won by trying again and again!",
+                })
+              : t({
+                  fr: "Presque ! Encore un peu de vitesse et la couronne est à toi.",
+                  en: "Almost! A bit more speed and the crown is yours.",
+                })}
           </MascotSays>
           <LegendButtons
             onClose={close}
             onRetry={start}
-            retryLabel="Réessayer"
+            retryLabel={t({ fr: "Réessayer", en: "Try again" })}
           />
         </>
       )}
@@ -330,13 +372,23 @@ export function LegendPlayer({
       {phase.kind === "won" && (
         <>
           <MascotSays mood="cheer">
-            Chapitre couronné ! Tes doigts entrent dans la légende.
+            {t({
+              fr: "Chapitre couronné ! Tes doigts entrent dans la légende.",
+              en: "Chapter crowned! Your fingers enter the legend.",
+            })}
           </MascotSays>
           <p className="text-lg font-semibold text-subtle">
-            Sans faute, à {phase.wpm} mots par minute, en {phase.seconds} s.
+            {t({
+              fr: `Sans faute, à ${String(phase.wpm)} mots par minute, en ${String(phase.seconds)} s.`,
+              en: `No mistakes, at ${String(phase.wpm)} words per minute, in ${String(phase.seconds)} s.`,
+            })}
           </p>
           <EarnedRewards earned={phase.earned} />
-          <LegendButtons onClose={close} onRetry={start} retryLabel="Rejouer" />
+          <LegendButtons
+            onClose={close}
+            onRetry={start}
+            retryLabel={t({ fr: "Rejouer", en: "Play again" })}
+          />
         </>
       )}
     </section>
@@ -352,6 +404,7 @@ function LegendButtons({
   onRetry: () => void;
   retryLabel: string;
 }) {
+  const t = useT();
   return (
     <div className="flex w-full max-w-lg flex-col-reverse gap-3 sm:flex-row">
       <Button
@@ -361,7 +414,7 @@ function LegendButtons({
         onClick={onClose}
         icon={<MapIcon size={20} aria-hidden="true" />}
       >
-        La carte
+        {t({ fr: "La carte", en: "The map" })}
       </Button>
       <Button
         size="lg"

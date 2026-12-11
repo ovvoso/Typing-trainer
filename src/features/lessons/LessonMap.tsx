@@ -37,6 +37,7 @@ import { CAST } from "../mascot/castIds";
 import { CastMember } from "../mascot/Cast";
 import { Mascot } from "../mascot/Mascot";
 import { Stars } from "./Stars";
+import { useT } from "../../shared/i18n";
 
 interface Props {
   progress: LessonProgress;
@@ -77,6 +78,7 @@ type NodeState = "done" | "current" | "open" | "locked";
  * long d'un chemin. Une pastille ouvre une fiche avec le bouton de départ.
  */
 export function LessonMap({ progress, pro, onStart }: Props) {
+  const t = useT();
   const chapters = chaptersFor(useLayout().id);
   const current = currentLesson(progress);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -124,7 +126,9 @@ export function LessonMap({ progress, pro, onStart }: Props) {
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-3xl font-black tracking-tight text-text">Leçons</h1>
+        <h1 className="text-3xl font-black tracking-tight text-text">
+          {t({ fr: "Leçons", en: "Lessons" })}
+        </h1>
         <span className="flex items-center gap-2 rounded-2xl border-2 border-border px-3 py-1.5 font-black tabular-nums">
           <Star
             size={22}
@@ -135,7 +139,7 @@ export function LessonMap({ progress, pro, onStart }: Props) {
             {totalStars}
             <span className="text-subtle"> / {lessons.length * 3}</span>
           </span>
-          <span className="sr-only">étoiles</span>
+          <span className="sr-only">{t({ fr: "étoiles", en: "stars" })}</span>
         </span>
       </div>
 
@@ -186,6 +190,7 @@ function ChapterSection({
   onStart: (lesson: Lesson) => void;
   currentRef: RefObject<HTMLLIElement>;
 }) {
+  const t = useT();
   const passed = chapter.lessons.filter((l) => progress[l.id]?.passed).length;
   const complete = chapterComplete(chapter, progress);
   const legend = isLegend(chapter, progress);
@@ -203,7 +208,7 @@ function ChapterSection({
       <header className="sticky top-[4.75rem] z-20 flex items-center justify-between gap-4 rounded-3xl bg-[var(--chapter)] px-5 py-4 text-on-bright shadow-[0_4px_0_color-mix(in_oklab,var(--chapter),black_30%)] xl:top-4">
         <div className="flex min-w-0 flex-col">
           <span className="text-sm font-extrabold tracking-wider uppercase">
-            Chapitre {index + 1}
+            {t({ fr: "Chapitre", en: "Chapter" })} {index + 1}
           </span>
           <h2 className="truncate text-xl font-black">{chapter.title}</h2>
           <p className="hidden text-sm font-semibold sm:block">
@@ -219,13 +224,16 @@ function ChapterSection({
             ) : null}
             {passed} / {chapter.lessons.length}
             <span className="sr-only">
-              leçons validées{legend ? ", chapitre légendaire" : ""}
+              {t({ fr: "leçons validées", en: "lessons passed" })}
+              {legend
+                ? t({ fr: ", chapitre légendaire", en: ", legendary chapter" })
+                : ""}
             </span>
           </span>
           <span className="flex items-center gap-1 rounded-2xl bg-white/40 px-3 py-1.5 font-black tabular-nums">
             <Star size={18} aria-hidden="true" fill="currentColor" />
             {stars} / {chapter.lessons.length * 3}
-            <span className="sr-only">étoiles</span>
+            <span className="sr-only">{t({ fr: "étoiles", en: "stars" })}</span>
           </span>
         </span>
       </header>
@@ -335,17 +343,21 @@ function LegendNode({
   done: boolean;
   pro: boolean;
 }) {
+  const t = useT();
   const status = done
-    ? "réussi"
+    ? t({ fr: "réussi", en: "completed" })
     : !open
-      ? "verrouillé"
+      ? t({ fr: "verrouillé", en: "locked" })
       : pro
-        ? "ouvert"
-        : "avec frappe Pro";
+        ? t({ fr: "ouvert", en: "open" })
+        : t({ fr: "avec frappe Pro", en: "with frappe Pro" });
   return (
     <a
       href={href}
-      aria-label={`Défi légendaire : ${title}, ${status}`}
+      aria-label={t({
+        fr: `Défi légendaire : ${title}, ${status}`,
+        en: `Legendary challenge: ${title}, ${status}`,
+      })}
       className="flex flex-col items-center gap-2"
     >
       <span
@@ -371,7 +383,9 @@ function LegendNode({
         aria-hidden="true"
         className={`text-sm font-black tracking-wider uppercase ${open ? "text-text" : "text-subtle"}`}
       >
-        {done ? "Légendaire" : "Défi légendaire"}
+        {done
+          ? t({ fr: "Légendaire", en: "Legendary" })
+          : t({ fr: "Défi légendaire", en: "Legendary challenge" })}
       </span>
     </a>
   );
@@ -398,6 +412,7 @@ function LessonNode({
   onToggle: () => void;
   onStart: () => void;
 }) {
+  const t = useT();
   const locked = state === "locked";
   const Icon = locked
     ? Lock
@@ -407,12 +422,15 @@ function LessonNode({
   const big = lesson.kind === "test";
   const status =
     state === "done"
-      ? `validée, ${stars} étoile${stars > 1 ? "s" : ""} sur 3`
+      ? t({
+          fr: `validée, ${String(stars)} étoile${stars > 1 ? "s" : ""} sur 3`,
+          en: `passed, ${String(stars)} star${stars > 1 ? "s" : ""} out of 3`,
+        })
       : state === "locked"
-        ? "verrouillée"
+        ? t({ fr: "verrouillée", en: "locked" })
         : state === "current"
-          ? "à faire maintenant"
-          : "ouverte";
+          ? t({ fr: "à faire maintenant", en: "up next" })
+          : t({ fr: "ouverte", en: "open" });
 
   return (
     <>
@@ -421,7 +439,7 @@ function LessonNode({
           aria-hidden="true"
           className="animate-bounce-soft absolute -top-12 z-10 rounded-xl border-2 border-border bg-white px-3 py-1.5 text-sm font-black tracking-wide whitespace-nowrap text-[color-mix(in_oklab,var(--chapter),black_50%)] uppercase after:absolute after:top-full after:left-1/2 after:-mt-[2px] after:-translate-x-1/2 after:border-8 after:border-transparent after:border-t-border"
         >
-          Commencer
+          {t({ fr: "Commencer", en: "Start" })}
         </span>
       )}
 
@@ -436,7 +454,10 @@ function LessonNode({
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          aria-label={`Leçon ${number} sur ${total} : ${lesson.name}, ${status}`}
+          aria-label={t({
+            fr: `Leçon ${String(number)} sur ${String(total)} : ${lesson.name}, ${status}`,
+            en: `Lesson ${String(number)} of ${String(total)}: ${lesson.name}, ${status}`,
+          })}
           className={`press relative flex items-center justify-center rounded-full ${
             big ? "h-24 w-24" : "h-[76px] w-[76px]"
           } ${
@@ -487,6 +508,7 @@ function LessonCard({
   bestWpm: number | null;
   onStart: () => void;
 }) {
+  const t = useT();
   const locked = state === "locked";
   const keys = lesson.newKeys
     ? Array.from(new Set(lesson.newKeys))
@@ -495,10 +517,19 @@ function LessonCard({
       : Array.from(new Set(lesson.keys));
   const rule =
     lesson.kind === "guide"
-      ? "Pas de chrono : suis les conseils de Clac."
+      ? t({
+          fr: "Pas de chrono : suis les conseils de Clac.",
+          en: "No timer: follow Clac's tips.",
+        })
       : lesson.minWpm !== undefined
-        ? `${PASS_ACCURACY} % de précision et ${lesson.minWpm} mots par minute.`
-        : `${PASS_ACCURACY} % de précision.`;
+        ? t({
+            fr: `${String(PASS_ACCURACY)} % de précision et ${String(lesson.minWpm)} mots par minute.`,
+            en: `${String(PASS_ACCURACY)}% accuracy and ${String(lesson.minWpm)} words per minute.`,
+          })
+        : t({
+            fr: `${String(PASS_ACCURACY)} % de précision.`,
+            en: `${String(PASS_ACCURACY)}% accuracy.`,
+          });
 
   return (
     <div
@@ -516,14 +547,20 @@ function LessonCard({
             {lesson.name}
           </span>
           <span className="text-sm font-bold">
-            Leçon {number} sur {total}
+            {t({
+              fr: `Leçon ${String(number)} sur ${String(total)}`,
+              en: `Lesson ${String(number)} of ${String(total)}`,
+            })}
           </span>
         </div>
         {state === "done" && <Stars count={stars} size={18} />}
       </div>
 
       {keys && (
-        <span className="flex flex-wrap gap-1.5" aria-label="Touches">
+        <span
+          className="flex flex-wrap gap-1.5"
+          aria-label={t({ fr: "Touches", en: "Keys" })}
+        >
           {keys.slice(0, 10).map((k) => (
             <kbd
               key={k}
@@ -541,10 +578,16 @@ function LessonCard({
 
       <p className="text-sm font-semibold opacity-90">
         {locked
-          ? "Valide les leçons précédentes pour ouvrir celle-ci."
+          ? t({
+              fr: "Valide les leçons précédentes pour ouvrir celle-ci.",
+              en: "Pass the previous lessons to open this one.",
+            })
           : state === "done" && bestWpm !== null
-            ? `Record : ${bestWpm} mots par minute.`
-            : `Pour valider : ${rule}`}
+            ? t({
+                fr: `Record : ${String(bestWpm)} mots par minute.`,
+                en: `Best: ${String(bestWpm)} words per minute.`,
+              })
+            : `${t({ fr: "Pour valider :", en: "To pass:" })} ${rule}`}
       </p>
 
       {!locked && (
@@ -553,7 +596,9 @@ function LessonCard({
           onClick={onStart}
           className="press flex min-h-12 items-center justify-center rounded-2xl bg-white px-4 font-extrabold tracking-wide text-[color-mix(in_oklab,var(--chapter),black_45%)] uppercase [--press:rgb(0_0_0_/_0.25)]"
         >
-          {state === "done" ? "Rejouer" : "Commencer"}
+          {state === "done"
+            ? t({ fr: "Rejouer", en: "Play again" })
+            : t({ fr: "Commencer", en: "Start" })}
         </button>
       )}
     </div>

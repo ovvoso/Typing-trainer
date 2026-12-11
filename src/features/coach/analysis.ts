@@ -202,7 +202,7 @@ export function classifyConfusion(
 function confusionAdvice(c: Omit<Confusion, "advice">): string {
   const want = label(c.expected);
   const got = label(c.typed);
-  const finger = c.finger ? FINGER_LABELS[c.finger] : null;
+  const finger = c.finger ? FINGER_LABELS[c.finger].fr : null;
   switch (c.kind) {
     case "accent":
       return `Tu tapes « ${got} » au lieu de « ${want} » : regarde bien l'accent avant de frapper, puis garde le bon geste.`;
@@ -430,7 +430,7 @@ export function buildReport(input: {
     const mean =
       fingers.reduce((a, f) => a + f.errorRate * f.attempts, 0) /
       fingers.reduce((a, f) => a + f.attempts, 0);
-    const name = FINGER_LABELS[worst.finger];
+    const name = FINGER_LABELS[worst.finger].fr;
     aspects.push(
       aspect(
         "fingers",

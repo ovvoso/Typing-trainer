@@ -5,6 +5,7 @@ import {
   BEPO,
   pressLabel,
   QWERTY,
+  shiftLabel,
   shiftSide,
   strokeFor,
 } from "./layout";
@@ -59,6 +60,7 @@ describe("disposition AZERTY", () => {
     });
     const dead = strokeFor("ï")?.dead;
     expect(dead && pressLabel(dead)).toBe("Maj + ^");
+    expect(dead && pressLabel(dead, "en")).toBe("Shift + ^");
   });
 
   it("permet de taper tous les caractères des listes de mots français", () => {
@@ -72,6 +74,8 @@ describe("disposition AZERTY", () => {
   it("utilise la main opposée pour Maj", () => {
     expect(shiftSide("left-index")).toBe("droite");
     expect(shiftSide("right-pinky")).toBe("gauche");
+    expect(shiftLabel("left-index")).toBe("Maj droite");
+    expect(shiftLabel("right-pinky", "en")).toBe("Left Shift");
   });
 
   it("a un identifiant unique par touche", () => {

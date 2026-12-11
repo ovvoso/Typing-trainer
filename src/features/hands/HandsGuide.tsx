@@ -24,6 +24,7 @@ import { FINGERS, homeKeys } from "./geometry";
 import { KeyboardHands } from "./KeyboardHands";
 import { HandsLookPicker } from "./HandsLookPicker";
 import { loadLook, saveLook, type HandsLook } from "./look";
+import { useLocale, useT, type Locale, type Text } from "../../shared/i18n";
 
 interface Props {
   lesson: Lesson;
@@ -33,8 +34,8 @@ const close = () => {
   goBack(hrefFor("lessons"));
 };
 
-const keyLabel = (char: string) =>
-  char === " " ? "espace" : char.toUpperCase();
+const keyLabel = (char: string, locale: Locale) =>
+  char === " " ? (locale === "en" ? "space" : "espace") : char.toUpperCase();
 
 /**
  * Touches à taper dans l'ordre. Chaque bonne touche fait avancer ; une
@@ -122,6 +123,8 @@ function Exercise({
   zones?: boolean;
   bumps?: boolean;
 }) {
+  const t = useT();
+  const locale = useLocale();
   const { index, done, pressed, wrong, skip } = useKeySequence(sequence);
   useEffect(() => {
     if (done) onReady();
@@ -136,7 +139,10 @@ function Exercise({
   return (
     <div className="flex w-full flex-col items-center gap-4">
       {children}
-      <ol className="flex flex-wrap justify-center gap-2" aria-label="Touches">
+      <ol
+        className="flex flex-wrap justify-center gap-2"
+        aria-label={t({ fr: "Touches", en: "Keys" })}
+      >
         {sequence.map((char, i) => (
           <li
             key={i}
@@ -149,25 +155,34 @@ function Exercise({
                   : "border-border bg-surface text-subtle"
             }`}
           >
-            {keyLabel(char)}
+            {keyLabel(char, locale)}
           </li>
         ))}
       </ol>
       <p className="h-6 text-sm font-bold text-subtle" aria-live="polite">
         {done
-          ? "Bravo, c'est tout bon !"
+          ? t({ fr: "Bravo, c'est tout bon !", en: "Well done, all correct!" })
           : expected === " "
-            ? "Appuie sur espace avec un pouce."
-            : `Appuie sur ${keyLabel(expected ?? "")} avec ton ${finger ? FINGER_LABELS[finger] : "doigt"}.`}
+            ? t({
+                fr: "Appuie sur espace avec un pouce.",
+                en: "Press space with a thumb.",
+              })
+            : t({
+                fr: `Appuie sur ${keyLabel(expected ?? "", "fr")} avec ton ${finger ? FINGER_LABELS[finger].fr : "doigt"}.`,
+                en: `Press ${keyLabel(expected ?? "", "en")} with your ${finger ? FINGER_LABELS[finger].en : "finger"}.`,
+              })}
         {wrong > 0 && !done && (
           <span key={wrong} className="ml-2 inline-block animate-shake">
-            Pas celle-là !
+            {t({ fr: "Pas celle-là !", en: "Not that one!" })}
           </span>
         )}
       </p>
       <KeyboardHands
         look={look}
-        label="Clavier avec les mains en position de repos"
+        label={t({
+          fr: "Clavier avec les mains en position de repos",
+          en: "Keyboard with hands in the home position",
+        })}
         highlight={expected ? new Set([expected]) : undefined}
         pressed={pressed}
         zones={zones}
@@ -175,41 +190,69 @@ function Exercise({
       />
       {!done && (
         <Button variant="ghost" onClick={skip}>
-          Je n'ai pas de clavier, passer
+          {t({
+            fr: "Je n'ai pas de clavier, passer",
+            en: "I don't have a keyboard, skip",
+          })}
         </Button>
       )}
     </div>
   );
 }
 
-const POSTURE: readonly { Icon: LucideIcon; text: string }[] = [
-  { Icon: Monitor, text: "L'écran face à toi, le haut à hauteur des yeux." },
+const POSTURE: readonly { Icon: LucideIcon; text: Text }[] = [
+  {
+    Icon: Monitor,
+    text: {
+      fr: "L'écran face à toi, le haut à hauteur des yeux.",
+      en: "Screen in front of you, its top at eye level.",
+    },
+  },
   {
     Icon: Hand,
-    text: "Poignets légers, au-dessus du clavier, sans les écraser sur la table.",
+    text: {
+      fr: "Poignets légers, au-dessus du clavier, sans les écraser sur la table.",
+      en: "Light wrists, above the keyboard, not pressed on the desk.",
+    },
   },
-  { Icon: Eye, text: "Les yeux sur l'écran, pas sur le clavier." },
+  {
+    Icon: Eye,
+    text: {
+      fr: "Les yeux sur l'écran, pas sur le clavier.",
+      en: "Eyes on the screen, not on the keyboard.",
+    },
+  },
   {
     Icon: Footprints,
-    text: "Dos droit contre le dossier, pieds à plat, coudes à angle droit.",
+    text: {
+      fr: "Dos droit contre le dossier, pieds à plat, coudes à angle droit.",
+      en: "Back straight against the chair, feet flat, elbows at a right angle.",
+    },
   },
-  { Icon: Coffee, text: "Une petite pause toutes les 20 minutes." },
+  {
+    Icon: Coffee,
+    text: {
+      fr: "Une petite pause toutes les 20 minutes.",
+      en: "A short break every 20 minutes.",
+    },
+  },
 ];
 
 function Posture({ onReady }: StepProps) {
+  const t = useT();
   useEffect(onReady, [onReady]);
   return (
     <ul className="grid w-full max-w-2xl gap-3 sm:grid-cols-2">
       {POSTURE.map(({ Icon, text }, i) => (
         <li
-          key={text}
+          key={text.fr}
           className="flex animate-slide-up items-center gap-3 rounded-2xl border-2 border-border bg-surface p-4 text-left font-bold text-text"
           style={{ animationDelay: `${String(200 + i * 120)}ms` }}
         >
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/20 text-accent-ink">
             <Icon size={24} aria-hidden="true" />
           </span>
-          {text}
+          {t(text)}
         </li>
       ))}
     </ul>
@@ -235,6 +278,7 @@ function HomeRow({ layout, look, onReady }: StepProps) {
 
 /** Démonstration : chaque doigt monte sur sa touche, puis revient. */
 function Columns({ layout, look, onReady }: StepProps) {
+  const t = useT();
   useEffect(onReady, [onReady]);
   const list = useMemo(() => reaches(layout), [layout]);
   const home = useMemo(() => homeKeys(layout), [layout]);
@@ -255,11 +299,17 @@ function Columns({ layout, look, onReady }: StepProps) {
     <div className="flex w-full flex-col items-center gap-4">
       <p className="h-6 font-bold text-text" aria-hidden="true">
         {current &&
-          `Ton ${FINGER_LABELS[current.finger]} ${out ? "va sur" : "revient sur"} ${keyLabel(out ? current.char : (back ?? ""))}`}
+          t({
+            fr: `Ton ${FINGER_LABELS[current.finger].fr} ${out ? "va sur" : "revient sur"} ${keyLabel(out ? current.char : (back ?? ""), "fr")}`,
+            en: `Your ${FINGER_LABELS[current.finger].en} ${out ? "goes to" : "comes back to"} ${keyLabel(out ? current.char : (back ?? ""), "en")}`,
+          })}
       </p>
       <KeyboardHands
         look={look}
-        label="Chaque couleur montre les touches d'un doigt ; un doigt sort de sa touche de repos puis y revient"
+        label={t({
+          fr: "Chaque couleur montre les touches d'un doigt ; un doigt sort de sa touche de repos puis y revient",
+          en: "Each color shows one finger's keys; a finger leaves its home key and comes back",
+        })}
         zones
         reach={out ?? null}
         highlight={out ? new Set([out.char]) : undefined}
@@ -285,47 +335,65 @@ function Final({ layout, look, onReady }: StepProps) {
 }
 
 interface Step {
-  title: string;
+  title: Text;
   mood: Mood;
-  say: string;
+  say: Text;
   Body: (props: StepProps) => ReactNode;
 }
 
 const STEPS: readonly Step[] = [
   {
-    title: "Bien installé",
+    title: { fr: "Bien installé", en: "Sit well" },
     mood: "wave",
-    say: "Avant de taper, on s'installe comme un pro. Une bonne posture, c'est plus de vitesse et zéro douleur !",
+    say: {
+      fr: "Avant de taper, on s'installe comme un pro. Une bonne posture, c'est plus de vitesse et zéro douleur !",
+      en: "Before typing, let's sit like a pro. Good posture means more speed and zero pain!",
+    },
     Body: Posture,
   },
   {
-    title: "Les repères",
+    title: { fr: "Les repères", en: "The bumps" },
     mood: "think",
-    say: "Touche le clavier : deux petits reliefs t'attendent sous tes index. Pose tes index dessus, sans regarder.",
+    say: {
+      fr: "Touche le clavier : deux petits reliefs t'attendent sous tes index. Pose tes index dessus, sans regarder.",
+      en: "Feel the keyboard: two small bumps wait under your index fingers. Rest your index fingers on them without looking.",
+    },
     Body: Bumps,
   },
   {
-    title: "La position de repos",
+    title: { fr: "La position de repos", en: "The home position" },
     mood: "happy",
-    say: "Les autres doigts se posent à côté, un par touche. C'est ta maison : tu y reviens toujours.",
+    say: {
+      fr: "Les autres doigts se posent à côté, un par touche. C'est ta maison : tu y reviens toujours.",
+      en: "The other fingers rest beside them, one per key. This is home: you always come back here.",
+    },
     Body: HomeRow,
   },
   {
-    title: "Chaque doigt sa colonne",
+    title: { fr: "Chaque doigt sa colonne", en: "One column per finger" },
     mood: "think",
-    say: "Chaque couleur, c'est un doigt. Il tape toutes les touches de sa couleur, puis revient à la maison.",
+    say: {
+      fr: "Chaque couleur, c'est un doigt. Il tape toutes les touches de sa couleur, puis revient à la maison.",
+      en: "Each color is a finger. It types every key of its color, then comes back home.",
+    },
     Body: Columns,
   },
   {
-    title: "Les pouces",
+    title: { fr: "Les pouces", en: "The thumbs" },
     mood: "happy",
-    say: "Les pouces restent au-dessus de la barre d'espace. Pour une majuscule, Maj se tient avec l'auriculaire de l'autre main.",
+    say: {
+      fr: "Les pouces restent au-dessus de la barre d'espace. Pour une majuscule, Maj se tient avec l'auriculaire de l'autre main.",
+      en: "Thumbs stay above the space bar. For a capital, hold Shift with the pinky of the other hand.",
+    },
     Body: Thumbs,
   },
   {
-    title: "À toi de jouer",
+    title: { fr: "À toi de jouer", en: "Your turn" },
     mood: "encourage",
-    say: "Dernier exercice : tape les touches sans regarder tes mains. Je regarde !",
+    say: {
+      fr: "Dernier exercice : tape les touches sans regarder tes mains. Je regarde !",
+      en: "Last exercise: type the keys without looking at your hands. I'm watching!",
+    },
     Body: Final,
   },
 ];
@@ -353,6 +421,7 @@ function complete(lesson: Lesson) {
  * le clavier, puis un petit exercice.
  */
 export function HandsGuide({ lesson }: Props) {
+  const t = useT();
   const layout = useLayout();
   const [step, setStep] = useState(0);
   const [ready, setReady] = useState(false);
@@ -372,10 +441,14 @@ export function HandsGuide({ lesson }: Props) {
       <section className="flex flex-col items-center gap-6 text-center">
         <Confetti />
         <MascotSays mood="cheer" size={128}>
-          Tes mains sont prêtes ! Maintenant, on apprend les touches une par
-          une.
+          {t({
+            fr: "Tes mains sont prêtes ! Maintenant, on apprend les touches une par une.",
+            en: "Your hands are ready! Now let's learn the keys one by one.",
+          })}
         </MascotSays>
-        <h1 className="text-3xl font-black text-text">Mains en place !</h1>
+        <h1 className="text-3xl font-black text-text">
+          {t({ fr: "Mains en place !", en: "Hands in place!" })}
+        </h1>
         <div className="flex flex-wrap justify-center gap-3">
           <Button
             variant="secondary"
@@ -385,7 +458,7 @@ export function HandsGuide({ lesson }: Props) {
             }}
             icon={<MapIcon size={20} aria-hidden="true" />}
           >
-            La carte
+            {t({ fr: "La carte", en: "The map" })}
           </Button>
           {next && (
             <Button
@@ -396,7 +469,7 @@ export function HandsGuide({ lesson }: Props) {
               }}
               icon={<ArrowRight size={20} aria-hidden="true" />}
             >
-              Leçon suivante
+              {t({ fr: "Leçon suivante", en: "Next lesson" })}
             </Button>
           )}
         </div>
@@ -416,12 +489,12 @@ export function HandsGuide({ lesson }: Props) {
         <Button
           variant="ghost"
           onClick={close}
-          aria-label="Retour à la carte"
+          aria-label={t({ fr: "Retour à la carte", en: "Back to the map" })}
           className="!px-2"
           icon={<ArrowLeft size={28} strokeWidth={2.5} aria-hidden="true" />}
         />
         <ProgressBar
-          label="Avancement du guide"
+          label={t({ fr: "Avancement du guide", en: "Guide progress" })}
           value={(step + (ready ? 1 : 0)) / STEPS.length}
         />
       </div>
@@ -430,11 +503,11 @@ export function HandsGuide({ lesson }: Props) {
           {lesson.name} · {step + 1} / {STEPS.length}
         </span>
         <h1 id="hands-title" className="text-3xl font-black text-text">
-          {current.title}
+          {t(current.title)}
         </h1>
       </header>
       <MascotSays key={`say-${String(step)}`} mood={current.mood} size={96}>
-        {current.say}
+        {t(current.say)}
       </MascotSays>
       <Body
         key={`body-${String(step)}`}
@@ -460,7 +533,7 @@ export function HandsGuide({ lesson }: Props) {
             }}
             icon={<ArrowLeft size={20} aria-hidden="true" />}
           >
-            Retour
+            {t({ fr: "Retour", en: "Back" })}
           </Button>
         )}
         <Button
@@ -477,7 +550,9 @@ export function HandsGuide({ lesson }: Props) {
           }}
           icon={<ArrowRight size={20} aria-hidden="true" />}
         >
-          {last ? "Terminer" : "Suivant"}
+          {last
+            ? t({ fr: "Terminer", en: "Finish" })
+            : t({ fr: "Suivant", en: "Next" })}
         </Button>
       </div>
     </section>

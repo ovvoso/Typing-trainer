@@ -1,4 +1,5 @@
 import type { Sample } from "./engine";
+import { useT } from "../../shared/i18n";
 
 interface Props {
   samples: readonly Sample[];
@@ -9,10 +10,14 @@ const H = 260;
 const PAD = { top: 20, right: 20, bottom: 34, left: 40 };
 
 export function WpmChart({ samples }: Props) {
+  const tr = useT();
   if (samples.length < 2) {
     return (
       <div className="flex h-40 items-center justify-center text-sm text-subtle">
-        partie trop courte pour tracer un graphique
+        {tr({
+          fr: "partie trop courte pour tracer un graphique",
+          en: "game too short to draw a chart",
+        })}
       </div>
     );
   }
@@ -40,7 +45,7 @@ export function WpmChart({ samples }: Props) {
         viewBox={`0 0 ${W} ${H}`}
         className="w-full"
         role="img"
-        aria-label="Progression du WPM"
+        aria-label={tr({ fr: "Progression du WPM", en: "WPM over time" })}
       >
         {/* Grille horizontale + graduations Y */}
         {yTicks.map((t) => (

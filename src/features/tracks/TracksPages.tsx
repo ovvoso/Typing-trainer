@@ -30,6 +30,7 @@ import {
   type TrackIcon,
   type TrackLessonState,
 } from "./tracks";
+import { useT, type Text } from "../../shared/i18n";
 
 const ICONS: Readonly<Record<TrackIcon, LucideIcon>> = {
   briefcase: Briefcase,
@@ -58,19 +59,20 @@ function TrackBadge({ track, size }: { track: Track; size: number }) {
 
 /** Invitation au-dessus de la carte des leçons. */
 export function TracksCard() {
+  const t = useT();
   return (
     <a
       href={tracksHref()}
       className="flex items-center gap-4 rounded-3xl border-2 border-info/40 bg-info/10 p-5 transition-colors hover:bg-info/15"
     >
       <span className="flex -space-x-3" aria-hidden="true">
-        {TRACKS.map((t) => (
-          <TrackBadge key={t.id} track={t} size={40} />
+        {TRACKS.map((track) => (
+          <TrackBadge key={track.id} track={track} size={40} />
         ))}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center gap-2 text-lg font-black text-text">
-          Parcours métiers
+          {t({ fr: "Parcours métiers", en: "Career tracks" })}
           <Crown
             size={16}
             aria-label="frappe Pro"
@@ -79,7 +81,10 @@ export function TracksCard() {
           />
         </span>
         <span className="text-sm font-semibold text-subtle">
-          Secrétariat, saisie, code, études : entraîne-toi pour ton objectif.
+          {t({
+            fr: "Secrétariat, saisie, code, études : entraîne-toi pour ton objectif.",
+            en: "Office work, data entry, code, studies: train for your goal.",
+          })}
         </span>
       </span>
       <ChevronRight size={24} aria-hidden="true" className="text-subtle" />
@@ -89,6 +94,7 @@ export function TracksCard() {
 
 /** Liste des parcours, avec l'avancement de chacun. */
 export function TracksHome({ progress }: { progress: LessonProgress }) {
+  const t = useT();
   return (
     <section
       aria-labelledby="tracks-title"
@@ -100,17 +106,19 @@ export function TracksHome({ progress }: { progress: LessonProgress }) {
           onClick={() => {
             goBack(hrefFor("lessons"));
           }}
-          aria-label="Retour à la carte"
+          aria-label={t({ fr: "Retour à la carte", en: "Back to the map" })}
           className="!px-2"
           icon={<ArrowLeft size={28} strokeWidth={2.5} aria-hidden="true" />}
         />
         <h1 id="tracks-title" className="text-3xl font-black text-text">
-          Parcours métiers
+          {t({ fr: "Parcours métiers", en: "Career tracks" })}
         </h1>
       </div>
       <MascotSays mood="wave" size={96}>
-        Choisis ton objectif : je t'entraîne avec les textes de ton futur
-        travail. La première leçon de chaque parcours est offerte !
+        {t({
+          fr: "Choisis ton objectif : je t'entraîne avec les textes de ton futur travail. La première leçon de chaque parcours est offerte !",
+          en: "Pick your goal: I'll train you with texts from your future job. The first lesson of each track is free!",
+        })}
       </MascotSays>
       <ul className="grid gap-4 sm:grid-cols-2">
         {TRACKS.map((track) => {
@@ -132,7 +140,7 @@ export function TracksHome({ progress }: { progress: LessonProgress }) {
                 </span>
                 <span className="mt-auto flex items-center gap-3">
                   <ProgressBar
-                    label={`Avancement : ${track.title}`}
+                    label={`${t({ fr: "Avancement :", en: "Progress:" })} ${track.title}`}
                     value={sum.passed / sum.total}
                   />
                   <span className="shrink-0 text-sm font-black text-subtle tabular-nums">
@@ -148,11 +156,11 @@ export function TracksHome({ progress }: { progress: LessonProgress }) {
   );
 }
 
-const STATE_TEXT: Readonly<Record<TrackLessonState, string>> = {
-  done: "validée",
-  open: "à faire",
-  locked: "verrouillée",
-  pro: "frappe Pro",
+const STATE_TEXT: Readonly<Record<TrackLessonState, Text>> = {
+  done: { fr: "validée", en: "passed" },
+  open: { fr: "à faire", en: "to do" },
+  locked: { fr: "verrouillée", en: "locked" },
+  pro: { fr: "frappe Pro", en: "frappe Pro" },
 };
 
 /** Un parcours : ses leçons dans l'ordre, puis le test final. */
@@ -165,6 +173,7 @@ export function TrackPage({
   progress: LessonProgress;
   pro: boolean;
 }) {
+  const t = useT();
   const sum = trackSummary(track, progress);
   const states = track.lessons.map((_, i) =>
     trackLessonState(track, i, progress, pro),
@@ -183,7 +192,10 @@ export function TrackPage({
           onClick={() => {
             goBack(tracksHref());
           }}
-          aria-label="Retour aux parcours"
+          aria-label={t({
+            fr: "Retour aux parcours",
+            en: "Back to the tracks",
+          })}
           className="!px-2"
           icon={<ArrowLeft size={28} strokeWidth={2.5} aria-hidden="true" />}
         />
@@ -198,11 +210,17 @@ export function TrackPage({
 
       {sum.certified && (
         <MascotSays mood="cheer" size={88}>
-          Parcours terminé, test réussi ! Tu es prêt pour le métier.
+          {t({
+            fr: "Parcours terminé, test réussi ! Tu es prêt pour le métier.",
+            en: "Track complete, test passed! You're ready for the job.",
+          })}
         </MascotSays>
       )}
 
-      <ol className="flex flex-col gap-3" aria-label="Leçons du parcours">
+      <ol
+        className="flex flex-col gap-3"
+        aria-label={t({ fr: "Leçons du parcours", en: "Track lessons" })}
+      >
         {track.lessons.map((lesson, i) => {
           const state = states[i] ?? "locked";
           const stat = progress[lesson.id];
@@ -235,9 +253,15 @@ export function TrackPage({
                 <span className="font-black text-text">{lesson.name}</span>
                 <span className="text-sm font-semibold text-subtle">
                   {test
-                    ? `Pour réussir : ${String(lesson.minWpm ?? 0)} mots par minute et 90 % de précision`
-                    : `Objectif : ${String(lesson.targetWpm)} mots par minute`}
-                  <span className="sr-only">, {STATE_TEXT[state]}</span>
+                    ? t({
+                        fr: `Pour réussir : ${String(lesson.minWpm ?? 0)} mots par minute et 90 % de précision`,
+                        en: `To pass: ${String(lesson.minWpm ?? 0)} words per minute and 90% accuracy`,
+                      })
+                    : t({
+                        fr: `Objectif : ${String(lesson.targetWpm)} mots par minute`,
+                        en: `Goal: ${String(lesson.targetWpm)} words per minute`,
+                      })}
+                  <span className="sr-only">, {t(STATE_TEXT[state])}</span>
                 </span>
               </span>
               {stat && stat.stars > 0 && <Stars count={stat.stars} />}
@@ -271,20 +295,25 @@ export function TrackPage({
           }}
           icon={<Play size={20} aria-hidden="true" />}
         >
-          {next.kind === "test" ? "Passer le test" : "Continuer le parcours"}
+          {next.kind === "test"
+            ? t({ fr: "Passer le test", en: "Take the test" })
+            : t({ fr: "Continuer le parcours", en: "Continue the track" })}
         </Button>
       )}
       {blocked && (
         <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-[#e0a800] bg-[#ffc21a]/10 p-5 text-center">
           <p className="font-bold text-text">
-            La suite du parcours et son test font partie de frappe Pro.
+            {t({
+              fr: "La suite du parcours et son test font partie de frappe Pro.",
+              en: "The rest of the track and its test are part of frappe Pro.",
+            })}
           </p>
           <a
             href={hrefFor("pro")}
             className={`press flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 font-extrabold tracking-wide uppercase [--press:#b98500] ${GOLD}`}
           >
             <Crown size={20} aria-hidden="true" fill="currentColor" />
-            Découvrir frappe Pro
+            {t({ fr: "Découvrir frappe Pro", en: "Discover frappe Pro" })}
           </a>
         </div>
       )}
