@@ -3,6 +3,7 @@ import {
   Award,
   BrainCircuit,
   Briefcase,
+  Shirt,
   ChartColumn,
   Check,
   Crown,
@@ -75,7 +76,10 @@ const FEATURES: readonly { Icon: LucideIcon; text: string; soon?: true }[] = [
   {
     Icon: Briefcase,
     text: "Parcours métiers : secrétariat, code, saisie…",
-    soon: true,
+  },
+  {
+    Icon: Shirt,
+    text: "Garde-robe de Clac : couronne, casque, foulard en wax…",
   },
 ];
 

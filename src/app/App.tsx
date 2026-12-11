@@ -71,6 +71,11 @@ const BadgesPage = lazy(() =>
     default: m.BadgesPage,
   })),
 );
+const WardrobePage = lazy(() =>
+  import("../features/mascot/WardrobePage").then((m) => ({
+    default: m.WardrobePage,
+  })),
+);
 const LegalPage = lazy(() =>
   import("../features/legal/LegalPage").then((m) => ({
     default: m.LegalPage,
@@ -175,6 +180,25 @@ export default function App() {
       if (next) userData.set({ daily: next });
     });
   }, [isPro, daily, dailyNow]);
+  // Abonnement terminé : Clac rend ses accessoires Pro.
+  const proKnown =
+    pro.view.status === "ready" || account.state.status === "signedOut";
+  useEffect(() => {
+    if (!proKnown || isPro) return;
+    void import("../features/mascot/outfit").then(
+      ({ outfitStore, withoutPro }) => {
+        const outfit = outfitStore.get();
+        const kept = withoutPro(outfit);
+        if (
+          kept.head !== outfit.head ||
+          kept.eyes !== outfit.eyes ||
+          kept.neck !== outfit.neck
+        ) {
+          outfitStore.set(kept);
+        }
+      },
+    );
+  }, [proKnown, isPro]);
   useReminders(daily);
   usePrefetchPages();
   const signOut = useCallback(() => {
@@ -366,6 +390,8 @@ export default function App() {
                 )}
 
                 {route === "badges" && <BadgesPage />}
+
+                {route === "wardrobe" && <WardrobePage xp={xp} pro={isPro} />}
 
                 {route === "leagues" && (
                   <LeaguesPage
