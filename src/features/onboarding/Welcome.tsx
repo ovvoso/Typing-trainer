@@ -4,6 +4,9 @@ import { Button } from "../../shared/ui/Button";
 import { AUTH_TEXTS, type AuthMode } from "../account/auth";
 import { AuthForm } from "../account/AuthForm";
 import type { useAccount } from "../account/useAccount";
+import { HandsLookPicker } from "../hands/HandsLookPicker";
+import { KeyboardHands } from "../hands/KeyboardHands";
+import { loadLook, saveLook } from "../hands/look";
 import { Mascot, MascotMoment } from "../mascot/Mascot";
 
 interface Props {
@@ -35,14 +38,46 @@ const FEATURES = [
  * compte (ses données se synchronisent dès la connexion).
  */
 export function Welcome({ account, onStart }: Props) {
-  const [step, setStep] = useState<"intro" | "signin">("intro");
+  const [step, setStep] = useState<"intro" | "hands" | "signin">("intro");
+  const [look, setLook] = useState(loadLook);
   const [mode, setMode] = useState<AuthMode>("signin");
   const canSignIn = account.state.status === "signedOut";
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-bg px-4 py-10">
-      <main className="flex w-full max-w-md flex-col items-center gap-8 text-center">
-        {step === "intro" ? (
+      <main
+        className={`flex w-full flex-col items-center gap-8 text-center ${step === "hands" ? "max-w-2xl" : "max-w-md"}`}
+      >
+        {step === "hands" ? (
+          <>
+            <Mascot mood="wave" size={96} />
+            <div className="flex flex-col gap-3">
+              <h1 className="text-3xl font-black text-text">
+                Des mains à ton image
+              </h1>
+              <p className="text-lg text-subtle">
+                Dans les leçons, des mains te montrent où poser chaque doigt.
+                Dis-moi qui tu es pour qu'elles te ressemblent.
+              </p>
+            </div>
+            <KeyboardHands
+              look={look}
+              label="Aperçu des mains posées sur le clavier"
+            />
+            <HandsLookPicker value={look} onChange={setLook} large />
+            <Button
+              size="lg"
+              block
+              autoFocus
+              onClick={() => {
+                saveLook(look);
+                onStart();
+              }}
+            >
+              Continuer
+            </Button>
+          </>
+        ) : step === "intro" ? (
           <MascotMoment moment="welcome" size={120} />
         ) : (
           <Mascot mood="happy" size={104} />
@@ -76,7 +111,14 @@ export function Welcome({ account, onStart }: Props) {
             </ul>
 
             <div className="flex w-full flex-col gap-3">
-              <Button size="lg" block onClick={onStart} autoFocus>
+              <Button
+                size="lg"
+                block
+                autoFocus
+                onClick={() => {
+                  setStep("hands");
+                }}
+              >
                 Commencer
               </Button>
               {canSignIn && (
@@ -99,7 +141,7 @@ export function Welcome({ account, onStart }: Props) {
               En savoir plus sur frappe
             </a>
           </>
-        ) : (
+        ) : step === "signin" ? (
           <>
             <div className="flex flex-col gap-3">
               <h1 className="text-3xl font-black text-text">
@@ -125,7 +167,7 @@ export function Welcome({ account, onStart }: Props) {
               Retour
             </Button>
           </>
-        )}
+        ) : null}
       </main>
     </div>
   );

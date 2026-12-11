@@ -22,6 +22,8 @@ import { MascotSays, type Mood } from "../mascot/Mascot";
 import { userData } from "../sync/userData";
 import { FINGERS, homeKeys } from "./geometry";
 import { KeyboardHands } from "./KeyboardHands";
+import { HandsLookPicker } from "./HandsLookPicker";
+import { loadLook, saveLook, type HandsLook } from "./look";
 
 interface Props {
   lesson: Lesson;
@@ -101,17 +103,20 @@ function reaches(layout: Layout): { finger: Finger; char: string }[] {
 
 interface StepProps {
   layout: Layout;
+  look: HandsLook;
   onReady: () => void;
 }
 
 function Exercise({
   sequence,
+  look,
   onReady,
   children,
   zones = false,
   bumps = false,
 }: {
   sequence: readonly string[];
+  look: HandsLook;
   onReady: () => void;
   children?: ReactNode;
   zones?: boolean;
@@ -161,6 +166,7 @@ function Exercise({
         )}
       </p>
       <KeyboardHands
+        look={look}
         label="Clavier avec les mains en position de repos"
         highlight={expected ? new Set([expected]) : undefined}
         pressed={pressed}
@@ -210,7 +216,7 @@ function Posture({ onReady }: StepProps) {
   );
 }
 
-function Bumps({ layout, onReady }: StepProps) {
+function Bumps({ layout, look, onReady }: StepProps) {
   const home = homeKeys(layout);
   const sequence = useMemo(
     () =>
@@ -219,16 +225,16 @@ function Bumps({ layout, onReady }: StepProps) {
       ),
     [home],
   );
-  return <Exercise sequence={sequence} onReady={onReady} bumps />;
+  return <Exercise sequence={sequence} look={look} onReady={onReady} bumps />;
 }
 
-function HomeRow({ layout, onReady }: StepProps) {
+function HomeRow({ layout, look, onReady }: StepProps) {
   const sequence = useMemo(() => homeRow(layout), [layout]);
-  return <Exercise sequence={sequence} onReady={onReady} bumps />;
+  return <Exercise sequence={sequence} look={look} onReady={onReady} bumps />;
 }
 
 /** Démonstration : chaque doigt monte sur sa touche, puis revient. */
-function Columns({ layout, onReady }: StepProps) {
+function Columns({ layout, look, onReady }: StepProps) {
   useEffect(onReady, [onReady]);
   const list = useMemo(() => reaches(layout), [layout]);
   const home = useMemo(() => homeKeys(layout), [layout]);
@@ -252,6 +258,7 @@ function Columns({ layout, onReady }: StepProps) {
           `Ton ${FINGER_LABELS[current.finger]} ${out ? "va sur" : "revient sur"} ${keyLabel(out ? current.char : (back ?? ""))}`}
       </p>
       <KeyboardHands
+        look={look}
         label="Chaque couleur montre les touches d'un doigt ; un doigt sort de sa touche de repos puis y revient"
         zones
         reach={out ?? null}
@@ -261,18 +268,20 @@ function Columns({ layout, onReady }: StepProps) {
   );
 }
 
-function Thumbs({ onReady }: StepProps) {
+function Thumbs({ look, onReady }: StepProps) {
   const sequence = useMemo(() => [" ", " "], []);
-  return <Exercise sequence={sequence} onReady={onReady} />;
+  return <Exercise sequence={sequence} look={look} onReady={onReady} />;
 }
 
-function Final({ layout, onReady }: StepProps) {
+function Final({ layout, look, onReady }: StepProps) {
   const sequence = useMemo(() => {
     const row = homeRow(layout);
     const order = [3, 4, 2, 5, 1, 6, 0, 7, 3, 4];
     return order.map((i) => row[i] ?? "").filter(Boolean);
   }, [layout]);
-  return <Exercise sequence={sequence} onReady={onReady} zones bumps />;
+  return (
+    <Exercise sequence={sequence} look={look} onReady={onReady} zones bumps />
+  );
 }
 
 interface Step {
@@ -348,6 +357,7 @@ export function HandsGuide({ lesson }: Props) {
   const [step, setStep] = useState(0);
   const [ready, setReady] = useState(false);
   const [finished, setFinished] = useState(false);
+  const [look, setLook] = useState(loadLook);
   const current = STEPS[step];
   const markReady = useMemo(
     () => () => {
@@ -426,7 +436,19 @@ export function HandsGuide({ lesson }: Props) {
       <MascotSays key={`say-${String(step)}`} mood={current.mood} size={96}>
         {current.say}
       </MascotSays>
-      <Body key={`body-${String(step)}`} layout={layout} onReady={markReady} />
+      <Body
+        key={`body-${String(step)}`}
+        layout={layout}
+        look={look}
+        onReady={markReady}
+      />
+      <HandsLookPicker
+        value={look}
+        onChange={(next) => {
+          setLook(next);
+          saveLook(next);
+        }}
+      />
       <div className="flex flex-wrap justify-center gap-3">
         {step > 0 && (
           <Button

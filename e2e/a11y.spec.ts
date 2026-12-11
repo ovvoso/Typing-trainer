@@ -173,6 +173,15 @@ test.describe("première visite", () => {
     ).toBeVisible();
     expect(await audit(page)).toEqual([]);
   });
+
+  test("accessibilité : choix des mains", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Commencer", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "Des mains à ton image" }),
+    ).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+  });
 });
 
 test("une leçon se fait entièrement au clavier", async ({ page }) => {
