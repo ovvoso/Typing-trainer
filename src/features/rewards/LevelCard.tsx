@@ -1,8 +1,10 @@
 import { Zap } from "lucide-react";
 import { levelFor } from "./rewards";
+import { useT } from "../../shared/i18n";
 
 /** Niveau du joueur, avec l'avancement vers le suivant. */
 export function LevelCard({ xp }: { xp: number }) {
+  const t = useT();
   const { level, into, needed } = levelFor(xp);
   return (
     <section className="flex items-center gap-4 rounded-3xl border-2 border-border bg-surface p-5">
@@ -16,15 +18,23 @@ export function LevelCard({ xp }: { xp: number }) {
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <span className="text-lg font-black text-text">Niveau {level}</span>
+          <span className="text-lg font-black text-text">
+            {t({ fr: "Niveau", en: "Level" })} {level}
+          </span>
           <span className="flex items-center gap-1 text-sm font-bold text-xp-ink tabular-nums">
             <Zap size={16} aria-hidden="true" className="fill-xp-ink" />
-            {xp} XP au total
+            {t({
+              fr: `${String(xp)} XP au total`,
+              en: `${String(xp)} XP in total`,
+            })}
           </span>
         </div>
         <div
           role="progressbar"
-          aria-label={`Vers le niveau ${String(level + 1)}`}
+          aria-label={t({
+            fr: `Vers le niveau ${String(level + 1)}`,
+            en: `Toward level ${String(level + 1)}`,
+          })}
           aria-valuemin={0}
           aria-valuemax={needed}
           aria-valuenow={into}
@@ -36,7 +46,10 @@ export function LevelCard({ xp }: { xp: number }) {
           />
         </div>
         <span className="text-sm text-subtle tabular-nums">
-          {into} / {needed} XP vers le niveau {level + 1}
+          {t({
+            fr: `${String(into)} / ${String(needed)} XP vers le niveau ${String(level + 1)}`,
+            en: `${String(into)} / ${String(needed)} XP to level ${String(level + 1)}`,
+          })}
         </span>
       </div>
     </section>

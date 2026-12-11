@@ -113,4 +113,11 @@ describe("statistiques avancées", () => {
     expect(header).toContain("mots par minute");
     expect(row).toBe("2026-12-01T00:00:00.000Z;temps;30;42;44;97;120;3");
   });
+
+  it("exporte en anglais avec des virgules", () => {
+    const csv = historyCsv([run(Date.UTC(2026, 11, 1), 42)], "en");
+    const [header, row] = csv.split("\n");
+    expect(header).toContain("words per minute");
+    expect(row).toBe("2026-12-01T00:00:00.000Z,time,30,42,44,97,120,3");
+  });
 });

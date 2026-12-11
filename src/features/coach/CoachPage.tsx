@@ -40,6 +40,7 @@ import {
 } from "./analysis";
 import { coachTotals } from "./journal";
 import { useTypewriter } from "./useTypewriter";
+import { useLocale, useT, type Locale, type Text } from "../../shared/i18n";
 
 interface Props {
   /** Abonné frappe Pro : bilan complet et séance du jour. */
@@ -64,25 +65,49 @@ const ICONS: Readonly<Record<AspectId, LucideIcon>> = {
 };
 
 const LEVELS: Readonly<
-  Record<Level, { label: string; bar: string; chip: string }>
+  Record<Level, { label: Text; bar: string; chip: string }>
 > = {
   top: {
-    label: "Point fort",
+    label: { fr: "Point fort", en: "Strength" },
     bar: "bg-success",
     chip: "bg-success/15 text-text",
   },
-  good: { label: "Correct", bar: "bg-info", chip: "bg-info/15 text-info-ink" },
+  good: {
+    label: { fr: "Correct", en: "Fine" },
+    bar: "bg-info",
+    chip: "bg-info/15 text-info-ink",
+  },
   work: {
-    label: "À travailler",
+    label: { fr: "À travailler", en: "To work on" },
     bar: "bg-streak",
     chip: "bg-streak/15 text-text",
   },
 };
 
+const COACH_TEASER: readonly Text[] = [
+  {
+    fr: "Ton bilan sur 14 aspects, avec un conseil pour chacun.",
+    en: "Your report on 14 aspects, with a tip for each.",
+  },
+  {
+    fr: "Tes confusions de touches expliquées (doigt, main, voisine).",
+    en: "Your key mix-ups explained (finger, hand, neighbor).",
+  },
+  {
+    fr: "La précision et la vitesse de chacun de tes doigts.",
+    en: "The accuracy and speed of each of your fingers.",
+  },
+  {
+    fr: "La séance du jour : des manches préparées pour toi, avec des étoiles.",
+    en: "Today's session: rounds prepared for you, with stars.",
+  },
+];
+
 /** Aspects montrés sans frappe Pro : le plus faible et le plus fort. */
 const FREE_ASPECTS = 2;
 
-const keyLabel = (key: string) => (key === " " ? "espace" : key);
+const keyLabel = (key: string, locale: Locale) =>
+  key === " " ? (locale === "en" ? "space" : "espace") : key;
 
 /** Coach Clac : bilan de frappe sur de nombreux aspects, et séance du jour. */
 export function CoachPage({ pro }: Props) {
@@ -129,7 +154,9 @@ export function CoachPage({ pro }: Props) {
 // ---------------------------------------------------------------------------
 
 function CoachHero({ report }: { report: CoachReport }) {
-  const { visible, done } = useTypewriter(report.headline, 500);
+  const t = useT();
+  const headline = t(report.headline);
+  const { visible, done } = useTypewriter(headline, 500);
   const mood = !report.ready
     ? "wave"
     : report.form >= 80
@@ -147,7 +174,7 @@ function CoachHero({ report }: { report: CoachReport }) {
           Coach Clac
         </h1>
         <p className="min-h-14 text-lg font-bold text-text">
-          <span className="sr-only">{report.headline}</span>
+          <span className="sr-only">{headline}</span>
           <span aria-hidden="true">
             {visible}
             {!done && (
@@ -163,6 +190,7 @@ function CoachHero({ report }: { report: CoachReport }) {
 
 /** Anneau de la forme du jour, qui se remplit à l'affichage. */
 function FormRing({ value }: { value: number }) {
+  const t = useT();
   const radius = 44;
   const length = 2 * Math.PI * radius;
   const color =
@@ -174,7 +202,10 @@ function FormRing({ value }: { value: number }) {
   return (
     <div
       role="img"
-      aria-label={`Forme du jour : ${String(value)} sur 100`}
+      aria-label={t({
+        fr: `Forme du jour : ${String(value)} sur 100`,
+        en: `Today's form: ${String(value)} out of 100`,
+      })}
       className="relative size-32 shrink-0 animate-pop"
     >
       <svg viewBox="0 0 100 100" className="size-full -rotate-90">
@@ -206,7 +237,7 @@ function FormRing({ value }: { value: number }) {
       >
         <span className="text-3xl font-black text-text">{value}</span>
         <span className="text-xs font-extrabold text-subtle uppercase">
-          forme
+          {t({ fr: "forme", en: "form" })}
         </span>
       </span>
     </div>
@@ -214,16 +245,26 @@ function FormRing({ value }: { value: number }) {
 }
 
 function NotReady({ missing }: { missing: number }) {
+  const t = useT();
   const done = MIN_SESSIONS - missing;
   return (
     <Card
-      title="Ton premier bilan arrive"
+      title={t({
+        fr: "Ton premier bilan arrive",
+        en: "Your first report is coming",
+      })}
       icon={
         <BookOpenCheck size={22} aria-hidden="true" className="text-info" />
       }
-      description={`Joue encore ${String(missing)} partie${missing > 1 ? "s" : ""} : Clac observe ta précision, ton rythme, tes doigts et tes confusions pour te préparer un vrai bilan.`}
+      description={t({
+        fr: `Joue encore ${String(missing)} partie${missing > 1 ? "s" : ""} : Clac observe ta précision, ton rythme, tes doigts et tes confusions pour te préparer un vrai bilan.`,
+        en: `Play ${String(missing)} more game${missing > 1 ? "s" : ""}: Clac watches your accuracy, rhythm, fingers and mix-ups to prepare a real report.`,
+      })}
     >
-      <ol className="flex gap-3" aria-label="Parties observées">
+      <ol
+        className="flex gap-3"
+        aria-label={t({ fr: "Parties observées", en: "Games observed" })}
+      >
         {Array.from({ length: MIN_SESSIONS }, (_, i) => (
           <li
             key={i}
@@ -236,7 +277,9 @@ function NotReady({ missing }: { missing: number }) {
           >
             {i + 1}
             <span className="sr-only">
-              {i < done ? " : jouée" : " : à jouer"}
+              {i < done
+                ? t({ fr: " : jouée", en: ": played" })
+                : t({ fr: " : à jouer", en: ": to play" })}
             </span>
           </li>
         ))}
@@ -248,7 +291,7 @@ function NotReady({ missing }: { missing: number }) {
           navigate(hrefFor("lessons"));
         }}
       >
-        Jouer une leçon
+        {t({ fr: "Jouer une leçon", en: "Play a lesson" })}
       </Button>
     </Card>
   );
@@ -259,16 +302,19 @@ function NotReady({ missing }: { missing: number }) {
 // ---------------------------------------------------------------------------
 
 function DailySessionCard({ pro }: { pro: boolean }) {
+  const t = useT();
   return (
     <section className="relative flex flex-col items-start gap-4 overflow-hidden rounded-3xl bg-accent p-6 text-on-accent sm:flex-row sm:items-center">
       <div className="flex flex-1 flex-col gap-1">
         <h2 className="flex items-center gap-2 text-xl font-black">
           {!pro && <Crown size={22} aria-hidden="true" fill="currentColor" />}
-          Séance du jour
+          {t({ fr: "Séance du jour", en: "Today's session" })}
         </h2>
         <p className="font-bold">
-          Des manches préparées par Clac rien que pour toi : échauffement, duel
-          de touches, mots piégés et sprint final. Une étoile par défi réussi !
+          {t({
+            fr: "Des manches préparées par Clac rien que pour toi : échauffement, duel de touches, mots piégés et sprint final. Une étoile par défi réussi !",
+            en: "Rounds prepared by Clac just for you: warm-up, key duel, tricky words and final sprint. One star per challenge won!",
+          })}
         </p>
       </div>
       {pro ? (
@@ -277,7 +323,7 @@ function DailySessionCard({ pro }: { pro: boolean }) {
           className="press inline-flex min-h-13 items-center gap-2 rounded-2xl bg-bg px-6 font-extrabold tracking-wide text-text uppercase [--press:color-mix(in_oklab,var(--color-accent),black_30%)]"
         >
           <Play size={20} aria-hidden="true" />
-          C'est parti
+          {t({ fr: "C'est parti", en: "Let's go" })}
         </a>
       ) : (
         <a
@@ -285,7 +331,7 @@ function DailySessionCard({ pro }: { pro: boolean }) {
           className="press inline-flex min-h-13 items-center gap-2 rounded-2xl bg-bg px-6 font-extrabold tracking-wide text-text uppercase [--press:color-mix(in_oklab,var(--color-accent),black_30%)]"
         >
           <Lock size={20} aria-hidden="true" />
-          Avec frappe Pro
+          {t({ fr: "Avec frappe Pro", en: "With frappe Pro" })}
         </a>
       )}
     </section>
@@ -297,6 +343,7 @@ function DailySessionCard({ pro }: { pro: boolean }) {
 // ---------------------------------------------------------------------------
 
 function Aspects({ aspects, pro }: { aspects: Aspect[]; pro: boolean }) {
+  const t = useT();
   const weakest = aspects[0];
   const strongest = aspects[aspects.length - 1];
   const shown = pro
@@ -310,8 +357,11 @@ function Aspects({ aspects, pro }: { aspects: Aspect[]; pro: boolean }) {
     <section className="flex flex-col gap-4" aria-labelledby="coach-aspects">
       <h2 id="coach-aspects" className="text-xl font-black text-text">
         {pro
-          ? `${String(aspects.length)} aspects de ta frappe`
-          : "Ton bilan express"}
+          ? t({
+              fr: `${String(aspects.length)} aspects de ta frappe`,
+              en: `${String(aspects.length)} aspects of your typing`,
+            })
+          : t({ fr: "Ton bilan express", en: "Your quick report" })}
       </h2>
       <ul className="grid gap-4 sm:grid-cols-2">
         {shown.map((a, i) => (
@@ -321,17 +371,22 @@ function Aspects({ aspects, pro }: { aspects: Aspect[]; pro: boolean }) {
           <li className="flex flex-col items-start justify-center gap-3 rounded-3xl border-2 border-dashed border-[#e0a800] bg-[#ffc21a]/10 p-5">
             <span className="flex items-center gap-2 font-black text-text">
               <Lock size={20} aria-hidden="true" />
-              {hidden} autres aspects analysés
+              {t({
+                fr: `${String(hidden)} autres aspects analysés`,
+                en: `${String(hidden)} more aspects analyzed`,
+              })}
             </span>
             <span className="text-sm font-semibold text-subtle">
-              Rythme, endurance, doigts, confusions, accents, majuscules,
-              concentration… Débloque le bilan complet avec frappe Pro.
+              {t({
+                fr: "Rythme, endurance, doigts, confusions, accents, majuscules, concentration… Débloque le bilan complet avec frappe Pro.",
+                en: "Rhythm, endurance, fingers, mix-ups, accents, capitals, focus… Unlock the full report with frappe Pro.",
+              })}
             </span>
             <a
               href={hrefFor("pro")}
               className="text-sm font-extrabold text-accent-ink hover:underline"
             >
-              Découvrir frappe Pro
+              {t({ fr: "Découvrir frappe Pro", en: "Discover frappe Pro" })}
             </a>
           </li>
         )}
@@ -341,6 +396,7 @@ function Aspects({ aspects, pro }: { aspects: Aspect[]; pro: boolean }) {
 }
 
 function AspectCard({ aspect, index }: { aspect: Aspect; index: number }) {
+  const t = useT();
   const Icon = ICONS[aspect.id];
   const level = LEVELS[aspect.level];
   const delay = `${String(150 + index * 90)}ms`;
@@ -354,20 +410,23 @@ function AspectCard({ aspect, index }: { aspect: Aspect; index: number }) {
           <Icon size={24} aria-hidden="true" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <h3 className="font-black text-text">{aspect.title}</h3>
+          <h3 className="font-black text-text">{t(aspect.title)}</h3>
           <span className="truncate text-sm font-bold text-subtle">
-            {aspect.value}
+            {t(aspect.value)}
           </span>
         </span>
         <span
           className={`rounded-full px-3 py-1 text-xs font-extrabold ${level.chip}`}
         >
-          {level.label}
+          {t(level.label)}
         </span>
       </div>
       <div
         role="meter"
-        aria-label={`${aspect.title} : ${String(aspect.score)} sur 100`}
+        aria-label={t({
+          fr: `${aspect.title.fr} : ${String(aspect.score)} sur 100`,
+          en: `${aspect.title.en}: ${String(aspect.score)} out of 100`,
+        })}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={aspect.score}
@@ -381,7 +440,7 @@ function AspectCard({ aspect, index }: { aspect: Aspect; index: number }) {
           }}
         />
       </div>
-      <p className="text-sm font-semibold text-text">{aspect.advice}</p>
+      <p className="text-sm font-semibold text-text">{t(aspect.advice)}</p>
     </li>
   );
 }
@@ -413,15 +472,23 @@ function Keycap({
 }
 
 function Confusions({ confusions }: { confusions: Confusion[] }) {
+  const t = useT();
+  const locale = useLocale();
   return (
     <Card
-      title="Tes confusions"
+      title={t({ fr: "Tes confusions", en: "Your mix-ups" })}
       icon={<Shuffle size={22} aria-hidden="true" className="text-pink" />}
-      description="Les touches que tes doigts mélangent, et comment les démêler."
+      description={t({
+        fr: "Les touches que tes doigts mélangent, et comment les démêler.",
+        en: "The keys your fingers mix up, and how to sort them out.",
+      })}
     >
       {confusions.length === 0 ? (
         <p className="font-semibold text-text">
-          Aucune confusion qui revient : tes doigts savent où aller. Bravo !
+          {t({
+            fr: "Aucune confusion qui revient : tes doigts savent où aller. Bravo !",
+            en: "No recurring mix-up: your fingers know where to go. Well done!",
+          })}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -433,22 +500,26 @@ function Confusions({ confusions }: { confusions: Confusion[] }) {
             >
               <span className="flex shrink-0 items-center gap-2">
                 <Keycap tone="good">
-                  <span className="sr-only">Attendue : </span>
-                  {keyLabel(c.expected)}
+                  <span className="sr-only">
+                    {t({ fr: "Attendue : ", en: "Expected: " })}
+                  </span>
+                  {keyLabel(c.expected, locale)}
                 </Keycap>
                 <span aria-hidden="true" className="font-black text-subtle">
                   ≠
                 </span>
                 <Keycap tone="bad">
-                  <span className="sr-only">tapée : </span>
-                  {keyLabel(c.typed)}
+                  <span className="sr-only">
+                    {t({ fr: "tapée : ", en: "typed: " })}
+                  </span>
+                  {keyLabel(c.typed, locale)}
                 </Keycap>
                 <span className="ml-1 rounded-full bg-surface px-2 py-0.5 text-xs font-extrabold text-subtle">
                   ×{c.count}
                 </span>
               </span>
               <span className="text-sm font-semibold text-text">
-                {c.advice}
+                {t(c.advice)}
               </span>
             </li>
           ))}
@@ -459,6 +530,8 @@ function Confusions({ confusions }: { confusions: Confusion[] }) {
 }
 
 function Fingers({ report }: { report: CoachReport }) {
+  const t = useT();
+  const locale = useLocale();
   const { fingers, slowKeys } = report;
   if (fingers.length === 0 && slowKeys.length === 0) return null;
   const worst = Math.max(0.01, ...fingers.map((f) => f.errorRate));
@@ -466,15 +539,18 @@ function Fingers({ report }: { report: CoachReport }) {
     <div className="grid gap-6 lg:grid-cols-2">
       {fingers.length > 0 && (
         <Card
-          title="Tes doigts"
+          title={t({ fr: "Tes doigts", en: "Your fingers" })}
           icon={<Hand size={22} aria-hidden="true" className="text-info" />}
-          description="Taux d'erreur de chaque doigt, du moins précis au plus précis."
+          description={t({
+            fr: "Taux d'erreur de chaque doigt, du moins précis au plus précis.",
+            en: "Error rate of each finger, from least to most accurate.",
+          })}
         >
           <ul className="flex flex-col gap-2">
             {fingers.map((f, i) => (
               <li key={f.finger} className="flex items-center gap-3">
                 <span className="w-32 shrink-0 text-sm font-bold text-text first-letter:uppercase">
-                  {FINGER_LABELS[f.finger].fr}
+                  {t(FINGER_LABELS[f.finger])}
                 </span>
                 <span className="h-3 flex-1 overflow-hidden rounded-full bg-border">
                   <span
@@ -487,7 +563,9 @@ function Fingers({ report }: { report: CoachReport }) {
                   />
                 </span>
                 <span className="w-32 shrink-0 text-right text-sm font-bold whitespace-nowrap text-subtle">
-                  {(f.errorRate * 100).toFixed(1).replace(".", ",")} %
+                  {locale === "en"
+                    ? `${(f.errorRate * 100).toFixed(1)}%`
+                    : `${(f.errorRate * 100).toFixed(1).replace(".", ",")} %`}
                   {f.ms !== null && ` · ${String(f.ms)} ms`}
                 </span>
               </li>
@@ -497,9 +575,15 @@ function Fingers({ report }: { report: CoachReport }) {
       )}
       {slowKeys.length > 0 && (
         <Card
-          title="Touches qui te font hésiter"
+          title={t({
+            fr: "Touches qui te font hésiter",
+            en: "Keys that make you hesitate",
+          })}
           icon={<Snail size={22} aria-hidden="true" className="text-streak" />}
-          description="Temps moyen avant de taper la bonne touche."
+          description={t({
+            fr: "Temps moyen avant de taper la bonne touche.",
+            en: "Average time before typing the right key.",
+          })}
         >
           <ul className="flex flex-wrap gap-4">
             {slowKeys.map((k, i) => (
@@ -508,7 +592,7 @@ function Fingers({ report }: { report: CoachReport }) {
                 className="flex animate-pop flex-col items-center gap-1"
                 style={{ animationDelay: `${String(i * 100)}ms` }}
               >
-                <Keycap tone="plain">{keyLabel(k.key)}</Keycap>
+                <Keycap tone="plain">{keyLabel(k.key, locale)}</Keycap>
                 <span className="text-xs font-extrabold text-subtle">
                   {k.ms} ms
                 </span>
@@ -522,6 +606,7 @@ function Fingers({ report }: { report: CoachReport }) {
 }
 
 function ProCoachTeaser() {
+  const t = useT();
   return (
     <section className="flex flex-col gap-4 rounded-3xl border-2 border-[#e0a800] bg-[#ffc21a]/15 p-5 sm:p-6">
       <h2 className="flex items-center gap-2 text-lg font-extrabold text-text">
@@ -531,22 +616,22 @@ function ProCoachTeaser() {
           fill="currentColor"
           className="text-[#b98500]"
         />
-        Le coach complet avec frappe Pro
+        {t({
+          fr: "Le coach complet avec frappe Pro",
+          en: "The full coach with frappe Pro",
+        })}
       </h2>
       <ul className="flex list-disc flex-col gap-1 pl-5 font-semibold text-text">
-        <li>Ton bilan sur 14 aspects, avec un conseil pour chacun.</li>
-        <li>Tes confusions de touches expliquées (doigt, main, voisine).</li>
-        <li>La précision et la vitesse de chacun de tes doigts.</li>
-        <li>
-          La séance du jour : des manches préparées pour toi, avec des étoiles.
-        </li>
+        {COACH_TEASER.map((item) => (
+          <li key={item.fr}>{t(item)}</li>
+        ))}
       </ul>
       <a
         href={hrefFor("pro")}
         className="press inline-flex min-h-11 items-center gap-2 self-start rounded-2xl bg-accent px-4 text-sm font-extrabold tracking-wide text-on-accent uppercase [--press:color-mix(in_oklab,var(--color-accent),black_30%)]"
       >
         <Crown size={18} aria-hidden="true" />
-        Découvrir frappe Pro
+        {t({ fr: "Découvrir frappe Pro", en: "Discover frappe Pro" })}
       </a>
     </section>
   );

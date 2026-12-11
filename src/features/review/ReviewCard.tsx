@@ -2,6 +2,7 @@ import { BrainCircuit, Crown } from "lucide-react";
 import { hrefFor, navigate } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
 import type { WeakKey } from "./review";
+import { useT } from "../../shared/i18n";
 
 /**
  * Invitation à réviser, au-dessus de la carte des leçons : les touches
@@ -17,6 +18,7 @@ export function ReviewCard({
   missed: number;
   pro: boolean;
 }) {
+  const t = useT();
   const targeted = pro && missed > 0;
   if (weak.length === 0 && !targeted) return null;
   return (
@@ -30,15 +32,26 @@ export function ReviewCard({
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-col">
           <h2 id="review-card-title" className="text-lg font-black text-text">
-            {targeted ? "Révision ciblée" : "Révision intelligente"}
+            {targeted
+              ? t({ fr: "Révision ciblée", en: "Targeted review" })
+              : t({ fr: "Révision intelligente", en: "Smart review" })}
           </h2>
           <p className="text-sm font-semibold text-subtle">
             {targeted
-              ? "Tes mots ratés et tes touches fragiles, repris un par un."
-              : "Deux minutes pour renforcer les touches que tu rates le plus."}
+              ? t({
+                  fr: "Tes mots ratés et tes touches fragiles, repris un par un.",
+                  en: "Your missed words and weak keys, one by one.",
+                })
+              : t({
+                  fr: "Deux minutes pour renforcer les touches que tu rates le plus.",
+                  en: "Two minutes to strengthen the keys you miss most.",
+                })}
           </p>
         </div>
-        <ul className="flex flex-wrap gap-2" aria-label="À réviser">
+        <ul
+          className="flex flex-wrap gap-2"
+          aria-label={t({ fr: "À réviser", en: "To review" })}
+        >
           {missed > 0 && (
             <li className="flex items-center gap-1.5 rounded-xl border-2 border-b-4 border-[#e0a800] bg-surface px-2 py-0.5 text-sm font-black text-text">
               <Crown
@@ -47,7 +60,10 @@ export function ReviewCard({
                 className="text-[#b07d00]"
                 fill="currentColor"
               />
-              {missed} mot{missed > 1 ? "s" : ""} raté{missed > 1 ? "s" : ""}
+              {t({
+                fr: `${String(missed)} mot${missed > 1 ? "s" : ""} raté${missed > 1 ? "s" : ""}`,
+                en: `${String(missed)} missed word${missed > 1 ? "s" : ""}`,
+              })}
               {!pro && <span className="sr-only"> (frappe Pro)</span>}
             </li>
           )}
@@ -60,7 +76,10 @@ export function ReviewCard({
                 {k.key}
               </span>
               <span className="text-xs font-bold text-error tabular-nums">
-                {Math.round(k.rate * 100)} %
+                {t({
+                  fr: `${String(Math.round(k.rate * 100))} %`,
+                  en: `${String(Math.round(k.rate * 100))}%`,
+                })}
               </span>
             </li>
           ))}
@@ -72,7 +91,7 @@ export function ReviewCard({
         }}
         className="shrink-0"
       >
-        Réviser
+        {t({ fr: "Réviser", en: "Review" })}
       </Button>
     </section>
   );

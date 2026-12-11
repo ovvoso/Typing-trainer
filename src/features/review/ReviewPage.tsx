@@ -27,6 +27,7 @@ import {
   type WeakKey,
 } from "./review";
 import { ReviewComplete, type WordsReport } from "./ReviewComplete";
+import { useLocale, useT, type Locale, type Text } from "../../shared/i18n";
 
 interface Props {
   heatmap: Heatmap;
@@ -76,8 +77,18 @@ function makePlan(heatmap: Heatmap, round: number, pro: boolean): Plan {
   return { round, weak, missed: [], waiting, words: reviewText(weak, pool) };
 }
 
-function keyLabel(key: string): string {
-  return key === " " ? "espace" : key;
+function keyLabel(key: string, locale: Locale): string {
+  if (key !== " ") return key;
+  return locale === "en" ? "space" : "espace";
+}
+
+/** « Révision ciblée : 3 mots ratés et tes touches fragiles ». */
+function targetedNote(count: number, weak: boolean): Text {
+  const s = count > 1 ? "s" : "";
+  return {
+    fr: `Révision ciblée : ${String(count)} mot${s} raté${s}${weak ? " et tes touches fragiles" : ""}`,
+    en: `Targeted review: ${String(count)} missed word${s}${weak ? " and your weak keys" : ""}`,
+  };
 }
 
 const close = () => {
@@ -93,17 +104,26 @@ function NothingToReview({
   /** Mots ratés en attente (sans Pro). */
   waiting: number;
 }) {
+  const t = useT();
   return (
     <section className="flex flex-col items-center gap-6 text-center">
       <Mascot mood={afterSession ? "cheer" : "think"} size={128} />
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-black text-text">
-          {afterSession ? "Plus rien à réviser !" : "Rien à réviser"}
+          {afterSession
+            ? t({ fr: "Plus rien à réviser !", en: "Nothing left to review!" })
+            : t({ fr: "Rien à réviser", en: "Nothing to review" })}
         </h1>
         <p className="max-w-md text-lg font-semibold text-subtle">
           {afterSession
-            ? "Toutes tes touches sont au niveau de ta moyenne. Continue ton parcours."
-            : "Je n'ai pas repéré de touche fragile. Joue quelques leçons : je te proposerai une révision dès qu'une touche te pose problème."}
+            ? t({
+                fr: "Toutes tes touches sont au niveau de ta moyenne. Continue ton parcours.",
+                en: "All your keys are at your average level. Keep going with your course.",
+              })
+            : t({
+                fr: "Je n'ai pas repéré de touche fragile. Joue quelques leçons : je te proposerai une révision dès qu'une touche te pose problème.",
+                en: "I haven't spotted a weak key. Play a few lessons: I'll suggest a review as soon as a key gives you trouble.",
+              })}
         </p>
       </div>
       <ProTeaser count={waiting} />
@@ -113,7 +133,7 @@ function NothingToReview({
         icon={<ArrowLeft size={20} aria-hidden="true" />}
         autoFocus
       >
-        Retour aux leçons
+        {t({ fr: "Retour aux leçons", en: "Back to lessons" })}
       </Button>
     </section>
   );
@@ -165,6 +185,8 @@ function ReviewSession({
   onPlayed,
   onAgain,
 }: SessionProps) {
+  const t = useT();
+  const locale = useLocale();
   const [finished, setFinished] = useState<Finished | null>(null);
   const keys = plan.weak.map((k) => k.key).join("");
 
@@ -267,14 +289,20 @@ function ReviewSession({
             <Button
               variant="ghost"
               onClick={close}
-              aria-label="Quitter la révision"
+              aria-label={t({
+                fr: "Quitter la révision",
+                en: "Quit the review",
+              })}
               className="!px-2"
               icon={
                 <ArrowLeft size={28} strokeWidth={2.5} aria-hidden="true" />
               }
             />
             <ProgressBar
-              label="Avancement de la révision"
+              label={t({
+                fr: "Avancement de la révision",
+                en: "Review progress",
+              })}
               value={target.length > 0 ? input.length / target.length : 0}
             />
           </div>
@@ -282,22 +310,19 @@ function ReviewSession({
         note={
           plan.missed.length > 0 ? (
             <span className="flex flex-wrap items-center justify-center gap-2 font-bold">
-              Révision ciblée : {plan.missed.length} mot
-              {plan.missed.length > 1 ? "s" : ""} raté
-              {plan.missed.length > 1 ? "s" : ""}
-              {plan.weak.length > 0 && " et tes touches fragiles"}
+              {t(targetedNote(plan.missed.length, plan.weak.length > 0))}
             </span>
           ) : (
             <span className="flex flex-wrap items-center justify-center gap-2 font-bold">
-              Révision des touches
+              {t({ fr: "Révision des touches", en: "Key review" })}
               {plan.weak.map((k) => (
-                <Kbd key={k.key}>{keyLabel(k.key)}</Kbd>
+                <Kbd key={k.key}>{keyLabel(k.key, locale)}</Kbd>
               ))}
             </span>
           )
         }
         status={status}
-        live={`${stats.wpm} mpm`}
+        live={`${String(stats.wpm)} ${t({ fr: "mpm", en: "wpm" })}`}
         target={target}
         input={input}
       />

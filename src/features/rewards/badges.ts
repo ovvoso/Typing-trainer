@@ -1,5 +1,6 @@
 import { dayMs, type DailyState } from "../goals/daily";
 import { chapters, lessons } from "../lessons/catalog";
+import type { Locale, Text } from "../../shared/i18n";
 import type { UserData } from "../sync/userData";
 import { questProgress, totalXp, type RewardsState } from "./rewards";
 
@@ -24,12 +25,12 @@ export type BadgeCategory =
 /** Du plus courant au plus rare : forme et métal de la médaille. */
 export type Rarity = "bronze" | "silver" | "gold" | "diamond" | "legendary";
 
-export const RARITY_NAMES: Readonly<Record<Rarity, string>> = {
-  bronze: "Bronze",
-  silver: "Argent",
-  gold: "Or",
-  diamond: "Diamant",
-  legendary: "Légendaire",
+export const RARITY_NAMES: Readonly<Record<Rarity, Text>> = {
+  bronze: { fr: "Bronze", en: "Bronze" },
+  silver: { fr: "Argent", en: "Silver" },
+  gold: { fr: "Or", en: "Gold" },
+  diamond: { fr: "Diamant", en: "Diamond" },
+  legendary: { fr: "Légendaire", en: "Legendary" },
 };
 
 /** Grandeur mesurée pour un badge. */
@@ -49,36 +50,49 @@ type Metric =
 export interface Badge {
   id: string;
   category: BadgeCategory;
-  name: string;
+  name: Text;
   /** Ce qu'il faut faire pour l'obtenir. */
-  description: string;
+  description: Text;
   rarity: Rarity;
   metric: Metric;
   target: number;
 }
 
-export const CATEGORIES: readonly { id: BadgeCategory; title: string }[] = [
-  { id: "chapters", title: "Chapitres" },
-  { id: "legends", title: "Légendes" },
-  { id: "streak", title: "Séries" },
-  { id: "quests", title: "Quêtes" },
-  { id: "xp", title: "Expérience" },
-  { id: "lessons", title: "Leçons" },
-  { id: "stars", title: "Étoiles" },
-  { id: "speed", title: "Vitesse" },
-  { id: "accuracy", title: "Précision" },
-  { id: "time", title: "Temps de frappe" },
+export const CATEGORIES: readonly { id: BadgeCategory; title: Text }[] = [
+  { id: "chapters", title: { fr: "Chapitres", en: "Chapters" } },
+  { id: "legends", title: { fr: "Légendes", en: "Legends" } },
+  { id: "streak", title: { fr: "Séries", en: "Streaks" } },
+  { id: "quests", title: { fr: "Quêtes", en: "Quests" } },
+  { id: "xp", title: { fr: "Expérience", en: "Experience" } },
+  { id: "lessons", title: { fr: "Leçons", en: "Lessons" } },
+  { id: "stars", title: { fr: "Étoiles", en: "Stars" } },
+  { id: "speed", title: { fr: "Vitesse", en: "Speed" } },
+  { id: "accuracy", title: { fr: "Précision", en: "Accuracy" } },
+  { id: "time", title: { fr: "Temps de frappe", en: "Typing time" } },
 ];
 
-const plural = (n: number, word: string) =>
-  `${String(n)} ${word}${n > 1 ? "s" : ""}`;
+/** « 3 leçons », « 1 lesson » : nombre et mot accordé, dans chaque langue. */
+const plural = (n: number, word: Text): Text => {
+  const s = n > 1 ? "s" : "";
+  return {
+    fr: `${String(n)} ${word.fr}${s}`,
+    en: `${String(n)} ${word.en}${s}`,
+  };
+};
+const LESSON: Text = { fr: "leçon", en: "lesson" };
 
-type Step = readonly [target: number, name: string, rarity: Rarity];
+/** Texte dont chaque langue se construit de la même façon. */
+const both = (make: (locale: Locale) => string): Text => ({
+  fr: make("fr"),
+  en: make("en"),
+});
+
+type Step = readonly [target: number, name: Text, rarity: Rarity];
 
 function ladder(
   category: BadgeCategory,
   metric: Metric,
-  describe: (target: number) => string,
+  describe: (target: number) => Text,
   steps: readonly Step[],
 ): Badge[] {
   return steps.map(([target, name, rarity]) => ({
@@ -107,8 +121,11 @@ export const BADGES: readonly Badge[] = [
   ...chapters.map((chapter, i): Badge => ({
     id: `chapter-${chapter.id}`,
     category: "chapters",
-    name: chapter.title,
-    description: `Termine le chapitre ${String(i + 1)}`,
+    name: { fr: chapter.title, en: chapter.title },
+    description: {
+      fr: `Termine le chapitre ${String(i + 1)}`,
+      en: `Finish chapter ${String(i + 1)}`,
+    },
     rarity: chapterRarity(i, chapters.length),
     metric: `chapter:${chapter.id}`,
     target: chapter.lessons.length,
@@ -117,8 +134,14 @@ export const BADGES: readonly Badge[] = [
   ...chapters.map((chapter, i): Badge => ({
     id: `legend-${chapter.id}`,
     category: "legends",
-    name: `${chapter.title} légendaire`,
-    description: `Réussis le défi légendaire du chapitre ${String(i + 1)}`,
+    name: {
+      fr: `${chapter.title} légendaire`,
+      en: `Legendary ${chapter.title}`,
+    },
+    description: {
+      fr: `Réussis le défi légendaire du chapitre ${String(i + 1)}`,
+      en: `Complete the legendary challenge of chapter ${String(i + 1)}`,
+    },
     rarity: "gold",
     metric: `legend:${chapter.id}`,
     target: 1,
@@ -126,15 +149,18 @@ export const BADGES: readonly Badge[] = [
   ...ladder(
     "streak",
     "streak",
-    (n) => `Atteins l'objectif du jour ${String(n)} jours d'affilée`,
+    (n) => ({
+      fr: `Atteins l'objectif du jour ${String(n)} jours d'affilée`,
+      en: `Reach the daily goal ${String(n)} days in a row`,
+    }),
     [
-      [3, "Bonne habitude", "bronze"],
-      [5, "Cinq sur cinq", "bronze"],
-      [10, "Dix jours de feu", "silver"],
-      [30, "Un mois d'affilée", "gold"],
-      [50, "Inarrêtable", "gold"],
-      [100, "Centenaire", "diamond"],
-      [365, "Une année entière", "legendary"],
+      [3, { fr: "Bonne habitude", en: "Good habit" }, "bronze"],
+      [5, { fr: "Cinq sur cinq", en: "High five" }, "bronze"],
+      [10, { fr: "Dix jours de feu", en: "Ten days on fire" }, "silver"],
+      [30, { fr: "Un mois d'affilée", en: "A month straight" }, "gold"],
+      [50, { fr: "Inarrêtable", en: "Unstoppable" }, "gold"],
+      [100, { fr: "Centenaire", en: "Centurion" }, "diamond"],
+      [365, { fr: "Une année entière", en: "A whole year" }, "legendary"],
     ],
   ),
   ...ladder(
@@ -142,14 +168,17 @@ export const BADGES: readonly Badge[] = [
     "quests",
     (n) =>
       n === 1
-        ? "Termine une quête du jour"
-        : `Termine ${String(n)} quêtes du jour`,
+        ? { fr: "Termine une quête du jour", en: "Complete a daily quest" }
+        : {
+            fr: `Termine ${String(n)} quêtes du jour`,
+            en: `Complete ${String(n)} daily quests`,
+          },
     [
-      [1, "Première quête", "bronze"],
-      [10, "Aventurier", "bronze"],
-      [50, "Chasseur de quêtes", "silver"],
-      [150, "Héros des quêtes", "gold"],
-      [500, "Légende des quêtes", "diamond"],
+      [1, { fr: "Première quête", en: "First quest" }, "bronze"],
+      [10, { fr: "Aventurier", en: "Adventurer" }, "bronze"],
+      [50, { fr: "Chasseur de quêtes", en: "Quest hunter" }, "silver"],
+      [150, { fr: "Héros des quêtes", en: "Quest hero" }, "gold"],
+      [500, { fr: "Légende des quêtes", en: "Quest legend" }, "diamond"],
     ],
   ),
   ...ladder(
@@ -157,37 +186,59 @@ export const BADGES: readonly Badge[] = [
     "perfectDays",
     (n) =>
       n === 1
-        ? "Termine les trois quêtes d'une journée"
-        : `Termine les trois quêtes du jour ${String(n)} fois`,
+        ? {
+            fr: "Termine les trois quêtes d'une journée",
+            en: "Complete all three quests of a day",
+          }
+        : {
+            fr: `Termine les trois quêtes du jour ${String(n)} fois`,
+            en: `Complete all three daily quests ${String(n)} times`,
+          },
     [
-      [1, "Journée parfaite", "silver"],
-      [7, "Semaine parfaite", "gold"],
-      [30, "Mois parfait", "diamond"],
+      [1, { fr: "Journée parfaite", en: "Perfect day" }, "silver"],
+      [7, { fr: "Semaine parfaite", en: "Perfect week" }, "gold"],
+      [30, { fr: "Mois parfait", en: "Perfect month" }, "diamond"],
     ],
   ),
-  ...ladder("xp", "xp", (n) => `Gagne ${n.toLocaleString("fr-FR")} XP`, [
-    [100, "Premiers pas", "bronze"],
-    [500, "Apprenti", "bronze"],
-    [1000, "Habitué", "silver"],
-    [2500, "Confirmé", "silver"],
-    [5000, "Expert", "gold"],
-    [10000, "Maître", "diamond"],
-    [25000, "Grand maître", "legendary"],
-  ]),
+  ...ladder(
+    "xp",
+    "xp",
+    (n) =>
+      both((l) =>
+        l === "en"
+          ? `Earn ${n.toLocaleString("en-US")} XP`
+          : `Gagne ${n.toLocaleString("fr-FR")} XP`,
+      ),
+    [
+      [100, { fr: "Premiers pas", en: "First steps" }, "bronze"],
+      [500, { fr: "Apprenti", en: "Apprentice" }, "bronze"],
+      [1000, { fr: "Habitué", en: "Regular" }, "silver"],
+      [2500, { fr: "Confirmé", en: "Skilled" }, "silver"],
+      [5000, { fr: "Expert", en: "Expert" }, "gold"],
+      [10000, { fr: "Maître", en: "Master" }, "diamond"],
+      [25000, { fr: "Grand maître", en: "Grandmaster" }, "legendary"],
+    ],
+  ),
   ...ladder(
     "lessons",
     "lessons",
     (n) =>
       n === allLessons
-        ? "Valide toutes les leçons"
-        : `Valide ${plural(n, "leçon")}`,
+        ? { fr: "Valide toutes les leçons", en: "Pass every lesson" }
+        : both(
+            (l) => `${l === "en" ? "Pass" : "Valide"} ${plural(n, LESSON)[l]}`,
+          ),
     [
-      [1, "Première leçon", "bronze"],
-      [10, "Bon départ", "bronze"],
-      [25, "Élève assidu", "silver"],
-      [50, "Cap des 50", "silver"],
-      [80, "Presque au bout", "gold"],
-      [allLessons, "Parcours complet", "diamond"],
+      [1, { fr: "Première leçon", en: "First lesson" }, "bronze"],
+      [10, { fr: "Bon départ", en: "Good start" }, "bronze"],
+      [25, { fr: "Élève assidu", en: "Keen learner" }, "silver"],
+      [50, { fr: "Cap des 50", en: "Fifty mark" }, "silver"],
+      [80, { fr: "Presque au bout", en: "Nearly there" }, "gold"],
+      [
+        allLessons,
+        { fr: "Parcours complet", en: "Course complete" },
+        "diamond",
+      ],
     ],
   ),
   ...ladder(
@@ -195,46 +246,70 @@ export const BADGES: readonly Badge[] = [
     "perfect",
     (n) =>
       n === allLessons
-        ? "Obtiens 3 étoiles dans toutes les leçons"
-        : `Obtiens 3 étoiles dans ${plural(n, "leçon")}`,
+        ? {
+            fr: "Obtiens 3 étoiles dans toutes les leçons",
+            en: "Get 3 stars in every lesson",
+          }
+        : {
+            fr: `Obtiens 3 étoiles dans ${plural(n, LESSON).fr}`,
+            en: `Get 3 stars in ${plural(n, LESSON).en}`,
+          },
     [
-      [1, "Trois étoiles", "bronze"],
-      [10, "Constellation", "silver"],
-      [30, "Voie lactée", "gold"],
-      [allLessons, "Galaxie parfaite", "legendary"],
+      [1, { fr: "Trois étoiles", en: "Three stars" }, "bronze"],
+      [10, { fr: "Constellation", en: "Constellation" }, "silver"],
+      [30, { fr: "Voie lactée", en: "Milky Way" }, "gold"],
+      [
+        allLessons,
+        { fr: "Galaxie parfaite", en: "Perfect galaxy" },
+        "legendary",
+      ],
     ],
   ),
-  ...ladder("speed", "speed", (n) => `Tape à ${String(n)} mots par minute`, [
-    [20, "En route", "bronze"],
-    [30, "Bonne allure", "bronze"],
-    [40, "Rapide", "silver"],
-    [50, "Fulgurant", "silver"],
-    [60, "Éclair", "gold"],
-    [80, "Supersonique", "diamond"],
-    [100, "Vitesse lumière", "legendary"],
-  ]),
+  ...ladder(
+    "speed",
+    "speed",
+    (n) => ({
+      fr: `Tape à ${String(n)} mots par minute`,
+      en: `Type at ${String(n)} words per minute`,
+    }),
+    [
+      [20, { fr: "En route", en: "On the way" }, "bronze"],
+      [30, { fr: "Bonne allure", en: "Good pace" }, "bronze"],
+      [40, { fr: "Rapide", en: "Fast" }, "silver"],
+      [50, { fr: "Fulgurant", en: "Blazing" }, "silver"],
+      [60, { fr: "Éclair", en: "Lightning" }, "gold"],
+      [80, { fr: "Supersonique", en: "Supersonic" }, "diamond"],
+      [100, { fr: "Vitesse lumière", en: "Light speed" }, "legendary"],
+    ],
+  ),
   ...ladder(
     "accuracy",
     "flawless",
-    (n) => `Termine ${plural(n, "leçon")} à 100 % de précision`,
+    (n) => ({
+      fr: `Termine ${plural(n, LESSON).fr} à 100 % de précision`,
+      en: `Finish ${plural(n, LESSON).en} with 100% accuracy`,
+    }),
     [
-      [1, "Sans faute", "bronze"],
-      [10, "Précis", "silver"],
-      [25, "Chirurgien", "gold"],
-      [50, "Infaillible", "diamond"],
+      [1, { fr: "Sans faute", en: "Flawless" }, "bronze"],
+      [10, { fr: "Précis", en: "Precise" }, "silver"],
+      [25, { fr: "Chirurgien", en: "Surgeon" }, "gold"],
+      [50, { fr: "Infaillible", en: "Infallible" }, "diamond"],
     ],
   ),
   ...ladder(
     "time",
     "hours",
-    (n) => `Tape pendant ${plural(n, "heure")} au total`,
+    (n) => ({
+      fr: `Tape pendant ${plural(n, { fr: "heure", en: "hour" }).fr} au total`,
+      en: `Type for ${plural(n, { fr: "heure", en: "hour" }).en} in total`,
+    }),
     [
-      [1, "Première heure", "bronze"],
-      [5, "Persévérant", "silver"],
-      [10, "Dix heures", "silver"],
-      [25, "Endurant", "gold"],
-      [50, "Marathonien", "diamond"],
-      [100, "Ultra-marathonien", "legendary"],
+      [1, { fr: "Première heure", en: "First hour" }, "bronze"],
+      [5, { fr: "Persévérant", en: "Persistent" }, "silver"],
+      [10, { fr: "Dix heures", en: "Ten hours" }, "silver"],
+      [25, { fr: "Endurant", en: "Enduring" }, "gold"],
+      [50, { fr: "Marathonien", en: "Marathoner" }, "diamond"],
+      [100, { fr: "Ultra-marathonien", en: "Ultramarathoner" }, "legendary"],
     ],
   ),
 ];

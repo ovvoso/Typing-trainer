@@ -83,4 +83,30 @@ test.describe("en anglais", () => {
       page.getByRole("button", { name: "Punctuation" }),
     ).toBeVisible();
   });
+
+  test("stats, badges, ligues, révision et coach sont en anglais", async ({
+    page,
+  }) => {
+    for (const [hash, heading] of [
+      ["#/statistiques", "Stats"],
+      ["#/badges", "Badges"],
+      ["#/ligues", "Leagues"],
+      ["#/coach", "Coach Clac"],
+    ] as const) {
+      await open(page, hash);
+      await expect(
+        page.getByRole("heading", { level: 1, name: heading }),
+      ).toBeVisible();
+    }
+    await open(page, "#/statistiques");
+    await expect(page.getByText("average speed")).toBeVisible();
+    await open(page, "#/badges");
+    await expect(page.getByText("First lesson", { exact: true })).toBeVisible();
+    await open(page, "#/coach");
+    await expect(page.getByText("Your first report is coming")).toBeVisible();
+    await open(page, "#/revision");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Nothing to review" }),
+    ).toBeVisible();
+  });
 });

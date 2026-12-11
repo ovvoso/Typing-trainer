@@ -3,6 +3,7 @@ import {
   questProgress,
   type RewardsState,
 } from "../rewards/rewards";
+import type { Locale, Text } from "../../shared/i18n";
 
 /**
  * Ligues de la semaine : des groupes de 30 joueurs au plus, classés par l'XP
@@ -18,26 +19,31 @@ export const DEMOTE = 5;
 const DEMOTE_MIN_SIZE = 11;
 
 export interface Division {
-  name: string;
+  name: Text;
   /** Couleur de l'écusson (identique dans tous les thèmes). */
   color: string;
 }
 
 export const DIVISIONS: readonly Division[] = [
-  { name: "Bronze", color: "#cd7f32" },
-  { name: "Argent", color: "#9aa8b5" },
-  { name: "Or", color: "#ffc800" },
-  { name: "Saphir", color: "#1cb0f6" },
-  { name: "Rubis", color: "#ff4b4b" },
-  { name: "Émeraude", color: "#58cc02" },
-  { name: "Diamant", color: "#ce82ff" },
+  { name: { fr: "Bronze", en: "Bronze" }, color: "#cd7f32" },
+  { name: { fr: "Argent", en: "Silver" }, color: "#9aa8b5" },
+  { name: { fr: "Or", en: "Gold" }, color: "#ffc800" },
+  { name: { fr: "Saphir", en: "Sapphire" }, color: "#1cb0f6" },
+  { name: { fr: "Rubis", en: "Ruby" }, color: "#ff4b4b" },
+  { name: { fr: "Émeraude", en: "Emerald" }, color: "#58cc02" },
+  { name: { fr: "Diamant", en: "Diamond" }, color: "#ce82ff" },
 ];
 
 export const TOP_DIVISION = DIVISIONS.length - 1;
 
 export function divisionOf(index: number): Division {
   const clamped = Math.min(Math.max(Math.round(index), 0), TOP_DIVISION);
-  return DIVISIONS[clamped] ?? { name: "Bronze", color: "#cd7f32" };
+  return (
+    DIVISIONS[clamped] ?? {
+      name: { fr: "Bronze", en: "Bronze" },
+      color: "#cd7f32",
+    }
+  );
 }
 
 export type Zone = "promote" | "stay" | "demote";
@@ -79,10 +85,15 @@ export function weekKey(now: number): string {
 }
 
 /** « 3 jours », « 5 h », « 12 min » : temps avant la fin de la semaine. */
-export function timeLeft(now: number): string {
+export function timeLeft(now: number, locale: Locale = "fr"): string {
   const left = weekStart(now) + 7 * DAY_MS - now;
   const days = Math.floor(left / DAY_MS);
-  if (days >= 1) return `${String(days)} jour${days > 1 ? "s" : ""}`;
+  const s = days > 1 ? "s" : "";
+  if (days >= 1) {
+    return locale === "en"
+      ? `${String(days)} day${s}`
+      : `${String(days)} jour${s}`;
+  }
   const hours = Math.floor(left / 3_600_000);
   if (hours >= 1) return `${String(hours)} h`;
   return `${String(Math.max(1, Math.ceil(left / 60_000)))} min`;

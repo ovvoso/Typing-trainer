@@ -19,6 +19,7 @@ import type { KeyStats } from "../typing/engine";
 import { Kbd } from "../typing/TypingFooter";
 import { ProTeaser } from "./ProTeaser";
 import { reviewReport, type KeyReview, type WeakKey } from "./review";
+import { useLocale, useT, type Locale } from "../../shared/i18n";
 
 /** Bilan des mots d'une séance ciblée. */
 export interface WordsReport {
@@ -44,10 +45,13 @@ interface Props {
   onClose: () => void;
 }
 
-const percent = (rate: number) => `${String(Math.round(rate * 100))} %`;
+const percent = (rate: number, locale: Locale) =>
+  `${String(Math.round(rate * 100))}${locale === "en" ? "%" : " %"}`;
 
 /** Une touche travaillée : taux d'erreur avant et pendant la séance. */
 function KeyRow({ report, delay }: { report: KeyReview; delay: number }) {
+  const t = useT();
+  const locale = useLocale();
   const { key, before, now, mastered } = report;
   const better = now !== null && now < before;
   return (
@@ -66,11 +70,14 @@ function KeyRow({ report, delay }: { report: KeyReview; delay: number }) {
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1 text-left">
         <span className="text-sm font-bold text-subtle">
-          Erreurs : avant {percent(before)}
+          {t({
+            fr: `Erreurs : avant ${percent(before, "fr")}`,
+            en: `Errors: before ${percent(before, "en")}`,
+          })}
         </span>
         <span className="flex items-center gap-1.5 text-base font-black whitespace-nowrap text-text sm:text-lg">
           {now === null ? (
-            "Pas tapée cette fois"
+            t({ fr: "Pas tapée cette fois", en: "Not typed this time" })
           ) : (
             <>
               {better && (
@@ -80,7 +87,7 @@ function KeyRow({ report, delay }: { report: KeyReview; delay: number }) {
                   className="text-success"
                 />
               )}
-              Maintenant {percent(now)}
+              {t({ fr: "Maintenant", en: "Now" })} {percent(now, locale)}
             </>
           )}
         </span>
@@ -88,11 +95,11 @@ function KeyRow({ report, delay }: { report: KeyReview; delay: number }) {
       {mastered ? (
         <span className="flex shrink-0 items-center gap-1 rounded-full bg-success px-3 py-1 text-sm font-extrabold text-on-bright">
           <Check size={16} strokeWidth={3} aria-hidden="true" />
-          Réussie
+          {t({ fr: "Réussie", en: "Mastered" })}
         </span>
       ) : (
         <span className="shrink-0 rounded-full bg-streak/15 px-3 py-1 text-sm font-extrabold text-streak">
-          À revoir
+          {t({ fr: "À revoir", en: "Practice again" })}
         </span>
       )}
     </li>
@@ -113,6 +120,7 @@ export function ReviewComplete({
   onAgain,
   onClose,
 }: Props) {
+  const t = useT();
   const report = useMemo(() => reviewReport(weak, keyStats), [weak, keyStats]);
   const total = words
     ? words.mastered.length + words.missed.length
@@ -121,8 +129,13 @@ export function ReviewComplete({
     ? words.mastered.length
     : report.filter((r) => r.mastered).length;
   const all = mastered === total;
-  const unit = words ? "mot" : "touche";
   const plural = mastered > 1 ? "s" : "";
+  const partial = {
+    fr: words
+      ? `${String(mastered)} mot${plural} réussi${plural} sur ${String(total)}. Une autre séance les fera progresser.`
+      : `${String(mastered)} touche${plural} réussie${plural} sur ${String(total)}. Une autre séance les fera progresser.`,
+    en: `${String(mastered)} ${words ? "word" : "key"}${plural} mastered out of ${String(total)}. Another session will help them improve.`,
+  };
 
   return (
     <section
@@ -146,16 +159,22 @@ export function ReviewComplete({
         >
           {all
             ? words
-              ? "Mots maîtrisés !"
-              : "Touches maîtrisées !"
-            : "Révision terminée !"}
+              ? t({ fr: "Mots maîtrisés !", en: "Words mastered!" })
+              : t({ fr: "Touches maîtrisées !", en: "Keys mastered!" })
+            : t({ fr: "Révision terminée !", en: "Review complete!" })}
         </h1>
         <p className="text-lg font-semibold text-subtle">
           {all
             ? words
-              ? "Tous ces mots sont passés sans faute : ils sortent de ta liste."
-              : "Tu n'as presque plus fait d'erreur sur ces touches."
-            : `${String(mastered)} ${unit}${plural} réussi${unit === "touche" ? "e" : ""}${plural} sur ${String(total)}. Une autre séance les fera progresser.`}
+              ? t({
+                  fr: "Tous ces mots sont passés sans faute : ils sortent de ta liste.",
+                  en: "All these words went through without a mistake: they leave your list.",
+                })
+              : t({
+                  fr: "Tu n'as presque plus fait d'erreur sur ces touches.",
+                  en: "You made almost no mistakes on these keys.",
+                })
+            : t(partial)}
         </p>
       </header>
 
@@ -173,21 +192,21 @@ export function ReviewComplete({
 
       <div className="flex w-full max-w-lg gap-3">
         <Tile
-          label="Vitesse"
-          value={`${String(wpm)} mpm`}
+          label={t({ fr: "Vitesse", en: "Speed" })}
+          value={`${String(wpm)} ${t({ fr: "mpm", en: "wpm" })}`}
           icon={<Gauge size={22} aria-hidden="true" />}
           color="var(--color-info)"
           delay={900}
         />
         <Tile
-          label="Précision"
-          value={`${String(accuracy)} %`}
+          label={t({ fr: "Précision", en: "Accuracy" })}
+          value={t({ fr: `${String(accuracy)} %`, en: `${String(accuracy)}%` })}
           icon={<Crosshair size={22} aria-hidden="true" />}
           color="var(--color-success)"
           delay={1000}
         />
         <Tile
-          label="Temps"
+          label={t({ fr: "Temps", en: "Time" })}
           value={formatDuration(durationMs)}
           icon={<Timer size={22} aria-hidden="true" />}
           color="var(--color-streak)"
@@ -200,8 +219,10 @@ export function ReviewComplete({
       {goalStreak !== null && (
         <p className="flex items-center gap-2 font-extrabold text-streak">
           <Flame size={22} aria-hidden="true" className="fill-streak" />
-          Objectif du jour atteint : {goalStreak}{" "}
-          {goalStreak > 1 ? "jours" : "jour"} d'affilée !
+          {t({
+            fr: `Objectif du jour atteint : ${String(goalStreak)} jour${goalStreak > 1 ? "s" : ""} d'affilée !`,
+            en: `Daily goal reached: ${String(goalStreak)} day${goalStreak > 1 ? "s" : ""} in a row!`,
+          })}
         </p>
       )}
 
@@ -213,7 +234,7 @@ export function ReviewComplete({
           onClick={onClose}
           icon={<ArrowLeft size={20} aria-hidden="true" />}
         >
-          Terminer
+          {t({ fr: "Terminer", en: "Finish" })}
         </Button>
         <Button
           size="lg"
@@ -222,11 +243,12 @@ export function ReviewComplete({
           icon={<RotateCcw size={20} aria-hidden="true" />}
           autoFocus
         >
-          Encore une fois
+          {t({ fr: "Encore une fois", en: "Once more" })}
         </Button>
       </div>
       <span className="-mt-3 hidden text-sm text-subtle sm:block">
-        <Kbd>Entrée</Kbd> encore une fois
+        <Kbd>{t({ fr: "Entrée", en: "Enter" })}</Kbd>{" "}
+        {t({ fr: "encore une fois", en: "once more" })}
       </span>
     </section>
   );
@@ -234,18 +256,25 @@ export function ReviewComplete({
 
 /** Mots réussis (qui sortent de la liste) et mots encore ratés. */
 function WordLists({ words }: { words: WordsReport }) {
+  const t = useT();
   return (
     <div className="flex w-full max-w-lg flex-col gap-4 text-left">
       {words.mastered.length > 0 && (
         <WordGroup
-          title="Réussis : ils sortent de ta liste"
+          title={t({
+            fr: "Réussis : ils sortent de ta liste",
+            en: "Mastered: they leave your list",
+          })}
           words={words.mastered}
           className="border-success/50 bg-success/10"
         />
       )}
       {words.missed.length > 0 && (
         <WordGroup
-          title="À revoir à la prochaine séance"
+          title={t({
+            fr: "À revoir à la prochaine séance",
+            en: "To practice next session",
+          })}
           words={words.missed}
           className="border-error/40 bg-error/10"
         />

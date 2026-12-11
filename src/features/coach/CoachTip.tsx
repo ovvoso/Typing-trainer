@@ -3,11 +3,15 @@ import { hrefFor } from "../../app/routes";
 import { Mascot } from "../mascot/Mascot";
 import type { CoachTip as Tip } from "./analysis";
 import { useTypewriter } from "./useTypewriter";
+import { useLocale, useT, type Locale } from "../../shared/i18n";
 
-const keyLabel = (key: string) => (key === " " ? "espace" : key);
+const keyLabel = (key: string, locale: Locale) =>
+  key === " " ? (locale === "en" ? "space" : "espace") : key;
 
 /** Touche animée : la bonne brille, la fausse tremble. */
 function AnimatedKey({ char, good }: { char: string; good: boolean }) {
+  const t = useT();
+  const locale = useLocale();
   return (
     <span className="flex flex-col items-center gap-1">
       <kbd
@@ -17,10 +21,12 @@ function AnimatedKey({ char, good }: { char: string; good: boolean }) {
             : "animate-shake border-error bg-error-extra text-error line-through decoration-error decoration-2"
         }`}
       >
-        {keyLabel(char)}
+        {keyLabel(char, locale)}
       </kbd>
       <span className="text-xs font-extrabold text-subtle uppercase">
-        {good ? "attendue" : "tapée"}
+        {good
+          ? t({ fr: "attendue", en: "expected" })
+          : t({ fr: "tapée", en: "typed" })}
       </span>
     </span>
   );
@@ -31,11 +37,13 @@ function AnimatedKey({ char, good }: { char: string; good: boolean }) {
  * coach arrive, tape son conseil, et montre les touches confondues.
  */
 export function CoachTip({ tip }: { tip: Tip }) {
-  const { visible, done } = useTypewriter(tip.text, 900);
+  const t = useT();
+  const text = t(tip.text);
+  const { visible, done } = useTypewriter(text, 900);
   const bravo = tip.tone === "bravo";
   return (
     <aside
-      aria-label="Conseil du coach"
+      aria-label={t({ fr: "Conseil du coach", en: "Coach's tip" })}
       className="flex w-full max-w-lg animate-slide-up items-start gap-3 rounded-3xl border-2 border-border bg-surface p-4 text-left"
       style={{ animationDelay: "600ms" }}
     >
@@ -47,10 +55,12 @@ export function CoachTip({ tip }: { tip: Tip }) {
       />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <span className="text-xs font-extrabold tracking-wider text-subtle uppercase">
-          {bravo ? "Bravo du coach" : "Conseil du coach"}
+          {bravo
+            ? t({ fr: "Bravo du coach", en: "Coach's bravo" })
+            : t({ fr: "Conseil du coach", en: "Coach's tip" })}
         </span>
         <p className="font-bold text-text">
-          <span className="sr-only">{tip.text}</span>
+          <span className="sr-only">{text}</span>
           <span aria-hidden="true">
             {visible}
             {!done && (
@@ -69,7 +79,10 @@ export function CoachTip({ tip }: { tip: Tip }) {
           href={hrefFor("coach")}
           className="flex items-center gap-1 self-start text-sm font-extrabold text-accent-ink hover:underline"
         >
-          Voir mon bilan avec Clac
+          {t({
+            fr: "Voir mon bilan avec Clac",
+            en: "See my report with Clac",
+          })}
           <ChevronRight size={16} aria-hidden="true" />
         </a>
       </div>
