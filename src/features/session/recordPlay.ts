@@ -1,4 +1,9 @@
+import { quickTip, type CoachTip } from "../coach/analysis";
+import { coachTotals, recordCoach } from "../coach/journal";
+import { summarizeSession } from "../coach/session";
 import { addPractice, summarize } from "../goals/daily";
+import { LAYOUTS } from "../keyboard/layout";
+import { layoutPreference } from "../keyboard/LayoutContext";
 import { recordKeyStats } from "../keyboard/heatmap";
 import { newBadges, type Badge } from "../rewards/badges";
 import { recordRewards, type Play, type PlayRewards } from "../rewards/rewards";
@@ -13,10 +18,12 @@ export interface PlayOutcome {
   rewards: PlayRewards;
   /** Niveaux de badges gagnés par cette partie. */
   badges: Badge[];
+  /** Conseil du coach Clac sur cette partie. */
+  tip: CoachTip;
 }
 
 /** Ce que la partie a rapporté, pour l'écran de fin. */
-export type Earned = Pick<PlayOutcome, "rewards" | "badges">;
+export type Earned = Pick<PlayOutcome, "rewards" | "badges" | "tip">;
 
 /**
  * Enregistre une partie terminée (entraînement ou leçon) : statistiques par
@@ -45,8 +52,21 @@ export function recordPlay(
     now,
   );
 
+  const session = summarizeSession(
+    finished,
+    lesson ? "lesson" : "practice",
+    now,
+  );
+  const tip = quickTip({
+    session,
+    confusions: finished.habits.confusions,
+    previous: coachTotals(data.coach).sessions,
+    layout: LAYOUTS[layoutPreference.load()],
+  });
+
   userData.set({
     heatmap: recordKeyStats(data.heatmap, finished.keyStats, now),
+    coach: recordCoach(data.coach, finished.habits, session, now),
     words: recordMissedWords(data.words, missedWords(finished), now),
     daily,
     rewards,
@@ -56,5 +76,6 @@ export function recordPlay(
     goalStreak: !before.metToday && after.metToday ? after.streak : null,
     rewards: earned,
     badges: newBadges(data, userData.get()),
+    tip,
   };
 }

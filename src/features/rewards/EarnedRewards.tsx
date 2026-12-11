@@ -1,14 +1,17 @@
 import { Check, Zap } from "lucide-react";
+import { CoachTip } from "../coach/CoachTip";
 import type { Earned } from "../session/recordPlay";
 import { RARITY_NAMES } from "./badges";
 import { Medal } from "./Medal";
 
-/** XP gagnée, quêtes terminées et badges obtenus, en fin de partie. */
+/**
+ * XP gagnée, quêtes terminées et badges obtenus en fin de partie, puis le
+ * conseil du coach Clac.
+ */
 export function EarnedRewards({ earned }: { earned: Earned }) {
-  const { rewards, badges } = earned;
-  if (rewards.xp <= 0 && badges.length === 0) return null;
+  const { rewards, badges, tip } = earned;
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex w-full flex-col items-center gap-3">
       {rewards.xp > 0 && (
         <span className="flex animate-pop items-center gap-2 rounded-full bg-purple/15 px-4 py-1.5 text-lg font-black text-xp-ink">
           <Zap size={22} aria-hidden="true" className="fill-xp-ink" />+
@@ -49,6 +52,7 @@ export function EarnedRewards({ earned }: { earned: Earned }) {
           ))}
         </ul>
       )}
+      <CoachTip tip={tip} />
     </div>
   );
 }

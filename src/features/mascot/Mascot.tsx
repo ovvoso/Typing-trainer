@@ -200,15 +200,76 @@ function Sparkle({ x, y, index }: { x: number; y: number; index: number }) {
   );
 }
 
+/** Casquette et sifflet du coach (page du coach, conseils). */
+function CoachGear({ hand }: { hand: Point }) {
+  const [x, y] = hand;
+  return (
+    <>
+      {/* Casquette : calotte rouge, visière, bouton. */}
+      <path
+        d="M27 27 Q27 3 60 3 Q93 3 93 27 Z"
+        fill="#ff4b4b"
+        stroke={INK}
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
+      <path d="M44 6 Q60 2 76 6 L72 26 L48 26 Z" fill="#fff" opacity={0.85} />
+      <path
+        d="M27 26 Q8 25 4 33 Q22 35 46 28 Z"
+        fill="#d92f2f"
+        stroke={INK}
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
+      <circle
+        cx={60}
+        cy={3}
+        r={3.5}
+        fill="#d92f2f"
+        stroke={INK}
+        strokeWidth={2}
+      />
+      {/* Sifflet dans la main. */}
+      <g transform={`translate(${String(x)} ${String(y)}) rotate(-20)`}>
+        <rect
+          x={-2}
+          y={-6}
+          width={15}
+          height={9}
+          rx={3}
+          fill="#cfd8e3"
+          stroke={INK}
+          strokeWidth={2}
+        />
+        <circle
+          cx={0}
+          cy={-1.5}
+          r={5.5}
+          fill="#cfd8e3"
+          stroke={INK}
+          strokeWidth={2}
+        />
+      </g>
+    </>
+  );
+}
+
 interface Props {
   mood?: Mood;
+  /** Tenue de coach : casquette et sifflet. */
+  coach?: boolean;
   /** Largeur en pixels. */
   size?: number;
   className?: string;
 }
 
 /** La mascotte, décorative (le texte qui l'accompagne porte le message). */
-export function Mascot({ mood = "happy", size = 120, className = "" }: Props) {
+export function Mascot({
+  mood = "happy",
+  coach = false,
+  size = 120,
+  className = "",
+}: Props) {
   const id = useId();
   const pose = POSES[mood];
   const look: Point = mood === "think" ? [3, -5] : [0, 0];
@@ -249,22 +310,26 @@ export function Mascot({ mood = "happy", size = 120, className = "" }: Props) {
       />
       <g className={motion}>
         {/* Antenne : un petit câble en boucle, comme celui d'un clavier. */}
-        <path
-          d="M60 22 C60 12 70 14 69 7 C68 1 60 1 61 -5"
-          fill="none"
-          stroke={INK}
-          strokeWidth={3}
-          strokeLinecap="round"
-          className="mascot-antenna"
-        />
-        <circle
-          cx={61}
-          cy={-7}
-          r={5.5}
-          fill={TIP}
-          stroke={INK}
-          strokeWidth={2.5}
-        />
+        {!coach && (
+          <>
+            <path
+              d="M60 22 C60 12 70 14 69 7 C68 1 60 1 61 -5"
+              fill="none"
+              stroke={INK}
+              strokeWidth={3}
+              strokeLinecap="round"
+              className="mascot-antenna"
+            />
+            <circle
+              cx={61}
+              cy={-7}
+              r={5.5}
+              fill={TIP}
+              stroke={INK}
+              strokeWidth={2.5}
+            />
+          </>
+        )}
 
         {/* Pieds */}
         <ellipse
@@ -337,6 +402,7 @@ export function Mascot({ mood = "happy", size = 120, className = "" }: Props) {
         <ellipse cx={34} cy={72} rx={6} ry={4} fill={CHEEK} opacity={0.75} />
         <ellipse cx={86} cy={72} rx={6} ry={4} fill={CHEEK} opacity={0.75} />
         <Mouth mood={mood} />
+        {coach && <CoachGear hand={pose.hands[1]} />}
       </g>
 
       {mood === "cheer" && (
@@ -355,14 +421,16 @@ export function MascotSays({
   mood,
   children,
   size = 112,
+  coach = false,
 }: {
   mood: Mood;
   children: ReactNode;
   size?: number;
+  coach?: boolean;
 }) {
   return (
     <div className="flex items-end justify-center gap-3">
-      <Mascot mood={mood} size={size} className="shrink-0" />
+      <Mascot mood={mood} coach={coach} size={size} className="shrink-0" />
       <p
         role="status"
         className="relative mb-10 max-w-60 animate-pop rounded-2xl border-2 border-border bg-surface px-4 py-3 text-left text-base font-extrabold text-text"

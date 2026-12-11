@@ -184,7 +184,7 @@ function ReviewSession({
 
   const handleFinish = (state: EngineState) => {
     const now = Date.now();
-    const { goalStreak, rewards, badges } = recordPlay(
+    const { goalStreak, rewards, badges, tip } = recordPlay(
       state,
       now,
       undefined,
@@ -206,7 +206,7 @@ function ReviewSession({
     setFinished({
       words,
       goalStreak,
-      earned: { rewards, badges },
+      earned: { rewards, badges, tip },
       durationMs:
         state.startedAt !== null && state.finishedAt !== null
           ? state.finishedAt - state.startedAt

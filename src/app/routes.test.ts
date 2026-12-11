@@ -63,6 +63,7 @@ describe("navigation", () => {
       [...NAV_ROUTES].sort(),
     );
     expect(MORE_ROUTES).toEqual([
+      "coach",
       "review",
       "certificate",
       "stats",

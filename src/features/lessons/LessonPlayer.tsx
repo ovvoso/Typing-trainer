@@ -61,7 +61,7 @@ export function LessonPlayer({ lesson, heatmap, onType, onPlayed }: Props) {
       wpm,
       accuracy,
     );
-    const { goalStreak, rewards, badges } = recordPlay(
+    const { goalStreak, rewards, badges, tip } = recordPlay(
       state,
       now,
       {
@@ -77,7 +77,7 @@ export function LessonPlayer({ lesson, heatmap, onType, onPlayed }: Props) {
     setFinished({
       outcome,
       goalStreak,
-      earned: { rewards, badges },
+      earned: { rewards, badges, tip },
       durationMs:
         state.startedAt !== null && state.finishedAt !== null
           ? state.finishedAt - state.startedAt

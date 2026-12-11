@@ -70,8 +70,7 @@ const FEATURES: readonly { Icon: LucideIcon; text: string; soon?: true }[] = [
   },
   {
     Icon: Sparkles,
-    text: "Coach intelligent qui prépare ta séance du jour",
-    soon: true,
+    text: "Coach Clac : bilan sur 14 aspects et séance du jour",
   },
   {
     Icon: Briefcase,

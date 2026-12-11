@@ -104,7 +104,11 @@ export function PracticePage({ history, heatmap, onType, onPlayed }: Props) {
     });
     setRaced(ghost);
     setGoalStreak(outcome.goalStreak);
-    setEarned({ rewards: outcome.rewards, badges: outcome.badges });
+    setEarned({
+      rewards: outcome.rewards,
+      badges: outcome.badges,
+      tip: outcome.tip,
+    });
     onPlayed(now);
   };
 

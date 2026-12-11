@@ -79,6 +79,16 @@ const LegalPage = lazy(() =>
 const ProPage = lazy(() =>
   import("../features/pro/ProPage").then((m) => ({ default: m.ProPage })),
 );
+const CoachPage = lazy(() =>
+  import("../features/coach/CoachPage").then((m) => ({
+    default: m.CoachPage,
+  })),
+);
+const CoachSession = lazy(() =>
+  import("../features/coach/CoachSession").then((m) => ({
+    default: m.CoachSession,
+  })),
+);
 const LeaguesPage = lazy(() =>
   import("../features/leagues/LeaguesPage").then((m) => ({
     default: m.LeaguesPage,
@@ -198,6 +208,7 @@ export default function App() {
     route === "practice" ||
     route === "review" ||
     route === "certificate" ||
+    route === "coachSession" ||
     // Leçon ou défi (vérifiés par la page des leçons, qui revient à la
     // carte ou affiche « introuvable » si besoin).
     (route === "lessons" && lessonId !== null);
@@ -340,6 +351,17 @@ export default function App() {
                     streak={dailySummary.streak}
                     heatmap={heatmap}
                     pro={isPro}
+                  />
+                )}
+
+                {route === "coach" && <CoachPage pro={isPro} />}
+
+                {route === "coachSession" && (
+                  <CoachSession
+                    pro={isPro}
+                    heatmap={heatmap}
+                    onType={sound.play}
+                    onPlayed={setDailyNow}
                   />
                 )}
 

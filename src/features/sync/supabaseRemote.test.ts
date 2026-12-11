@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { supabaseRemote } from "./supabaseRemote";
 
 /** Faux client : une table sans certaines colonnes (migrations pas lancées). */
-function legacyClient(absent: readonly string[] = ["rewards", "words"]) {
+function legacyClient(
+  absent: readonly string[] = ["rewards", "words", "coach"],
+) {
   const selects: string[] = [];
   const writes: Record<string, unknown>[] = [];
   const has = (columns: string) =>
@@ -62,8 +64,8 @@ describe("table Supabase sans la dernière colonne", () => {
       heatmap: null,
     });
     expect(row && "rewards" in row).toBe(false);
-    // Sans `words`, puis sans `rewards`.
-    expect(selects).toHaveLength(3);
+    // Sans `coach`, puis sans `words`, puis sans `rewards`.
+    expect(selects).toHaveLength(4);
     const ok = await remote.update(
       {
         revision: 5,
@@ -73,6 +75,7 @@ describe("table Supabase sans la dernière colonne", () => {
         heatmap: 4,
         rewards: 5,
         words: 6,
+        coach: 7,
       },
       4,
     );
@@ -83,11 +86,11 @@ describe("table Supabase sans la dernière colonne", () => {
   });
 
   it("ne retire que la colonne manquante", async () => {
-    const { client, selects, writes } = legacyClient(["words"]);
+    const { client, selects, writes } = legacyClient(["coach"]);
     const remote = supabaseRemote(client, "user");
     await remote.fetch();
-    expect(selects[1]).toContain("rewards");
-    expect(selects[1]).not.toContain("words");
+    expect(selects[1]).toContain("words");
+    expect(selects[1]).not.toContain("coach");
     await remote.update(
       {
         revision: 5,
@@ -97,11 +100,20 @@ describe("table Supabase sans la dernière colonne", () => {
         heatmap: 4,
         rewards: 5,
         words: 6,
+        coach: 7,
       },
       4,
     );
     expect(writes).toEqual([
-      { revision: 5, history: 1, lessons: 2, daily: 3, heatmap: 4, rewards: 5 },
+      {
+        revision: 5,
+        history: 1,
+        lessons: 2,
+        daily: 3,
+        heatmap: 4,
+        rewards: 5,
+        words: 6,
+      },
     ]);
   });
 });
