@@ -103,7 +103,7 @@ export function LessonIntro({
           id="lesson-intro-title"
           className="text-3xl font-black text-text sm:text-4xl"
         >
-          {lesson.name}
+          {t(lesson.name)}
         </h1>
       </header>
 

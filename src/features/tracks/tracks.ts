@@ -6,6 +6,7 @@
  */
 
 import { hrefFor } from "../../app/routes";
+import type { Text } from "../../shared/i18n";
 import type { ChapterColor, Lesson } from "../lessons/catalog";
 import type { ContentId } from "../lessons/content";
 import type { LessonProgress } from "../lessons/store";
@@ -19,16 +20,16 @@ export type TrackIcon = "briefcase" | "table" | "code" | "graduation";
 
 export interface Track {
   id: string;
-  title: string;
+  title: Text;
   /** Pour qui, en une phrase. */
-  pitch: string;
+  pitch: Text;
   icon: TrackIcon;
   color: ChapterColor;
   lessons: readonly Lesson[];
 }
 
 interface Step {
-  name: string;
+  name: Text;
   content: ContentId;
   /** Mots tirés d'une liste plutôt que des textes recopiés. */
   list?: boolean;
@@ -67,40 +68,45 @@ export const TRACKS: readonly Track[] = [
   track(
     "secretariat",
     {
-      title: "Secrétariat et courriers",
-      pitch:
-        "Lettres administratives, courriels et comptes rendus, sans fautes et vite.",
+      title: { fr: "Secrétariat et courriers", en: "Office work and letters" },
+      pitch: {
+        fr: "Lettres administratives, courriels et comptes rendus, sans fautes et vite.",
+        en: "Official letters, emails and minutes, fast and without mistakes (in French).",
+      },
       icon: "briefcase",
       color: "blue",
     },
     [
       {
-        name: "Formules de politesse",
+        name: { fr: "Formules de politesse", en: "Polite phrases" },
         content: "track-politeness",
         length: 40,
         targetWpm: 25,
       },
       {
-        name: "Lieux, dates et objets",
+        name: {
+          fr: "Lieux, dates et objets",
+          en: "Places, dates and subjects",
+        },
         content: "track-headers",
         length: 40,
         targetWpm: 25,
       },
       {
-        name: "Courriels professionnels",
+        name: { fr: "Courriels professionnels", en: "Business emails" },
         content: "track-emails",
         length: 45,
         targetWpm: 28,
       },
       {
-        name: "Compte rendu de réunion",
+        name: { fr: "Compte rendu de réunion", en: "Meeting minutes" },
         content: "track-minutes",
         length: 50,
         targetWpm: 28,
       },
     ],
     {
-      name: "Test : lettre administrative",
+      name: { fr: "Test : lettre administrative", en: "Test: official letter" },
       content: "track-letter",
       length: 60,
       targetWpm: 30,
@@ -110,42 +116,50 @@ export const TRACKS: readonly Track[] = [
   track(
     "saisie",
     {
-      title: "Saisie de données et chiffres",
-      pitch:
-        "Montants, dates, références et fiches clients, comme en comptabilité ou à l'accueil.",
+      title: {
+        fr: "Saisie de données et chiffres",
+        en: "Data entry and figures",
+      },
+      pitch: {
+        fr: "Montants, dates, références et fiches clients, comme en comptabilité ou à l'accueil.",
+        en: "Amounts, dates, references and customer records, as in accounting or at a front desk.",
+      },
       icon: "table",
       color: "green",
     },
     [
       {
-        name: "Montants et pourcentages",
+        name: { fr: "Montants et pourcentages", en: "Amounts and percentages" },
         content: "track-amounts",
         list: true,
         length: 25,
         targetWpm: 18,
       },
       {
-        name: "Dates, heures et téléphones",
+        name: {
+          fr: "Dates, heures et téléphones",
+          en: "Dates, times and phone numbers",
+        },
         content: "track-dates",
         length: 35,
         targetWpm: 20,
       },
       {
-        name: "Références et codes",
+        name: { fr: "Références et codes", en: "References and codes" },
         content: "track-codes",
         list: true,
         length: 20,
         targetWpm: 16,
       },
       {
-        name: "Fiches clients",
+        name: { fr: "Fiches clients", en: "Customer records" },
         content: "track-records",
         length: 40,
         targetWpm: 22,
       },
     ],
     {
-      name: "Test : facture",
+      name: { fr: "Test : facture", en: "Test: invoice" },
       content: "track-invoice",
       length: 50,
       targetWpm: 25,
@@ -155,41 +169,43 @@ export const TRACKS: readonly Track[] = [
   track(
     "code",
     {
-      title: "Programmeur",
-      pitch:
-        "Symboles, JavaScript, HTML, CSS et SQL : les touches que les développeurs tapent toute la journée.",
+      title: { fr: "Programmeur", en: "Programmer" },
+      pitch: {
+        fr: "Symboles, JavaScript, HTML, CSS et SQL : les touches que les développeurs tapent toute la journée.",
+        en: "Symbols, JavaScript, HTML, CSS and SQL: the keys developers type all day long.",
+      },
       icon: "code",
       color: "purple",
     },
     [
       {
-        name: "Symboles du code",
+        name: { fr: "Symboles du code", en: "Code symbols" },
         content: "track-symbols",
         list: true,
         length: 25,
         targetWpm: 15,
       },
       {
-        name: "JavaScript",
+        name: { fr: "JavaScript", en: "JavaScript" },
         content: "track-js",
         length: 35,
         targetWpm: 18,
       },
       {
-        name: "HTML et CSS",
+        name: { fr: "HTML et CSS", en: "HTML and CSS" },
         content: "track-web",
         length: 30,
         targetWpm: 18,
       },
       {
-        name: "Requêtes SQL",
+        name: { fr: "Requêtes SQL", en: "SQL queries" },
         content: "track-sql",
         length: 35,
         targetWpm: 20,
       },
     ],
     {
-      name: "Test : code",
+      name: { fr: "Test : code", en: "Test: code" },
       content: "track-code-test",
       length: 40,
       targetWpm: 22,
@@ -199,41 +215,43 @@ export const TRACKS: readonly Track[] = [
   track(
     "etudes",
     {
-      title: "Études et prise de notes",
-      pitch:
-        "Abréviations, définitions et résumés de cours pour noter aussi vite que le professeur parle.",
+      title: { fr: "Études et prise de notes", en: "Studies and note-taking" },
+      pitch: {
+        fr: "Abréviations, définitions et résumés de cours pour noter aussi vite que le professeur parle.",
+        en: "Abbreviations, definitions and course summaries to write as fast as the teacher speaks (in French).",
+      },
       icon: "graduation",
       color: "orange",
     },
     [
       {
-        name: "Abréviations utiles",
+        name: { fr: "Abréviations utiles", en: "Useful abbreviations" },
         content: "track-abbrev",
         list: true,
         length: 25,
         targetWpm: 20,
       },
       {
-        name: "Définitions de cours",
+        name: { fr: "Définitions de cours", en: "Course definitions" },
         content: "track-definitions",
         length: 45,
         targetWpm: 28,
       },
       {
-        name: "Résumés et idées clés",
+        name: { fr: "Résumés et idées clés", en: "Summaries and key ideas" },
         content: "track-summaries",
         length: 45,
         targetWpm: 28,
       },
       {
-        name: "Références de livres",
+        name: { fr: "Références de livres", en: "Book references" },
         content: "track-references",
         length: 40,
         targetWpm: 24,
       },
     ],
     {
-      name: "Test : prise de notes",
+      name: { fr: "Test : prise de notes", en: "Test: note-taking" },
       content: "track-notes",
       length: 60,
       targetWpm: 32,

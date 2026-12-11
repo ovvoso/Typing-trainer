@@ -21,7 +21,7 @@ import {
   saveLessonResult,
   type LessonOutcome,
 } from "./progress";
-import { useT } from "../../shared/i18n";
+import { useLocale, useT } from "../../shared/i18n";
 
 interface Props {
   lesson: Lesson;
@@ -56,13 +56,14 @@ export function LessonPlayer({
   place,
 }: Props) {
   const t = useT();
+  const locale = useLocale();
   const [started, setStarted] = useState(() => !needsIntro(lesson));
   const [finished, setFinished] = useState<Finished | null>(null);
   const found = chapterOf(lesson, useLayout().id);
   const chapterLabel =
     place?.label ??
     (found
-      ? `${t({ fr: "Chapitre", en: "Chapter" })} ${String(found.number)} · ${found.chapter.title}`
+      ? `${t({ fr: "Chapitre", en: "Chapter" })} ${String(found.number)} · ${t(found.chapter.title)}`
       : t({ fr: "Leçon", en: "Lesson" }));
   const upcoming = place ? place.next : nextLesson(lesson);
   const back = place?.back ?? hrefFor("lessons");
@@ -103,7 +104,7 @@ export function LessonPlayer({
   };
 
   const { target, input, status, stats, keyStats, reset } = useTypingEngine(
-    lessonConfig(lesson),
+    lessonConfig(lesson, locale),
     { onType, onFinish: handleFinish },
     started,
   );
@@ -193,7 +194,7 @@ export function LessonPlayer({
         }
         note={
           <span className="font-bold">
-            {lesson.name}
+            {t(lesson.name)}
             <span className="font-normal"> · {chapterLabel}</span>
           </span>
         }

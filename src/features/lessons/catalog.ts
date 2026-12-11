@@ -8,6 +8,7 @@
  */
 
 import { LAYOUTS, type LayoutId } from "../keyboard/layout";
+import type { Text } from "../../shared/i18n";
 import type { ContentId } from "./content";
 
 export { PASS_ACCURACY, passes, starsFor } from "./scoring";
@@ -26,7 +27,7 @@ export type LessonKind =
 
 export interface Lesson {
   id: string;
-  name: string;
+  name: Text;
   kind: LessonKind;
   /** Toutes les touches autorisées (cumulatif). */
   keys: string;
@@ -50,6 +51,11 @@ export interface Lesson {
   minWpm?: number;
   /** Mots imposés ou textes suivis (chargés avec la page des leçons). */
   content?: ContentId;
+  /**
+   * Mots toujours français, même en anglais (leçons sur les accents) ;
+   * sinon les mots suivent la langue de l'interface.
+   */
+  french?: true;
 }
 
 export type ChapterColor =
@@ -65,9 +71,9 @@ export type ChapterColor =
 
 export interface Chapter {
   id: string;
-  title: string;
+  title: Text;
   /** Une ligne : ce que le chapitre fait apprendre. */
-  goal: string;
+  goal: Text;
   color: ChapterColor;
   lessons: Lesson[];
 }
@@ -96,7 +102,7 @@ const TEST = 30;
 /** Nouvelles touches, en groupes de lettres. */
 function drill(
   id: string,
-  name: string,
+  name: Text,
   keys: string,
   newKeys: string,
   targetWpm: number,
@@ -107,7 +113,7 @@ function drill(
 /** Vrais mots écrits avec les touches connues. */
 function words(
   id: string,
-  name: string,
+  name: Text,
   keys: string,
   targetWpm: number,
   extra: Partial<Lesson> = {},
@@ -128,7 +134,7 @@ function words(
 /** Contrôle de fin de chapitre : précision et vitesse minimale. */
 function test(
   id: string,
-  name: string,
+  name: Text,
   keys: string,
   minWpm: number,
   extra: Partial<Lesson> = {},
@@ -151,7 +157,10 @@ function test(
 function speed(wpm: number): Lesson {
   return {
     id: `speed-${wpm}`,
-    name: `Objectif ${wpm} mots par minute`,
+    name: {
+      fr: `Objectif ${String(wpm)} mots par minute`,
+      en: `Goal: ${String(wpm)} words per minute`,
+    },
     kind: "speed",
     keys: FULL,
     newKeys: "",
@@ -165,7 +174,7 @@ function speed(wpm: number): Lesson {
 /** Leçon à mots imposés ou à textes suivis (voir content.ts). */
 function content(
   id: string,
-  name: string,
+  name: Text,
   contentId: ContentId,
   keys: string,
   targetWpm: number,
@@ -188,7 +197,7 @@ function content(
 /** Contrôle sur un contenu imposé. */
 function contentTest(
   id: string,
-  name: string,
+  name: Text,
   contentId: ContentId,
   keys: string,
   minWpm: number,
@@ -202,7 +211,7 @@ function contentTest(
 }
 
 /** Touches introduites par une leçon, et doigts qui les tapent. */
-type Step = readonly [fingers: string, keys: string];
+type Step = readonly [fingers: Text, keys: string];
 
 /**
  * Apprentissage des rangées pour une disposition : 5 étapes pour la rangée
@@ -218,82 +227,85 @@ interface AlphabetPlan {
 const PLANS: Readonly<Record<LayoutId, AlphabetPlan>> = {
   azerty: {
     home: [
-      ["Index", "fj"],
-      ["Index", "gh"],
-      ["Majeurs", "dk"],
-      ["Annulaires", "sl"],
-      ["Auriculaires", "qm"],
+      [{ fr: "Index", en: "Index fingers" }, "fj"],
+      [{ fr: "Index", en: "Index fingers" }, "gh"],
+      [{ fr: "Majeurs", en: "Middle fingers" }, "dk"],
+      [{ fr: "Annulaires", en: "Ring fingers" }, "sl"],
+      [{ fr: "Auriculaires", en: "Little fingers" }, "qm"],
     ],
     top: [
-      ["Majeur gauche", "e"],
-      ["Majeur droit", "i"],
-      ["Index", "ru"],
-      ["Index", "ty"],
-      ["Annulaires", "zo"],
-      ["Auriculaires", "ap"],
+      [{ fr: "Majeur gauche", en: "Left middle finger" }, "e"],
+      [{ fr: "Majeur droit", en: "Right middle finger" }, "i"],
+      [{ fr: "Index", en: "Index fingers" }, "ru"],
+      [{ fr: "Index", en: "Index fingers" }, "ty"],
+      [{ fr: "Annulaires", en: "Ring fingers" }, "zo"],
+      [{ fr: "Auriculaires", en: "Little fingers" }, "ap"],
     ],
     bottom: [
-      ["Bas gauche", "cv"],
-      ["Index", "bn"],
-      ["Bas gauche", "wx"],
+      [{ fr: "Bas gauche", en: "Bottom left" }, "cv"],
+      [{ fr: "Index", en: "Index fingers" }, "bn"],
+      [{ fr: "Bas gauche", en: "Bottom left" }, "wx"],
     ],
   },
   bepo: {
     home: [
-      ["Index", "et"],
-      ["Index", ",c"],
-      ["Majeurs", "is"],
-      ["Annulaires", "ur"],
-      ["Auriculaires", "anm"],
+      [{ fr: "Index", en: "Index fingers" }, "et"],
+      [{ fr: "Index", en: "Index fingers" }, ",c"],
+      [{ fr: "Majeurs", en: "Middle fingers" }, "is"],
+      [{ fr: "Annulaires", en: "Ring fingers" }, "ur"],
+      [{ fr: "Auriculaires", en: "Little fingers" }, "anm"],
     ],
     top: [
-      ["Majeur gauche", "p"],
-      ["Majeur droit", "d"],
-      ["Index", "ov"],
-      ["Annulaires", "él"],
-      ["Auriculaires", "bj"],
-      ["Auriculaire droit", "zw"],
+      [{ fr: "Majeur gauche", en: "Left middle finger" }, "p"],
+      [{ fr: "Majeur droit", en: "Right middle finger" }, "d"],
+      [{ fr: "Index", en: "Index fingers" }, "ov"],
+      [{ fr: "Annulaires", en: "Ring fingers" }, "él"],
+      [{ fr: "Auriculaires", en: "Little fingers" }, "bj"],
+      [{ fr: "Auriculaire droit", en: "Right little finger" }, "zw"],
     ],
     bottom: [
-      ["Bas gauche", "yx"],
-      ["Index", "kq"],
-      ["Bas droit", "ghf"],
+      [{ fr: "Bas gauche", en: "Bottom left" }, "yx"],
+      [{ fr: "Index", en: "Index fingers" }, "kq"],
+      [{ fr: "Bas droit", en: "Bottom right" }, "ghf"],
     ],
   },
   qwerty: {
     home: [
-      ["Index", "fj"],
-      ["Index", "gh"],
-      ["Majeurs", "dk"],
-      ["Annulaires", "sl"],
-      ["Auriculaires", "a;"],
+      [{ fr: "Index", en: "Index fingers" }, "fj"],
+      [{ fr: "Index", en: "Index fingers" }, "gh"],
+      [{ fr: "Majeurs", en: "Middle fingers" }, "dk"],
+      [{ fr: "Annulaires", en: "Ring fingers" }, "sl"],
+      [{ fr: "Auriculaires", en: "Little fingers" }, "a;"],
     ],
     top: [
-      ["Majeur gauche", "e"],
-      ["Majeur droit", "i"],
-      ["Index", "ru"],
-      ["Index", "ty"],
-      ["Annulaires", "wo"],
-      ["Auriculaires", "qp"],
+      [{ fr: "Majeur gauche", en: "Left middle finger" }, "e"],
+      [{ fr: "Majeur droit", en: "Right middle finger" }, "i"],
+      [{ fr: "Index", en: "Index fingers" }, "ru"],
+      [{ fr: "Index", en: "Index fingers" }, "ty"],
+      [{ fr: "Annulaires", en: "Ring fingers" }, "wo"],
+      [{ fr: "Auriculaires", en: "Little fingers" }, "qp"],
     ],
     bottom: [
-      ["Bas gauche", "cv"],
-      ["Index", "bnm"],
-      ["Bas gauche", "zx"],
+      [{ fr: "Bas gauche", en: "Bottom left" }, "cv"],
+      [{ fr: "Index", en: "Index fingers" }, "bnm"],
+      [{ fr: "Bas gauche", en: "Bottom left" }, "zx"],
     ],
   },
 };
 
 /** « Index : f et j », « Bas droit : g, h, f et w ». */
-function stepName([fingers, keys]: Step): string {
-  return `${fingers} : ${listOf(keys)}`;
+function stepName([fingers, keys]: Step): Text {
+  return {
+    fr: `${fingers.fr} : ${listOf(keys, "et")}`,
+    en: `${fingers.en}: ${listOf(keys, "and")}`,
+  };
 }
 
 /** Liste lisible : « f, g, h et j ». */
-function listOf(keys: string): string {
+function listOf(keys: string, and: string): string {
   const chars = Array.from(keys);
   const last = chars.pop() ?? "";
-  return chars.length > 0 ? `${chars.join(", ")} et ${last}` : last;
+  return chars.length > 0 ? `${chars.join(", ")} ${and} ${last}` : last;
 }
 
 /**
@@ -358,10 +370,16 @@ function alphabetChapters(layout: LayoutId): Chapter[] {
       targetWpm,
     );
     if (before === "") return [alone];
-    const name =
+    const name: Text =
       known.length <= 6
-        ? `Ensemble : ${listOf(known)}`
-        : `${listOf(step[1])} avec les touches apprises`;
+        ? {
+            fr: `Ensemble : ${listOf(known, "et")}`,
+            en: `Together: ${listOf(known, "and")}`,
+          }
+        : {
+            fr: `${listOf(step[1], "et")} avec les touches apprises`,
+            en: `${listOf(step[1], "and")} with the keys learned`,
+          };
     return [
       alone,
       drill(`${id}${MIX_SUFFIX}`, name, known, step[1], targetWpm + 1),
@@ -383,7 +401,12 @@ function alphabetChapters(layout: LayoutId): Chapter[] {
     ...learn("top-ru", t3, 13, true),
     ...learn("top-ty", t4, 13, true),
   ];
-  const firstWords = words("top-first-words", "Premiers mots", known, 14);
+  const firstWords = words(
+    "top-first-words",
+    { fr: "Premiers mots", en: "First words" },
+    known,
+    14,
+  );
   const topEnd = [
     ...learn("top-zo", t5, 14, true),
     ...learn("l4", t6, 14, true),
@@ -400,13 +423,16 @@ function alphabetChapters(layout: LayoutId): Chapter[] {
   return [
     {
       id: "home",
-      title: "Les touches de repos",
-      goal: "Placer ses doigts et taper sans regarder.",
+      title: { fr: "Les touches de repos", en: "The home row keys" },
+      goal: {
+        fr: "Placer ses doigts et taper sans regarder.",
+        en: "Place your fingers and type without looking.",
+      },
       color: "green",
       lessons: [
         {
           id: "hands",
-          name: "Placer ses mains",
+          name: { fr: "Placer ses mains", en: "Place your hands" },
           kind: "guide",
           keys: "",
           newKeys: "",
@@ -414,41 +440,86 @@ function alphabetChapters(layout: LayoutId): Chapter[] {
           targetWpm: 0,
         },
         ...home,
-        drill("home-review", "Révision de la rangée", homeKeys, "", 14),
+        drill(
+          "home-review",
+          { fr: "Révision de la rangée", en: "Row review" },
+          homeKeys,
+          "",
+          14,
+        ),
         {
-          ...drill("home-rhythm", "Rythme régulier", homeKeys, "", 16),
+          ...drill(
+            "home-rhythm",
+            { fr: "Rythme régulier", en: "Steady rhythm" },
+            homeKeys,
+            "",
+            16,
+          ),
           length: 30,
         },
-        test("home-test", "Contrôle : rangée de repos", homeKeys, 12, {
-          words: false,
-        }),
+        test(
+          "home-test",
+          { fr: "Contrôle : rangée de repos", en: "Check: home row" },
+          homeKeys,
+          12,
+          {
+            words: false,
+          },
+        ),
       ],
     },
     {
       id: "top",
-      title: "La rangée du haut",
-      goal: "Monter d'une rangée et former les premiers mots.",
+      title: { fr: "La rangée du haut", en: "The top row" },
+      goal: {
+        fr: "Monter d'une rangée et former les premiers mots.",
+        en: "Move up a row and form your first words.",
+      },
       color: "blue",
       lessons: [
         ...topStart,
         firstWords,
         ...topEnd,
-        words("l5", "Mots de la rangée du haut", topKeys, 17),
-        test("top-test", "Contrôle : rangée du haut", topKeys, 15),
+        words(
+          "l5",
+          { fr: "Mots de la rangée du haut", en: "Top row words" },
+          topKeys,
+          17,
+        ),
+        test(
+          "top-test",
+          { fr: "Contrôle : rangée du haut", en: "Check: top row" },
+          topKeys,
+          15,
+        ),
       ],
     },
     {
       id: "bottom",
-      title: "La rangée du bas",
-      goal: "Compléter l'alphabet et taper tous les mots.",
+      title: { fr: "La rangée du bas", en: "The bottom row" },
+      goal: {
+        fr: "Compléter l'alphabet et taper tous les mots.",
+        en: "Complete the alphabet and type every word.",
+      },
       color: "purple",
       lessons: [
         ...bottom,
-        words("l7", "Tous les mots", allKeys, 20),
-        words("bottom-common", "Les mots les plus courants", allKeys, 22, {
-          length: 30,
-        }),
-        test("bottom-test", "Contrôle : tout l'alphabet", allKeys, 18),
+        words("l7", { fr: "Tous les mots", en: "All words" }, allKeys, 20),
+        words(
+          "bottom-common",
+          { fr: "Les mots les plus courants", en: "The most common words" },
+          allKeys,
+          22,
+          {
+            length: 30,
+          },
+        ),
+        test(
+          "bottom-test",
+          { fr: "Contrôle : tout l'alphabet", en: "Check: the whole alphabet" },
+          allKeys,
+          18,
+        ),
       ],
     },
   ];
@@ -464,70 +535,188 @@ function alphabetChapters(layout: LayoutId): Chapter[] {
 const COMMON_CHAPTERS: Chapter[] = [
   {
     id: "sounds",
-    title: "Les sons du français",
-    goal: "Enchaîner les lettres qui vont ensemble.",
+    title: { fr: "Les sons du français", en: "French sounds" },
+    goal: {
+      fr: "Enchaîner les lettres qui vont ensemble.",
+      en: "Chain letters that go together (French).",
+    },
     color: "teal",
     lessons: [
-      content("sounds-ou-oi", "Les sons ou et oi", "ou-oi", LETTERS, 20),
-      content("sounds-on-an", "Les sons on, an et en", "on-an-en", LETTERS, 20),
-      content("sounds-in", "Les sons in, un et ain", "in-un-ain", LETTERS, 21),
-      content("sounds-ch", "ch, qu et gn", "ch-qu-gn", LETTERS, 21),
-      content("sounds-au", "Les sons au et eau", "au-eau", LETTERS, 22),
-      content("sounds-ill", "ill et eil", "ill-eil", LETTERS, 22),
+      content(
+        "sounds-ou-oi",
+        { fr: "Les sons ou et oi", en: "The sounds ou and oi" },
+        "ou-oi",
+        LETTERS,
+        20,
+      ),
+      content(
+        "sounds-on-an",
+        { fr: "Les sons on, an et en", en: "The sounds on, an and en" },
+        "on-an-en",
+        LETTERS,
+        20,
+      ),
+      content(
+        "sounds-in",
+        { fr: "Les sons in, un et ain", en: "The sounds in, un and ain" },
+        "in-un-ain",
+        LETTERS,
+        21,
+      ),
+      content(
+        "sounds-ch",
+        { fr: "ch, qu et gn", en: "ch, qu and gn" },
+        "ch-qu-gn",
+        LETTERS,
+        21,
+      ),
+      content(
+        "sounds-au",
+        { fr: "Les sons au et eau", en: "The sounds au and eau" },
+        "au-eau",
+        LETTERS,
+        22,
+      ),
+      content(
+        "sounds-ill",
+        { fr: "ill et eil", en: "ill and eil" },
+        "ill-eil",
+        LETTERS,
+        22,
+      ),
       content(
         "sounds-tion",
-        "Les fins en tion et ment",
+        { fr: "Les fins en tion et ment", en: "Endings in tion and ment" },
         "tion-ment",
         LETTERS,
         22,
       ),
-      contentTest("sounds-test", "Contrôle : les sons", "sounds", LETTERS, 18),
+      contentTest(
+        "sounds-test",
+        { fr: "Contrôle : les sons", en: "Check: the sounds" },
+        "sounds",
+        LETTERS,
+        18,
+      ),
     ],
   },
   {
     id: "accents",
-    title: "Les accents",
-    goal: "Écrire un vrai français, avec ses accents.",
+    title: { fr: "Les accents", en: "French accents" },
+    goal: {
+      fr: "Écrire un vrai français, avec ses accents.",
+      en: "Write real French, with its accents.",
+    },
     color: "pink",
     lessons: [
-      drill("accents-e-acute", "Accent aigu : é", `${LETTERS}é`, "é", 14),
-      drill("accents-e-grave", "Accent grave : è", `${LETTERS}éè`, "è", 14),
-      drill("accents-a-u", "à et ù", `${LETTERS}éèàù`, "àù", 14),
-      drill("accents-c", "Cédille : ç", `${LETTERS}éèàùç`, "ç", 14),
+      drill(
+        "accents-e-acute",
+        { fr: "Accent aigu : é", en: "Acute accent: é" },
+        `${LETTERS}é`,
+        "é",
+        14,
+      ),
+      drill(
+        "accents-e-grave",
+        { fr: "Accent grave : è", en: "Grave accent: è" },
+        `${LETTERS}éè`,
+        "è",
+        14,
+      ),
+      drill(
+        "accents-a-u",
+        { fr: "à et ù", en: "à and ù" },
+        `${LETTERS}éèàù`,
+        "àù",
+        14,
+      ),
+      drill(
+        "accents-c",
+        { fr: "Cédille : ç", en: "Cedilla: ç" },
+        `${LETTERS}éèàùç`,
+        "ç",
+        14,
+      ),
       drill(
         "accents-circ",
-        "Accent circonflexe : â ê î ô û",
+        { fr: "Accent circonflexe : â ê î ô û", en: "Circumflex: â ê î ô û" },
         `${LETTERS}éèàùçâêîôû`,
         "âêîôû",
         13,
       ),
-      drill("accents-trema", "Tréma : ë ï", FULL, "ëï", 13),
-      words("accents-words", "Mots accentués", FULL, 22, {
-        newKeys: ACCENTS,
-      }),
-      test("accents-test", "Contrôle : les accents", FULL, 20),
+      drill(
+        "accents-trema",
+        { fr: "Tréma : ë ï", en: "Diaeresis: ë ï" },
+        FULL,
+        "ëï",
+        13,
+      ),
+      words(
+        "accents-words",
+        { fr: "Mots accentués", en: "Accented words" },
+        FULL,
+        22,
+        {
+          newKeys: ACCENTS,
+          french: true,
+        },
+      ),
+      test(
+        "accents-test",
+        { fr: "Contrôle : les accents", en: "Check: accents" },
+        FULL,
+        20,
+        { french: true },
+      ),
     ],
   },
   {
     id: "daily",
-    title: "Les mots du quotidien",
-    goal: "Le vocabulaire de tous les jours.",
+    title: { fr: "Les mots du quotidien", en: "Everyday French words" },
+    goal: {
+      fr: "Le vocabulaire de tous les jours.",
+      en: "Everyday vocabulary, in French.",
+    },
     color: "orange",
     lessons: [
-      content("daily-home", "La maison et la famille", "home", WORD_KEYS, 22),
-      content("daily-food", "La cuisine et les repas", "food", WORD_KEYS, 22),
-      content("daily-body", "Le corps et la santé", "body", WORD_KEYS, 23),
+      content(
+        "daily-home",
+        { fr: "La maison et la famille", en: "Home and family" },
+        "home",
+        WORD_KEYS,
+        22,
+      ),
+      content(
+        "daily-food",
+        { fr: "La cuisine et les repas", en: "Cooking and meals" },
+        "food",
+        WORD_KEYS,
+        22,
+      ),
+      content(
+        "daily-body",
+        { fr: "Le corps et la santé", en: "Body and health" },
+        "body",
+        WORD_KEYS,
+        23,
+      ),
       content(
         "daily-clothes",
-        "Vêtements et couleurs",
+        { fr: "Vêtements et couleurs", en: "Clothes and colors" },
         "clothes",
         WORD_KEYS,
         23,
       ),
-      content("daily-verbs", "Les verbes courants", "verbs", WORD_KEYS, 24),
+      content(
+        "daily-verbs",
+        { fr: "Les verbes courants", en: "Common verbs" },
+        "verbs",
+        WORD_KEYS,
+        24,
+      ),
       contentTest(
         "daily-test",
-        "Contrôle : le quotidien",
+        { fr: "Contrôle : le quotidien", en: "Check: everyday words" },
         "daily",
         WORD_KEYS,
         20,
@@ -536,45 +725,99 @@ const COMMON_CHAPTERS: Chapter[] = [
   },
   {
     id: "world",
-    title: "Le monde autour de nous",
-    goal: "Parler de la ville, de l'école et du travail.",
+    title: { fr: "Le monde autour de nous", en: "The world around us" },
+    goal: {
+      fr: "Parler de la ville, de l'école et du travail.",
+      en: "Talk about the city, school and work, in French.",
+    },
     color: "blue",
     lessons: [
       content(
         "world-city",
-        "La ville et les transports",
+        { fr: "La ville et les transports", en: "City and transport" },
         "city",
         WORD_KEYS,
         23,
       ),
-      content("world-school", "L'école", "school", WORD_KEYS, 23),
-      content("world-work", "Le travail et le bureau", "work", WORD_KEYS, 24),
+      content(
+        "world-school",
+        { fr: "L'école", en: "School" },
+        "school",
+        WORD_KEYS,
+        23,
+      ),
+      content(
+        "world-work",
+        { fr: "Le travail et le bureau", en: "Work and the office" },
+        "work",
+        WORD_KEYS,
+        24,
+      ),
       content(
         "world-nature",
-        "La nature et les animaux",
+        { fr: "La nature et les animaux", en: "Nature and animals" },
         "nature",
         WORD_KEYS,
         24,
       ),
-      content("world-leisure", "Sports et loisirs", "leisure", WORD_KEYS, 25),
-      contentTest("world-test", "Contrôle : le monde", "world", WORD_KEYS, 21),
+      content(
+        "world-leisure",
+        { fr: "Sports et loisirs", en: "Sports and hobbies" },
+        "leisure",
+        WORD_KEYS,
+        25,
+      ),
+      contentTest(
+        "world-test",
+        { fr: "Contrôle : le monde", en: "Check: the world" },
+        "world",
+        WORD_KEYS,
+        21,
+      ),
     ],
   },
   {
     id: "sentences",
-    title: "Majuscules et ponctuation",
-    goal: "Écrire de vraies phrases.",
+    title: { fr: "Majuscules et ponctuation", en: "Capitals and punctuation" },
+    goal: { fr: "Écrire de vraies phrases.", en: "Write real sentences." },
     color: "purple",
     lessons: [
-      words("caps-words", "Mots en capitales (Maj)", LETTERS, 16, {
-        capitals: "all",
-      }),
-      words("caps", "Majuscule en début de mot", FULL, 20, { capitals: true }),
-      content("sentences-names", "Noms propres", "names", NAME_KEYS, 20),
-      words("l8", "Points et virgules", FULL, 20, { punctuation: true }),
+      words(
+        "caps-words",
+        { fr: "Mots en capitales (Maj)", en: "Words in capitals (Shift)" },
+        LETTERS,
+        16,
+        {
+          capitals: "all",
+        },
+      ),
+      words(
+        "caps",
+        {
+          fr: "Majuscule en début de mot",
+          en: "Capital at the start of a word",
+        },
+        FULL,
+        20,
+        { capitals: true },
+      ),
+      content(
+        "sentences-names",
+        { fr: "Noms propres", en: "Proper names" },
+        "names",
+        NAME_KEYS,
+        20,
+      ),
+      words(
+        "l8",
+        { fr: "Points et virgules", en: "Periods and commas" },
+        FULL,
+        20,
+        { punctuation: true },
+      ),
       content(
         "sentences-apostrophes",
-        "L'apostrophe",
+        { fr: "L'apostrophe", en: "The apostrophe" },
         "apostrophes",
         WORD_KEYS,
         20,
@@ -584,7 +827,7 @@ const COMMON_CHAPTERS: Chapter[] = [
       ),
       content(
         "sentences-hyphens",
-        "Le trait d'union",
+        { fr: "Le trait d'union", en: "The hyphen" },
         "hyphens",
         WORD_KEYS,
         20,
@@ -594,57 +837,72 @@ const COMMON_CHAPTERS: Chapter[] = [
       ),
       content(
         "sentences-questions",
-        "Questions et exclamations",
+        { fr: "Questions et exclamations", en: "Questions and exclamations" },
         "questions",
         TEXT_KEYS,
         22,
       ),
-      words("sentences-long", "Phrases complètes", FULL, 24, {
-        punctuation: true,
-        length: 35,
-      }),
-      test("sentences-test", "Contrôle : phrases", FULL, 20, {
-        punctuation: true,
-      }),
+      words(
+        "sentences-long",
+        { fr: "Phrases complètes", en: "Full sentences" },
+        FULL,
+        24,
+        {
+          punctuation: true,
+          length: 35,
+        },
+      ),
+      test(
+        "sentences-test",
+        { fr: "Contrôle : phrases", en: "Check: sentences" },
+        FULL,
+        20,
+        {
+          punctuation: true,
+        },
+      ),
     ],
   },
   {
     id: "spelling",
-    title: "Les pièges de l'orthographe",
-    goal: "Les mots qu'on écrit souvent mal.",
+    title: { fr: "Les pièges de l'orthographe", en: "French spelling traps" },
+    goal: {
+      fr: "Les mots qu'on écrit souvent mal.",
+      en: "The French words people often misspell.",
+    },
     color: "red",
     lessons: [
       content(
         "spelling-double",
-        "Les lettres doubles",
+        { fr: "Les lettres doubles", en: "Double letters" },
         "double-letters",
         WORD_KEYS,
         23,
       ),
       content(
         "spelling-silent",
-        "Les lettres muettes",
+        { fr: "Les lettres muettes", en: "Silent letters" },
         "silent-letters",
         WORD_KEYS,
         23,
       ),
       content(
         "spelling-homophones",
-        "a ou à, ces ou ses…",
+        { fr: "a ou à, ces ou ses…", en: "a or à, ces or ses…" },
         "homophones",
         TEXT_KEYS,
         22,
       ),
       content(
         "spelling-long",
-        "Les mots très longs",
+        { fr: "Les mots très longs", en: "Very long words" },
         "long-words",
         WORD_KEYS,
         20,
       ),
       contentTest(
         "spelling-test",
-        "Contrôle : orthographe",
+        { fr: "Contrôle : orthographe", en: "Check: spelling" },
         "spelling",
         WORD_KEYS,
         20,
@@ -653,20 +911,54 @@ const COMMON_CHAPTERS: Chapter[] = [
   },
   {
     id: "numbers",
-    title: "Les chiffres",
-    goal: "La rangée des chiffres, avec la touche Maj.",
+    title: { fr: "Les chiffres", en: "Numbers" },
+    goal: {
+      fr: "La rangée des chiffres, avec la touche Maj.",
+      en: "The number row, with the Shift key.",
+    },
     color: "teal",
     lessons: [
-      drill("numbers-123", "Chiffres : 1 2 3", "123", "123", 10),
-      drill("numbers-456", "Chiffres : 4 5 6", "123456", "456", 10),
-      drill("numbers-7890", "Chiffres : 7 8 9 0", DIGITS, "7890", 10),
-      words("l9", "Chiffres dans le texte", FULL, 20, { numbers: true }),
-      content("numbers-dates", "Dates et heures", "dates", NUMBER_KEYS, 18, {
-        newKeys: "/",
-      }),
+      drill(
+        "numbers-123",
+        { fr: "Chiffres : 1 2 3", en: "Numbers: 1 2 3" },
+        "123",
+        "123",
+        10,
+      ),
+      drill(
+        "numbers-456",
+        { fr: "Chiffres : 4 5 6", en: "Numbers: 4 5 6" },
+        "123456",
+        "456",
+        10,
+      ),
+      drill(
+        "numbers-7890",
+        { fr: "Chiffres : 7 8 9 0", en: "Numbers: 7 8 9 0" },
+        DIGITS,
+        "7890",
+        10,
+      ),
+      words(
+        "l9",
+        { fr: "Chiffres dans le texte", en: "Numbers in text" },
+        FULL,
+        20,
+        { numbers: true },
+      ),
+      content(
+        "numbers-dates",
+        { fr: "Dates et heures", en: "Dates and times" },
+        "dates",
+        NUMBER_KEYS,
+        18,
+        {
+          newKeys: "/",
+        },
+      ),
       content(
         "numbers-quantities",
-        "Prix et quantités",
+        { fr: "Prix et quantités", en: "Prices and quantities" },
         "quantities",
         NUMBER_KEYS,
         18,
@@ -674,81 +966,123 @@ const COMMON_CHAPTERS: Chapter[] = [
           newKeys: "%",
         },
       ),
-      words("numbers-mix", "Chiffres et ponctuation", FULL, 20, {
-        numbers: true,
-        punctuation: true,
-      }),
-      test("numbers-test", "Contrôle : chiffres", FULL, 18, {
-        numbers: true,
-        punctuation: true,
-      }),
+      words(
+        "numbers-mix",
+        { fr: "Chiffres et ponctuation", en: "Numbers and punctuation" },
+        FULL,
+        20,
+        {
+          numbers: true,
+          punctuation: true,
+        },
+      ),
+      test(
+        "numbers-test",
+        { fr: "Contrôle : chiffres", en: "Check: numbers" },
+        FULL,
+        18,
+        {
+          numbers: true,
+          punctuation: true,
+        },
+      ),
     ],
   },
   {
     id: "symbols",
-    title: "Les symboles",
-    goal: "Parenthèses, tirets et signes courants.",
+    title: { fr: "Les symboles", en: "Symbols" },
+    goal: {
+      fr: "Parenthèses, tirets et signes courants.",
+      en: "Brackets, dashes and common signs.",
+    },
     color: "indigo",
     lessons: [
-      drill("symbols-paren", "Parenthèses : ( )", `${LETTERS}()`, "()", 12),
-      drill("symbols-dash", "Tirets : - _", `${LETTERS}()-_`, "-_", 12),
+      drill(
+        "symbols-paren",
+        { fr: "Parenthèses : ( )", en: "Parentheses: ( )" },
+        `${LETTERS}()`,
+        "()",
+        12,
+      ),
+      drill(
+        "symbols-dash",
+        { fr: "Tirets : - _", en: "Dashes: - _" },
+        `${LETTERS}()-_`,
+        "-_",
+        12,
+      ),
       drill(
         "symbols-quotes",
-        "Guillemets : \" ' &",
+        { fr: "Guillemets : \" ' &", en: "Quotes: \" ' &" },
         `${LETTERS}()-_"'&`,
         "\"'&",
         12,
       ),
       drill(
         "symbols-math",
-        "Calcul : = + / *",
+        { fr: "Calcul : = + / *", en: "Math: = + / *" },
         `${LETTERS}${DIGITS}=+/*`,
         "=+/*",
         11,
       ),
-      test("symbols-test", "Contrôle : symboles", `${LETTERS}()-_"'&=+/*`, 12, {
-        words: false,
-      }),
+      test(
+        "symbols-test",
+        { fr: "Contrôle : symboles", en: "Check: symbols" },
+        `${LETTERS}()-_"'&=+/*`,
+        12,
+        {
+          words: false,
+        },
+      ),
     ],
   },
   {
     id: "dictations",
-    title: "Les dictées",
-    goal: "Recopier de vrais textes, sans faute.",
+    title: { fr: "Les dictées", en: "French dictations" },
+    goal: {
+      fr: "Recopier de vrais textes, sans faute.",
+      en: "Copy real French texts, without mistakes.",
+    },
     color: "green",
     lessons: [
       content(
         "dictation-market",
-        "Le marché",
+        { fr: "Le marché", en: "The market" },
         "dictation-market",
         TEXT_KEYS,
         24,
       ),
       content(
         "dictation-rain",
-        "La saison des pluies",
+        { fr: "La saison des pluies", en: "The rainy season" },
         "dictation-rain",
         TEXT_KEYS,
         24,
       ),
       content(
         "dictation-school",
-        "Une journée à l'école",
+        { fr: "Une journée à l'école", en: "A day at school" },
         "dictation-school",
         TEXT_KEYS,
         25,
       ),
-      content("dictation-trip", "Le voyage", "dictation-trip", TEXT_KEYS, 25),
+      content(
+        "dictation-trip",
+        { fr: "Le voyage", en: "The trip" },
+        "dictation-trip",
+        TEXT_KEYS,
+        25,
+      ),
       content(
         "dictation-letter",
-        "La lettre",
+        { fr: "La lettre", en: "The letter" },
         "dictation-letter",
         TEXT_KEYS,
         26,
       ),
       contentTest(
         "dictation-test",
-        "Contrôle : dictée",
+        { fr: "Contrôle : dictée", en: "Check: dictation" },
         "dictations",
         TEXT_KEYS,
         22,
@@ -757,29 +1091,44 @@ const COMMON_CHAPTERS: Chapter[] = [
   },
   {
     id: "wisdom",
-    title: "Proverbes et citations",
-    goal: "Taper les grandes phrases de la langue.",
+    title: { fr: "Proverbes et citations", en: "Proverbs and quotes" },
+    goal: {
+      fr: "Taper les grandes phrases de la langue.",
+      en: "Type the great sentences of the French language.",
+    },
     color: "yellow",
     lessons: [
       content(
         "wisdom-proverbs",
-        "Proverbes français",
+        { fr: "Proverbes français", en: "French proverbs" },
         "proverbs",
         TEXT_KEYS,
         25,
       ),
       content(
         "wisdom-african",
-        "Proverbes africains",
+        { fr: "Proverbes africains", en: "African proverbs" },
         "african-proverbs",
         TEXT_KEYS,
         25,
       ),
-      content("wisdom-quotes", "Citations célèbres", "quotes", TEXT_KEYS, 26),
-      content("wisdom-fables", "Fables et poèmes", "fables", TEXT_KEYS, 26),
+      content(
+        "wisdom-quotes",
+        { fr: "Citations célèbres", en: "Famous quotes" },
+        "quotes",
+        TEXT_KEYS,
+        26,
+      ),
+      content(
+        "wisdom-fables",
+        { fr: "Fables et poèmes", en: "Fables and poems" },
+        "fables",
+        TEXT_KEYS,
+        26,
+      ),
       contentTest(
         "wisdom-test",
-        "Contrôle : la sagesse",
+        { fr: "Contrôle : la sagesse", en: "Check: wisdom" },
         "wisdom",
         TEXT_KEYS,
         23,
@@ -788,26 +1137,57 @@ const COMMON_CHAPTERS: Chapter[] = [
   },
   {
     id: "digital",
-    title: "Le monde numérique",
-    goal: "Adresses mail, sites web et symboles du numérique.",
+    title: { fr: "Le monde numérique", en: "The digital world" },
+    goal: {
+      fr: "Adresses mail, sites web et symboles du numérique.",
+      en: "Email addresses, websites and digital symbols.",
+    },
     color: "blue",
     lessons: [
-      content("digital-at", "L'arobase @", "at-sign", DIGITAL_KEYS, 14, {
-        newKeys: "@",
-      }),
-      content("digital-emails", "Adresses mail", "emails", DIGITAL_KEYS, 16, {
-        length: 15,
-      }),
-      content("digital-web", "Adresses de sites", "web", DIGITAL_KEYS, 16, {
-        newKeys: "/:",
-        length: 15,
-      }),
-      content("digital-tags", "Hashtags et pseudos", "tags", DIGITAL_KEYS, 16, {
-        newKeys: "#_",
-      }),
+      content(
+        "digital-at",
+        { fr: "L'arobase @", en: "The at sign @" },
+        "at-sign",
+        DIGITAL_KEYS,
+        14,
+        {
+          newKeys: "@",
+        },
+      ),
+      content(
+        "digital-emails",
+        { fr: "Adresses mail", en: "Email addresses" },
+        "emails",
+        DIGITAL_KEYS,
+        16,
+        {
+          length: 15,
+        },
+      ),
+      content(
+        "digital-web",
+        { fr: "Adresses de sites", en: "Website addresses" },
+        "web",
+        DIGITAL_KEYS,
+        16,
+        {
+          newKeys: "/:",
+          length: 15,
+        },
+      ),
+      content(
+        "digital-tags",
+        { fr: "Hashtags et pseudos", en: "Hashtags and usernames" },
+        "tags",
+        DIGITAL_KEYS,
+        16,
+        {
+          newKeys: "#_",
+        },
+      ),
       contentTest(
         "digital-test",
-        "Contrôle : le numérique",
+        { fr: "Contrôle : le numérique", en: "Check: digital" },
         "digital",
         DIGITAL_KEYS,
         14,
@@ -819,13 +1199,16 @@ const COMMON_CHAPTERS: Chapter[] = [
   },
   {
     id: "code",
-    title: "Premiers pas en code",
-    goal: "Les accolades, les crochets et de vraies lignes de code.",
+    title: { fr: "Premiers pas en code", en: "First steps in code" },
+    goal: {
+      fr: "Les accolades, les crochets et de vraies lignes de code.",
+      en: "Braces, brackets and real lines of code.",
+    },
     color: "indigo",
     lessons: [
       content(
         "code-brackets",
-        "Accolades et crochets",
+        { fr: "Accolades et crochets", en: "Braces and brackets" },
         "brackets",
         CODE_KEYS,
         12,
@@ -833,15 +1216,36 @@ const COMMON_CHAPTERS: Chapter[] = [
           newKeys: "{}[]<>",
         },
       ),
-      content("code-html", "Une page web (HTML)", "html", CODE_KEYS, 14),
-      content("code-js", "Un programme (JavaScript)", "js", CODE_KEYS, 14),
-      contentTest("code-test", "Contrôle : le code", "code", CODE_KEYS, 12),
+      content(
+        "code-html",
+        { fr: "Une page web (HTML)", en: "A web page (HTML)" },
+        "html",
+        CODE_KEYS,
+        14,
+      ),
+      content(
+        "code-js",
+        { fr: "Un programme (JavaScript)", en: "A program (JavaScript)" },
+        "js",
+        CODE_KEYS,
+        14,
+      ),
+      contentTest(
+        "code-test",
+        { fr: "Contrôle : le code", en: "Check: code" },
+        "code",
+        CODE_KEYS,
+        12,
+      ),
     ],
   },
   {
     id: "speed",
-    title: "La vitesse",
-    goal: "Gagner en vitesse sans perdre en précision.",
+    title: { fr: "La vitesse", en: "Speed" },
+    goal: {
+      fr: "Gagner en vitesse sans perdre en précision.",
+      en: "Gain speed without losing accuracy.",
+    },
     color: "red",
     lessons: [
       speed(20),
@@ -854,7 +1258,10 @@ const COMMON_CHAPTERS: Chapter[] = [
       {
         ...speed(55),
         id: "speed-final",
-        name: "Défi : 55 mots par minute",
+        name: {
+          fr: "Défi : 55 mots par minute",
+          en: "Challenge: 55 words per minute",
+        },
         kind: "test",
         length: 50,
       },
@@ -862,32 +1269,62 @@ const COMMON_CHAPTERS: Chapter[] = [
   },
   {
     id: "endurance",
-    title: "L'endurance",
-    goal: "Tenir la vitesse sur des textes longs.",
+    title: { fr: "L'endurance", en: "Endurance" },
+    goal: {
+      fr: "Tenir la vitesse sur des textes longs.",
+      en: "Keep your speed on long texts.",
+    },
     color: "yellow",
     lessons: [
-      words("endurance-50", "Texte de 50 mots", FULL, 40, {
-        punctuation: true,
-        length: 50,
-      }),
-      words("endurance-75", "Texte de 75 mots", FULL, 42, {
-        punctuation: true,
-        length: 75,
-      }),
-      words("endurance-100", "Texte de 100 mots", FULL, 45, {
-        punctuation: true,
-        length: 100,
-      }),
-      test("endurance-test", "Marathon : 150 mots", FULL, 40, {
-        punctuation: true,
-        length: 150,
-      }),
+      words(
+        "endurance-50",
+        { fr: "Texte de 50 mots", en: "50-word text" },
+        FULL,
+        40,
+        {
+          punctuation: true,
+          length: 50,
+        },
+      ),
+      words(
+        "endurance-75",
+        { fr: "Texte de 75 mots", en: "75-word text" },
+        FULL,
+        42,
+        {
+          punctuation: true,
+          length: 75,
+        },
+      ),
+      words(
+        "endurance-100",
+        { fr: "Texte de 100 mots", en: "100-word text" },
+        FULL,
+        45,
+        {
+          punctuation: true,
+          length: 100,
+        },
+      ),
+      test(
+        "endurance-test",
+        { fr: "Marathon : 150 mots", en: "Marathon: 150 words" },
+        FULL,
+        40,
+        {
+          punctuation: true,
+          length: 150,
+        },
+      ),
     ],
   },
   {
     id: "expert",
-    title: "Le niveau expert",
-    goal: "Rejoindre les meilleurs dactylos.",
+    title: { fr: "Le niveau expert", en: "Expert level" },
+    goal: {
+      fr: "Rejoindre les meilleurs dactylos.",
+      en: "Join the best typists.",
+    },
     color: "purple",
     lessons: [
       speed(60),
@@ -897,7 +1334,10 @@ const COMMON_CHAPTERS: Chapter[] = [
       {
         ...speed(80),
         id: "expert-final",
-        name: "Défi : 80 mots par minute",
+        name: {
+          fr: "Défi : 80 mots par minute",
+          en: "Challenge: 80 words per minute",
+        },
         kind: "test",
         length: 60,
       },

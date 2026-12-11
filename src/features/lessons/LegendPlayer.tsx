@@ -24,7 +24,7 @@ import type { Chapter, Lesson } from "./catalog";
 import { Confetti } from "../../shared/ui/Confetti";
 import { chapterComplete, isLegend, legendSeconds, saveLegend } from "./legend";
 import { lessonConfig } from "./lessonConfig";
-import { useT } from "../../shared/i18n";
+import { useLocale, useT } from "../../shared/i18n";
 
 interface Props {
   chapter: Chapter;
@@ -63,6 +63,7 @@ export function LegendPlayer({
   onPlayed,
 }: Props) {
   const t = useT();
+  const locale = useLocale();
   const [phase, setPhase] = useState<Phase>({ kind: "intro" });
   // Lu par les gestionnaires du moteur, avant le rendu suivant.
   const failed = useRef(false);
@@ -110,7 +111,7 @@ export function LegendPlayer({
   };
 
   const { target, input, status, startedAt, stats } = useTypingEngine(
-    lessonConfig(lesson),
+    lessonConfig(lesson, locale),
     { onType: handleType, onFinish: handleFinish },
     playing,
   );
@@ -157,8 +158,8 @@ export function LegendPlayer({
   }, []);
 
   const title = t({
-    fr: `${chapter.title} légendaire`,
-    en: `Legendary ${chapter.title}`,
+    fr: `${chapter.title.fr} légendaire`,
+    en: `Legendary ${chapter.title.en.toLowerCase()}`,
   });
   const label = t({
     fr: `Chapitre ${String(number)} · Défi légendaire`,

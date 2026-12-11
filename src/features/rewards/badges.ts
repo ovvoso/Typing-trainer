@@ -121,7 +121,7 @@ export const BADGES: readonly Badge[] = [
   ...chapters.map((chapter, i): Badge => ({
     id: `chapter-${chapter.id}`,
     category: "chapters",
-    name: { fr: chapter.title, en: chapter.title },
+    name: chapter.title,
     description: {
       fr: `Termine le chapitre ${String(i + 1)}`,
       en: `Finish chapter ${String(i + 1)}`,
@@ -135,8 +135,8 @@ export const BADGES: readonly Badge[] = [
     id: `legend-${chapter.id}`,
     category: "legends",
     name: {
-      fr: `${chapter.title} légendaire`,
-      en: `Legendary ${chapter.title}`,
+      fr: `${chapter.title.fr} légendaire`,
+      en: `Legendary ${chapter.title.en.toLowerCase()}`,
     },
     description: {
       fr: `Réussis le défi légendaire du chapitre ${String(i + 1)}`,

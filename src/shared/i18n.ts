@@ -41,11 +41,10 @@ export function browserLocale(
 }
 
 /**
- * Tant que toutes les pages ne sont pas traduites, le français reste la
- * langue par défaut ; l'anglais se choisit dans Réglages ou à l'accueil.
- * Une fois la traduction complète : `browserLocale()` à la place de "fr".
+ * Sans choix enregistré, la langue du navigateur décide ; on peut la
+ * changer dans Réglages ou à l'accueil.
  */
-const DEFAULT_LOCALE: Locale = "fr";
+const DEFAULT_LOCALE: Locale = browserLocale();
 
 const preference = createPreference("locale", DEFAULT_LOCALE, isLocale);
 

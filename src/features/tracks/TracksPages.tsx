@@ -132,15 +132,15 @@ export function TracksHome({ progress }: { progress: LessonProgress }) {
                 <span className="flex items-center gap-3">
                   <TrackBadge track={track} size={52} />
                   <span className="text-lg font-black text-text">
-                    {track.title}
+                    {t(track.title)}
                   </span>
                 </span>
                 <span className="text-sm font-semibold text-subtle">
-                  {track.pitch}
+                  {t(track.pitch)}
                 </span>
                 <span className="mt-auto flex items-center gap-3">
                   <ProgressBar
-                    label={`${t({ fr: "Avancement :", en: "Progress:" })} ${track.title}`}
+                    label={`${t({ fr: "Avancement :", en: "Progress:" })} ${t(track.title)}`}
                     value={sum.passed / sum.total}
                   />
                   <span className="shrink-0 text-sm font-black text-subtle tabular-nums">
@@ -202,9 +202,9 @@ export function TrackPage({
         <TrackBadge track={track} size={56} />
         <div className="flex min-w-0 flex-col">
           <h1 id="track-title" className="text-2xl font-black text-text">
-            {track.title}
+            {t(track.title)}
           </h1>
-          <p className="text-sm font-semibold text-subtle">{track.pitch}</p>
+          <p className="text-sm font-semibold text-subtle">{t(track.pitch)}</p>
         </div>
       </div>
 
@@ -250,7 +250,7 @@ export function TrackPage({
                 )}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-black text-text">{lesson.name}</span>
+                <span className="font-black text-text">{t(lesson.name)}</span>
                 <span className="text-sm font-semibold text-subtle">
                   {test
                     ? t({
