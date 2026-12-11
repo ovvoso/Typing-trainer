@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { LogIn, MailCheck, Send, UserPlus } from "lucide-react";
 import { hrefFor } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
+import { useT, type Text } from "../../shared/i18n";
 import { passwordProblem, type AuthMode, type AuthResult } from "./auth";
 import { isEmail } from "./config";
 import { INPUT, LABEL, LINK } from "./fields";
@@ -51,6 +52,7 @@ export function AuthForm({
   onModeChange,
   id = "account",
 }: Props) {
+  const t = useT();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -68,7 +70,7 @@ export function AuthForm({
     onModeChange(next);
   };
 
-  const fail = (message: string) => {
+  const fail = (message: Text) => {
     setError({ status: "error", message });
   };
 
@@ -84,11 +86,14 @@ export function AuthForm({
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (mode === "signup" && cleanName(name) === "") {
-      fail("Choisis un nom ou un pseudo.");
+      fail({
+        fr: "Choisis un nom ou un pseudo.",
+        en: "Choose a name or nickname.",
+      });
       return;
     }
     if (!isEmail(email)) {
-      fail("Adresse e-mail invalide.");
+      fail({ fr: "Adresse e-mail invalide.", en: "Invalid email address." });
       return;
     }
     if (mode === "signup") {
@@ -101,7 +106,7 @@ export function AuthForm({
       if (result.status === "checkEmail") setSent("confirm");
     } else if (mode === "signin") {
       if (password === "") {
-        fail("Entre ton mot de passe.");
+        fail({ fr: "Entre ton mot de passe.", en: "Enter your password." });
         return;
       }
       await run(() => account.signIn(email, password));
@@ -124,7 +129,7 @@ export function AuthForm({
       role="alert"
       className="flex flex-col gap-2 text-sm font-semibold text-error"
     >
-      <p>{error.message}</p>
+      <p>{t(error.message)}</p>
       {error.code === "email_not_confirmed" && (
         <button
           type="button"
@@ -134,7 +139,10 @@ export function AuthForm({
             void resend();
           }}
         >
-          Renvoyer l'e-mail de confirmation
+          {t({
+            fr: "Renvoyer l'e-mail de confirmation",
+            en: "Resend the confirmation email",
+          })}
         </button>
       )}
       {error.code === "user_already_exists" && (
@@ -145,7 +153,7 @@ export function AuthForm({
             switchTo("signin");
           }}
         >
-          Me connecter
+          {t({ fr: "Me connecter", en: "Sign in" })}
         </button>
       )}
     </div>
@@ -155,13 +163,25 @@ export function AuthForm({
     return (
       <div className="flex flex-col gap-4">
         <Notice>
-          <p className="font-extrabold">Plus qu'une étape !</p>
-          <p>
-            Clique sur le lien envoyé à{" "}
-            <span className="font-bold">{email}</span> pour confirmer ton
-            adresse : tu arriveras connecté. Pense à regarder dans les spams.
+          <p className="font-extrabold">
+            {t({ fr: "Plus qu'une étape !", en: "One more step!" })}
           </p>
-          {resent && <p className="text-sm text-subtle">E-mail renvoyé.</p>}
+          <p>
+            {t({
+              fr: "Clique sur le lien envoyé à",
+              en: "Click the link sent to",
+            })}{" "}
+            <span className="font-bold">{email}</span>{" "}
+            {t({
+              fr: "pour confirmer ton adresse : tu arriveras connecté. Pense à regarder dans les spams.",
+              en: "to confirm your address: you will arrive signed in. Check your spam folder too.",
+            })}
+          </p>
+          {resent && (
+            <p className="text-sm text-subtle">
+              {t({ fr: "E-mail renvoyé.", en: "Email sent again." })}
+            </p>
+          )}
         </Notice>
         {errorBox}
         <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
@@ -173,7 +193,7 @@ export function AuthForm({
               void resend();
             }}
           >
-            Renvoyer l'e-mail
+            {t({ fr: "Renvoyer l'e-mail", en: "Resend the email" })}
           </button>
           <button
             type="button"
@@ -182,7 +202,10 @@ export function AuthForm({
               switchTo("signin");
             }}
           >
-            J'ai confirmé : me connecter
+            {t({
+              fr: "J'ai confirmé : me connecter",
+              en: "I confirmed: sign in",
+            })}
           </button>
         </div>
       </div>
@@ -194,9 +217,15 @@ export function AuthForm({
       <div className="flex flex-col gap-4">
         <Notice>
           <p>
-            Si un compte existe pour <span className="font-bold">{email}</span>,
-            tu vas recevoir un lien pour choisir un nouveau mot de passe. Pense
-            à regarder dans les spams.
+            {t({
+              fr: "Si un compte existe pour",
+              en: "If an account exists for",
+            })}{" "}
+            <span className="font-bold">{email}</span>
+            {t({
+              fr: ", tu vas recevoir un lien pour choisir un nouveau mot de passe. Pense à regarder dans les spams.",
+              en: ", you will get a link to choose a new password. Check your spam folder too.",
+            })}
           </p>
         </Notice>
         <button
@@ -206,7 +235,7 @@ export function AuthForm({
             switchTo("signin");
           }}
         >
-          Retour à la connexion
+          {t({ fr: "Retour à la connexion", en: "Back to sign in" })}
         </button>
       </div>
     );
@@ -223,7 +252,7 @@ export function AuthForm({
       {mode === "signup" && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${id}-name`} className={LABEL}>
-            Ton nom ou pseudo
+            {t({ fr: "Ton nom ou pseudo", en: "Your name or nickname" })}
           </label>
           <input
             id={`${id}-name`}
@@ -239,7 +268,7 @@ export function AuthForm({
       )}
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-email`} className={LABEL}>
-          Adresse e-mail
+          {t({ fr: "Adresse e-mail", en: "Email address" })}
         </label>
         <input
           id={`${id}-email`}
@@ -255,13 +284,16 @@ export function AuthForm({
       {mode !== "forgot" && (
         <PasswordInput
           id={`${id}-password`}
-          label="Mot de passe"
+          label={t({ fr: "Mot de passe", en: "Password" })}
           value={password}
           onChange={setPassword}
           autoComplete={mode === "signup" ? "new-password" : "current-password"}
           hint={
             mode === "signup"
-              ? "8 caractères au moins, avec des lettres et des chiffres."
+              ? t({
+                  fr: "8 caractères au moins, avec des lettres et des chiffres.",
+                  en: "At least 8 characters, with letters and digits.",
+                })
               : undefined
           }
         />
@@ -274,7 +306,7 @@ export function AuthForm({
             switchTo("forgot");
           }}
         >
-          Mot de passe oublié ?
+          {t({ fr: "Mot de passe oublié ?", en: "Forgot password?" })}
         </button>
       )}
       {errorBox}
@@ -294,22 +326,25 @@ export function AuthForm({
         }
       >
         {busy
-          ? "Un instant…"
+          ? t({ fr: "Un instant…", en: "One moment…" })
           : mode === "signup"
-            ? "Créer mon profil"
+            ? t({ fr: "Créer mon profil", en: "Create my profile" })
             : mode === "signin"
-              ? "Se connecter"
-              : "Recevoir le lien"}
+              ? t({ fr: "Se connecter", en: "Sign in" })
+              : t({ fr: "Recevoir le lien", en: "Get the link" })}
       </Button>
       {mode === "signup" && (
         <p className="text-center text-xs text-subtle">
-          En créant ton profil, tu acceptes les{" "}
+          {t({
+            fr: "En créant ton profil, tu acceptes les",
+            en: "By creating your profile, you accept the",
+          })}{" "}
           <a href={hrefFor("terms")} className={LINK}>
-            conditions d'utilisation
+            {t({ fr: "conditions d'utilisation", en: "terms of use" })}
           </a>{" "}
-          et la{" "}
+          {t({ fr: "et la", en: "and the" })}{" "}
           <a href={hrefFor("privacy")} className={LINK}>
-            politique de confidentialité
+            {t({ fr: "politique de confidentialité", en: "privacy policy" })}
           </a>
           .
         </p>
@@ -317,7 +352,7 @@ export function AuthForm({
       <p className="text-center text-sm text-subtle">
         {mode === "signup" ? (
           <>
-            Déjà un compte ?{" "}
+            {t({ fr: "Déjà un compte ?", en: "Already have an account?" })}{" "}
             <button
               type="button"
               className={LINK}
@@ -325,12 +360,12 @@ export function AuthForm({
                 switchTo("signin");
               }}
             >
-              Se connecter
+              {t({ fr: "Se connecter", en: "Sign in" })}
             </button>
           </>
         ) : mode === "signin" ? (
           <>
-            Pas encore de profil ?{" "}
+            {t({ fr: "Pas encore de profil ?", en: "No profile yet?" })}{" "}
             <button
               type="button"
               className={LINK}
@@ -338,7 +373,7 @@ export function AuthForm({
                 switchTo("signup");
               }}
             >
-              Créer mon profil
+              {t({ fr: "Créer mon profil", en: "Create my profile" })}
             </button>
           </>
         ) : (
@@ -349,7 +384,7 @@ export function AuthForm({
               switchTo("signin");
             }}
           >
-            Retour à la connexion
+            {t({ fr: "Retour à la connexion", en: "Back to sign in" })}
           </button>
         )}
       </p>

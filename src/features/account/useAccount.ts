@@ -7,6 +7,7 @@ import {
   loadClient,
   readAuthCallback,
 } from "./client";
+import type { Text } from "../../shared/i18n";
 import { explainAuthError, type AuthResult } from "./auth";
 import { cleanName, profileFromUser, type Profile } from "./profile";
 
@@ -16,7 +17,7 @@ export type AccountState =
   /** Lecture de la session enregistrée. */
   | { status: "loading" }
   /** `error` : retour d'un lien de connexion qui n'a pas fonctionné. */
-  | { status: "signedOut"; error?: string }
+  | { status: "signedOut"; error?: Text }
   | ({ status: "signedIn"; email: string; userId: string } & Profile);
 
 /** Délai minimal entre deux relectures du profil sur le serveur. */
@@ -236,7 +237,13 @@ export function useAccount() {
           });
           if (error) {
             return /invalid login credentials/i.test(error.message)
-              ? { status: "error", message: "Mot de passe actuel incorrect." }
+              ? {
+                  status: "error",
+                  message: {
+                    fr: "Mot de passe actuel incorrect.",
+                    en: "Current password is wrong.",
+                  },
+                }
               : failure(error);
           }
         }

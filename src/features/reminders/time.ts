@@ -17,10 +17,15 @@ export function reminderAt(time: string, now: number): number {
   return d.getTime();
 }
 
-/** « 19 h », « 7 h 30 ». */
-export function formatTime(time: string): string {
+/** « 19 h », « 7 h 30 » ; en anglais « 7:00 PM ». */
+export function formatTime(time: string, locale: "fr" | "en" = "fr"): string {
   const match = TIME.exec(time);
   if (!match) return time;
+  if (locale === "en") {
+    const h = Number(match[1]);
+    const suffix = h < 12 ? "AM" : "PM";
+    return `${String(h % 12 === 0 ? 12 : h % 12)}:${match[2] ?? "00"} ${suffix}`;
+  }
   const hours = String(Number(match[1]));
   return match[2] === "00" ? `${hours} h` : `${hours} h ${match[2] ?? ""}`;
 }

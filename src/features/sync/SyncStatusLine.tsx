@@ -1,23 +1,33 @@
 import { useEffect, useState } from "react";
 import { useSyncStatus, type SyncStatus } from "./status";
+import { useT, type Text } from "../../shared/i18n";
 
 /** « Synchronisé » reste affiché ce temps, puis s'efface. */
 const SYNCED_VISIBLE_MS = 3000;
 
-function describe({ phase, lastSyncedAt }: SyncStatus): string | null {
+function describe({ phase, lastSyncedAt }: SyncStatus): Text | null {
   switch (phase) {
     case "off":
       return null;
     case "syncing":
-      return "Synchronisation…";
+      return { fr: "Synchronisation…", en: "Syncing…" };
     case "synced":
-      return lastSyncedAt === null ? null : "Synchronisé";
+      return lastSyncedAt === null ? null : { fr: "Synchronisé", en: "Synced" };
     case "offline":
-      return "Hors ligne : tes progrès seront envoyés au retour du réseau.";
+      return {
+        fr: "Hors ligne : tes progrès seront envoyés au retour du réseau.",
+        en: "Offline: your progress will be sent when the network is back.",
+      };
     case "error":
-      return "Synchronisation impossible pour l'instant, nouvel essai bientôt.";
+      return {
+        fr: "Synchronisation impossible pour l'instant, nouvel essai bientôt.",
+        en: "Sync is not possible right now, trying again soon.",
+      };
     case "outdated":
-      return "Ce compte a servi avec une version plus récente de l'app : recharge la page pour la mettre à jour.";
+      return {
+        fr: "Ce compte a servi avec une version plus récente de l'app : recharge la page pour la mettre à jour.",
+        en: "This account was used with a newer version of the app: reload the page to update it.",
+      };
   }
 }
 
@@ -28,6 +38,7 @@ function describe({ phase, lastSyncedAt }: SyncStatus): string | null {
  */
 export function SyncStatusLine() {
   const status = useSyncStatus();
+  const t = useT();
   // Synchronisation dont le message « Synchronisé » a déjà disparu.
   const [faded, setFaded] = useState<number | null>(null);
   const { phase, lastSyncedAt } = status;
@@ -52,7 +63,7 @@ export function SyncStatusLine() {
       role="status"
       className={`text-sm ${warn ? "font-semibold text-error" : "text-subtle"}`}
     >
-      {text}
+      {t(text)}
     </span>
   );
 }

@@ -19,6 +19,12 @@ export const REMINDER_URL = "/#/lecons";
 // Instantané
 // ---------------------------------------------------------------------------
 
+/**
+ * Langue du rappel. Même valeur que `Locale` (shared/i18n), redite ici : le
+ * service worker n'a pas accès au DOM dont ce module-là dépend.
+ */
+export type ReminderLocale = "fr" | "en";
+
 export interface ReminderSnapshot {
   enabled: boolean;
   time: string;
@@ -33,6 +39,8 @@ export interface ReminderSnapshot {
   practicedMs: number;
   /** Dernier jour où un rappel a été montré (page ou service worker). */
   lastShownDay: string | null;
+  /** Langue du rappel (celle de l'app). */
+  locale: ReminderLocale;
 }
 
 /** Forme minimale des jours de l'objectif quotidien (voir goals/daily.ts). */
@@ -48,6 +56,7 @@ export function snapshotOf(
     days: Readonly<Record<string, DayLike>>;
   },
   now: number,
+  locale: ReminderLocale = "fr",
 ): Omit<ReminderSnapshot, "lastShownDay"> {
   const metDays = Object.keys(daily.days)
     .filter((key) => daily.days[key]?.met)
@@ -78,6 +87,7 @@ export function snapshotOf(
     streak,
     practicedDay,
     practicedMs,
+    locale,
   };
 }
 
@@ -114,6 +124,8 @@ export function parseSnapshot(value: unknown): ReminderSnapshot | null {
     practicedDay: v.practicedDay,
     practicedMs: v.practicedMs,
     lastShownDay: v.lastShownDay,
+    // Absente des instantanés d'avant la version anglaise.
+    locale: v.locale === "en" ? "en" : "fr",
   };
 }
 
@@ -139,6 +151,23 @@ export function noticeOf(
   const left = Math.max(1, Math.ceil(snapshot.goalMinutes - done));
   const minutes = `${String(left)} minute${left > 1 ? "s" : ""}`;
 
+  if (snapshot.locale === "en") {
+    if (streak > 0) {
+      return {
+        title: `🔥 Your ${String(streak)}-day streak is on the line`,
+        body: `${minutes} more of typing to keep it. Clac is waiting!`,
+      };
+    }
+    return done > 0
+      ? {
+          title: "Almost there!",
+          body: `${minutes} more to reach your daily goal.`,
+        }
+      : {
+          title: "Time to type!",
+          body: `${minutes} is all you need for your daily goal.`,
+        };
+  }
   if (streak > 0) {
     return {
       title: `🔥 Ta série de ${String(streak)} jour${streak > 1 ? "s" : ""} est en jeu`,

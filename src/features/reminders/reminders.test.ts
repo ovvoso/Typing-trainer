@@ -43,6 +43,8 @@ describe("heure du rappel", () => {
   it("s'affiche à la française", () => {
     expect(formatTime("19:00")).toBe("19 h");
     expect(formatTime("07:30")).toBe("7 h 30");
+    expect(formatTime("19:00", "en")).toBe("7:00 PM");
+    expect(formatTime("00:15", "en")).toBe("12:15 AM");
   });
 });
 
@@ -116,5 +118,20 @@ describe("rappel dû", () => {
     expect(dueReminder(s, at(2, 20))?.body).toBe(
       "10 minutes suffisent pour ton objectif du jour.",
     );
+  });
+
+  it("écrit le rappel dans la langue de l'app", () => {
+    const s = {
+      ...snapshot(
+        { ...days, "2026-12-01": { met: false, ms: { a: 180_000 } } },
+        at(1, 12),
+      ),
+      locale: "en" as const,
+    };
+    expect(dueReminder(s, at(1, 20))).toEqual({
+      title: "🔥 Your 1-day streak is on the line",
+      body: "7 minutes more of typing to keep it. Clac is waiting!",
+    });
+    expect(parseSnapshot({ ...s, locale: undefined })?.locale).toBe("fr");
   });
 });

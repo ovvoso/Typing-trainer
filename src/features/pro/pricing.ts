@@ -1,5 +1,6 @@
 import { createPreference } from "../../shared/storage";
 import type { OfferId } from "./pro";
+import { INTL_LOCALES, type Locale } from "../../shared/i18n";
 
 /**
  * Prix par pays : chaque pays paie dans sa devise. Ces prix servent à
@@ -109,22 +110,42 @@ export function loadCountry(): string {
   );
 }
 
-const WHOLE = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
-const EURO = new Intl.NumberFormat("fr-FR", {
-  style: "currency",
-  currency: "EUR",
-});
+/** Nom du pays dans la langue de l'interface (noms du navigateur). */
+export function countryName(country: Country, locale: Locale = "fr"): string {
+  if (country.code === "ZZ") {
+    return locale === "fr" ? country.name : "Other country (euro)";
+  }
+  if (locale === "fr") return country.name;
+  try {
+    return (
+      new Intl.DisplayNames(INTL_LOCALES[locale], { type: "region" }).of(
+        country.code,
+      ) ?? country.name
+    );
+  } catch {
+    return country.name;
+  }
+}
 
 /** Montant lisible : « 2 000 FCFA », « 30 000 GNF », « 3,00 € ». */
-export function formatPrice(amount: number, currency: Currency): string {
+export function formatPrice(
+  amount: number,
+  currency: Currency,
+  locale: Locale = "fr",
+): string {
+  const tag = INTL_LOCALES[locale];
   switch (currency) {
     case "XOF":
     case "XAF":
-      return `${WHOLE.format(amount)} FCFA`;
-    case "GNF":
-      return `${WHOLE.format(amount)} GNF`;
+    case "GNF": {
+      const whole = new Intl.NumberFormat(tag, { maximumFractionDigits: 0 });
+      return `${whole.format(amount)} ${currency === "GNF" ? "GNF" : "FCFA"}`;
+    }
     case "EUR":
-      return EURO.format(amount / 100);
+      return new Intl.NumberFormat(tag, {
+        style: "currency",
+        currency: "EUR",
+      }).format(amount / 100);
   }
 }
 

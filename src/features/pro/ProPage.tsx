@@ -22,6 +22,7 @@ import { canPay } from "./api";
 import { Checkout } from "./Checkout";
 import {
   COUNTRIES,
+  countryName,
   countryOf,
   countryPreference,
   formatPrice,
@@ -44,51 +45,86 @@ import {
 import { PromoForm } from "./PromoForm";
 import { usePaymentConfig } from "./usePaymentConfig";
 import type { ProView } from "./usePro";
-
-const DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
+import {
+  INTL_LOCALES,
+  useLocale,
+  useT,
+  type Locale,
+  type Text,
+} from "../../shared/i18n";
 
 /** Ce que Pro ajoute. `soon` : pas encore disponible. */
-const FEATURES: readonly { Icon: LucideIcon; text: string; soon?: true }[] = [
+const FEATURES: readonly { Icon: LucideIcon; text: Text; soon?: true }[] = [
   {
     Icon: Award,
-    text: "Tous tes certificats à télécharger, partager, imprimer",
+    text: {
+      fr: "Tous tes certificats à télécharger, partager, imprimer",
+      en: "All your certificates to download, share, print",
+    },
   },
   {
     Icon: BrainCircuit,
-    text: "Révision ciblée : tes mots ratés et tes touches faibles",
+    text: {
+      fr: "Révision ciblée : tes mots ratés et tes touches faibles",
+      en: "Targeted review: your missed words and weak keys",
+    },
   },
   {
     Icon: Crown,
-    text: "Défis légendaires pour couronner chaque chapitre",
+    text: {
+      fr: "Défis légendaires pour couronner chaque chapitre",
+      en: "Legendary challenges to crown each chapter",
+    },
   },
   {
     Icon: ChartColumn,
-    text: "Statistiques avancées : mois par mois, chaque touche, export",
+    text: {
+      fr: "Statistiques avancées : mois par mois, chaque touche, export",
+      en: "Advanced stats: month by month, every key, export",
+    },
   },
   {
     Icon: Flame,
-    text: "Gel de série : un jour manqué par semaine ne casse rien",
+    text: {
+      fr: "Gel de série : un jour manqué par semaine ne casse rien",
+      en: "Streak freeze: one missed day a week breaks nothing",
+    },
   },
   {
     Icon: Sparkles,
-    text: "Coach Clac : bilan sur 14 aspects et séance du jour",
+    text: {
+      fr: "Coach Clac : bilan sur 14 aspects et séance du jour",
+      en: "Coach Clac: 14-point review and daily session",
+    },
   },
   {
     Icon: Briefcase,
-    text: "Parcours métiers : secrétariat, code, saisie…",
+    text: {
+      fr: "Parcours métiers : secrétariat, code, saisie…",
+      en: "Job tracks: office, code, data entry…",
+    },
   },
   {
     Icon: Shirt,
-    text: "Garde-robe de Clac : couronne, casque, foulard en wax…",
+    text: {
+      fr: "Garde-robe de Clac : couronne, casque, foulard en wax…",
+      en: "Clac's wardrobe: crown, headset, wax scarf…",
+    },
   },
 ];
 
 /** Ce qui reste gratuit, pour tout le monde. */
-const FREE = [
-  "Toutes les leçons et l'entraînement",
-  "Le test certifié et ton résultat",
-  "Les ligues, les badges, les quêtes et les séries",
-  "Les statistiques",
+const FREE: readonly Text[] = [
+  { fr: "Toutes les leçons et l'entraînement", en: "All lessons and practice" },
+  {
+    fr: "Le test certifié et ton résultat",
+    en: "The certified test and your result",
+  },
+  {
+    fr: "Les ligues, les badges, les quêtes et les séries",
+    en: "Leagues, badges, quests and streaks",
+  },
+  { fr: "Les statistiques", en: "Statistics" },
 ];
 
 /** Page frappe Pro : offres, état de l'abonnement, code promo. */
@@ -100,6 +136,8 @@ export function ProPage({
   /** Droits Pro du compte, lus par l'app (voir `usePro`). */
   pro: { view: ProView; refresh: () => void };
 }) {
+  const t = useT();
+  const locale = useLocale();
   const userId = account.status === "signedIn" ? account.userId : null;
   const { view, refresh } = pro;
   const payment = usePaymentConfig(userId);
@@ -113,7 +151,10 @@ export function ProPage({
     <div className="flex flex-col gap-8">
       <PageHeader
         title="frappe Pro"
-        description="Apprendre reste gratuit. Pro débloque tes certificats et des outils pour progresser plus vite."
+        description={t({
+          fr: "Apprendre reste gratuit. Pro débloque tes certificats et des outils pour progresser plus vite.",
+          en: "Learning stays free. Pro unlocks your certificates and tools to improve faster.",
+        })}
       />
 
       <Status account={account} view={view} now={now} />
@@ -136,10 +177,10 @@ export function ProPage({
         <section aria-labelledby="pro-offers" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 id="pro-offers" className="text-xl font-black text-text">
-              Les offres
+              {t({ fr: "Les offres", en: "Plans" })}
             </h2>
             <label className="flex items-center gap-2 text-sm font-bold text-subtle">
-              Prix pour
+              {t({ fr: "Prix pour", en: "Prices for" })}
               <select
                 value={country.code}
                 onChange={(e) => {
@@ -150,7 +191,7 @@ export function ProPage({
               >
                 {COUNTRIES.map((c) => (
                   <option key={c.code} value={c.code}>
-                    {c.name}
+                    {countryName(c, locale)}
                   </option>
                 ))}
               </select>
@@ -185,17 +226,26 @@ export function ProPage({
             {payment.view.status === "ready" &&
             payment.view.value.mode === "test" &&
             payment.view.value.tester
-              ? "Mode test : les paiements sont simulés, aucun montant n'est prélevé."
-              : "Paiement par mobile money ou carte bientôt disponible. Aucun montant n'est encore prélevé."}
+              ? t({
+                  fr: "Mode test : les paiements sont simulés, aucun montant n'est prélevé.",
+                  en: "Test mode: payments are simulated, no money is taken.",
+                })
+              : t({
+                  fr: "Paiement par mobile money ou carte bientôt disponible. Aucun montant n'est encore prélevé.",
+                  en: "Payment by mobile money or card coming soon. No money is taken yet.",
+                })}
           </p>
         </section>
       )}
 
-      <Card title="Avec Pro" icon={<Crown size={22} aria-hidden="true" />}>
+      <Card
+        title={t({ fr: "Avec Pro", en: "With Pro" })}
+        icon={<Crown size={22} aria-hidden="true" />}
+      >
         <ul className="flex flex-col gap-3">
           {FEATURES.map(({ Icon, text, soon }) => (
             <li
-              key={text}
+              key={text.fr}
               className="flex items-center gap-3 text-base text-text"
             >
               <Icon
@@ -203,10 +253,10 @@ export function ProPage({
                 aria-hidden="true"
                 className="shrink-0 text-accent-ink"
               />
-              <span className="flex-1">{text}</span>
+              <span className="flex-1">{t(text)}</span>
               {soon && (
                 <span className="rounded-full bg-border/60 px-2.5 py-0.5 text-xs font-extrabold text-subtle uppercase">
-                  Bientôt
+                  {t({ fr: "Bientôt", en: "Soon" })}
                 </span>
               )}
             </li>
@@ -214,11 +264,11 @@ export function ProPage({
         </ul>
       </Card>
 
-      <Card title="Toujours gratuit">
+      <Card title={t({ fr: "Toujours gratuit", en: "Always free" })}>
         <ul className="flex flex-col gap-2">
           {FREE.map((text) => (
             <li
-              key={text}
+              key={text.fr}
               className="flex items-center gap-3 text-base text-text"
             >
               <Check
@@ -226,7 +276,7 @@ export function ProPage({
                 aria-hidden="true"
                 className="shrink-0 text-success"
               />
-              {text}
+              {t(text)}
             </li>
           ))}
         </ul>
@@ -234,8 +284,11 @@ export function ProPage({
 
       {account.status === "signedIn" && view.status === "ready" && (
         <Card
-          title="Un code promo ?"
-          description="Un ami ou ton école t'a donné un code : il débloque Pro pour quelques jours. Un code « certificat » se saisit sous ton certificat."
+          title={t({ fr: "Un code promo ?", en: "A promo code?" })}
+          description={t({
+            fr: "Un ami ou ton école t'a donné un code : il débloque Pro pour quelques jours. Un code « certificat » se saisit sous ton certificat.",
+            en: "A friend or your school gave you a code: it unlocks Pro for a few days. A “certificate” code goes under your certificate.",
+          })}
         >
           <PromoForm certificate={null} onRedeemed={refresh} />
         </Card>
@@ -255,10 +308,14 @@ function Status({
   view: ProView;
   now: number;
 }) {
+  const t = useT();
   if (account.status === "disabled") {
     return (
       <MascotSays mood="wave">
-        frappe Pro demande un compte, pas encore disponible dans cette version.
+        {t({
+          fr: "frappe Pro demande un compte, pas encore disponible dans cette version.",
+          en: "frappe Pro needs an account, not available in this version yet.",
+        })}
       </MascotSays>
     );
   }
@@ -266,13 +323,16 @@ function Status({
     return (
       <div className="flex flex-col items-center gap-4">
         <MascotSays mood="wave">
-          Connecte-toi pour voir ton accès Pro et utiliser un code promo.
+          {t({
+            fr: "Connecte-toi pour voir ton accès Pro et utiliser un code promo.",
+            en: "Sign in to see your Pro access and use a promo code.",
+          })}
         </MascotSays>
         <a
           href={hrefFor("profile")}
           className="press flex min-h-13 w-full max-w-sm items-center justify-center rounded-2xl bg-accent px-6 text-base font-extrabold tracking-wide text-on-accent uppercase [--press:color-mix(in_oklab,var(--color-accent),black_30%)]"
         >
-          Se connecter
+          {t({ fr: "Se connecter", en: "Sign in" })}
         </a>
       </div>
     );
@@ -280,22 +340,30 @@ function Status({
   if (view.status === "ready" && isProActive(view.value, now)) {
     return (
       <MascotSays mood="cheer">
-        {planName(view.value.plan)} actif jusqu'au{" "}
-        {DATE.format(view.value.proUntil ?? now)}. Merci d'être Pro !
+        {t({
+          fr: `${planName(view.value.plan).fr} actif jusqu'au ${longDate(view.value.proUntil ?? now, "fr")}. Merci d'être Pro !`,
+          en: `${planName(view.value.plan).en} active until ${longDate(view.value.proUntil ?? now, "en")}. Thanks for being Pro!`,
+        })}
       </MascotSays>
     );
   }
   if (view.status === "unavailable") {
     return (
       <MascotSays mood="think">
-        frappe Pro n'est pas encore activé sur le serveur.
+        {t({
+          fr: "frappe Pro n'est pas encore activé sur le serveur.",
+          en: "frappe Pro is not enabled on the server yet.",
+        })}
       </MascotSays>
     );
   }
   if (view.status === "error") {
     return (
       <p role="alert" className="text-base font-semibold text-error">
-        Impossible de lire ton accès Pro. Vérifie ta connexion.
+        {t({
+          fr: "Impossible de lire ton accès Pro. Vérifie ta connexion.",
+          en: "Could not read your Pro access. Check your connection.",
+        })}
       </p>
     );
   }
@@ -303,13 +371,19 @@ function Status({
 }
 
 /** Libellé du bouton d'une offre, selon l'abonnement en cours. */
-const ACTION_LABELS: Readonly<Record<OfferAction, string>> = {
-  buy: "Choisir",
-  renew: "Renouveler",
-  upgrade: "Passer à l'annuel",
-  current: "Ton offre",
-  included: "Inclus",
+const ACTION_LABELS: Readonly<Record<OfferAction, Text>> = {
+  buy: { fr: "Choisir", en: "Choose" },
+  renew: { fr: "Renouveler", en: "Renew" },
+  upgrade: { fr: "Passer à l'annuel", en: "Switch to yearly" },
+  current: { fr: "Ton offre", en: "Your plan" },
+  included: { fr: "Inclus", en: "Included" },
 };
+
+function longDate(time: number, locale: Locale): string {
+  return new Intl.DateTimeFormat(INTL_LOCALES[locale], {
+    dateStyle: "long",
+  }).format(time);
+}
 
 function OfferCard({
   offer,
@@ -324,6 +398,8 @@ function OfferCard({
   /** `null` : paiement fermé, ou offre achetée ailleurs (certificat). */
   onChoose: (() => void) | null;
 }) {
+  const t = useT();
+  const locale = useLocale();
   const highlight = offer.id === "yearly";
   const saving = yearlySaving(currency);
   return (
@@ -332,22 +408,28 @@ function OfferCard({
       className={`flex flex-col gap-3 rounded-3xl border-2 p-5 ${highlight ? "border-accent bg-accent/10" : "border-border bg-surface"}`}
     >
       <h2 id={`offer-${offer.id}`} className="text-lg font-black text-text">
-        {offer.name}
+        {t(offer.name)}
       </h2>
       <p className="flex flex-col">
         <span className="text-2xl font-black text-text">
-          {formatPrice(PRICES[currency][offer.id], currency)}
+          {formatPrice(PRICES[currency][offer.id], currency, locale)}
         </span>
-        <span className="text-sm text-subtle">{offer.period}</span>
+        <span className="text-sm text-subtle">{t(offer.period)}</span>
       </p>
       {highlight && saving > 0 && (
         <p className="text-sm font-extrabold text-accent-ink">
-          {saving} % d'économie
+          {t({
+            fr: `${String(saving)} % d'économie`,
+            en: `Save ${String(saving)}%`,
+          })}
         </p>
       )}
       {offer.id === "certificate" ? (
         <p className="mt-auto text-sm text-subtle">
-          À débloquer sous ton certificat, après le test.
+          {t({
+            fr: "À débloquer sous ton certificat, après le test.",
+            en: "Unlock it under your certificate, after the test.",
+          })}
         </p>
       ) : (
         <OfferButton offer={offer} action={action} onChoose={onChoose} />
@@ -365,22 +447,25 @@ function OfferButton({
   action: OfferAction | null;
   onChoose: (() => void) | null;
 }) {
+  const t = useT();
   if (action === "current" || action === "included") {
     return (
       <p className="mt-auto flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-accent/15 text-sm font-extrabold text-accent-ink uppercase">
         <Crown size={18} aria-hidden="true" />
-        {ACTION_LABELS[action]}
+        {t(ACTION_LABELS[action])}
       </p>
     );
   }
-  const label = onChoose ? ACTION_LABELS[action ?? "buy"] : "Bientôt";
+  const label = t(
+    onChoose ? ACTION_LABELS[action ?? "buy"] : { fr: "Bientôt", en: "Soon" },
+  );
   return (
     <Button
       block
       disabled={!onChoose}
       onClick={onChoose ?? undefined}
       className="mt-auto"
-      aria-label={onChoose ? `${label} (${offer.name})` : undefined}
+      aria-label={onChoose ? `${label} (${t(offer.name)})` : undefined}
     >
       {label}
     </Button>

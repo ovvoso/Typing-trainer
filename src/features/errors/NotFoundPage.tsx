@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import { hrefFor, navigate } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
 import { Mascot } from "../mascot/Mascot";
+import { useT } from "../../shared/i18n";
 
 function Keycap({ children }: { children: string }) {
   return (
@@ -16,13 +17,16 @@ function Keycap({ children }: { children: string }) {
  * racine. Le « 0 » de 404, c'est Clac.
  */
 export function NotFoundPage() {
+  const t = useT();
   return (
     <section
       aria-labelledby="not-found-title"
       className="flex flex-col items-center gap-6 py-6 text-center"
     >
       <p className="flex items-end gap-2 sm:gap-3">
-        <span className="sr-only">Erreur 404</span>
+        <span className="sr-only">
+          {t({ fr: "Erreur 404", en: "Error 404" })}
+        </span>
         <span aria-hidden="true" className="contents">
           <Keycap>4</Keycap>
           <Mascot mood="think" size={104} className="-mb-1" />
@@ -33,11 +37,13 @@ export function NotFoundPage() {
         id="not-found-title"
         className="text-3xl font-black text-text sm:text-4xl"
       >
-        Cette page s'est envolée
+        {t({ fr: "Cette page s'est envolée", en: "This page has flown away" })}
       </h1>
       <p className="max-w-md text-lg text-subtle">
-        Clac a cherché partout, même sous les touches du clavier, mais cette
-        adresse ne mène à aucune page.
+        {t({
+          fr: "Clac a cherché partout, même sous les touches du clavier, mais cette adresse ne mène à aucune page.",
+          en: "Clac looked everywhere, even under the keyboard keys, but this address leads to no page.",
+        })}
       </p>
       <Button
         size="lg"
@@ -46,7 +52,7 @@ export function NotFoundPage() {
           navigate(`/${hrefFor("lessons")}`, true);
         }}
       >
-        Retour aux leçons
+        {t({ fr: "Retour aux leçons", en: "Back to lessons" })}
       </Button>
     </section>
   );

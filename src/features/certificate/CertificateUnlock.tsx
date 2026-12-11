@@ -12,6 +12,7 @@ import { PromoForm } from "../pro/PromoForm";
 import type { PaymentView } from "../pro/usePaymentConfig";
 import type { ProView } from "../pro/usePro";
 import type { Certificate } from "./certificate";
+import { useLocale, useT, type Text } from "../../shared/i18n";
 
 const LINK_BUTTON =
   "press flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl px-6 text-base font-extrabold tracking-wide uppercase";
@@ -33,11 +34,13 @@ export function CertificateUnlock({
   payment: PaymentView;
   onUnlocked: () => void;
 }) {
+  const t = useT();
+  const locale = useLocale();
   const [checkout, setCheckout] = useState(false);
   const [currency] = useState(() => countryOf(loadCountry()).currency);
-  const price = formatPrice(PRICES[currency].certificate, currency);
+  const price = formatPrice(PRICES[currency].certificate, currency, locale);
   const open = payment.status === "ready" && canPay(payment.value);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Text | null>(null);
   const [working, setWorking] = useState(false);
   const [now] = useState(Date.now);
 
@@ -59,38 +62,52 @@ export function CertificateUnlock({
   if (account.status === "disabled") {
     body = (
       <p className="text-base text-subtle">
-        Le téléchargement du certificat demande un compte frappe, pas encore
-        disponible dans cette version.
+        {t({
+          fr: "Le téléchargement du certificat demande un compte frappe, pas encore disponible dans cette version.",
+          en: "Downloading the certificate needs a frappe account, not available in this version yet.",
+        })}
       </p>
     );
   } else if (account.status !== "signedIn") {
     body = (
       <>
         <p className="text-base text-subtle">
-          Connecte-toi pour débloquer ton certificat. Il reste enregistré sur
-          cet appareil : tu le retrouveras dans « Test certifié ».
+          {t({
+            fr: "Connecte-toi pour débloquer ton certificat. Il reste enregistré sur cet appareil : tu le retrouveras dans « Test certifié ».",
+            en: "Sign in to unlock your certificate. It stays saved on this device: you will find it under “Certified test”.",
+          })}
         </p>
         <a
           href={hrefFor("profile")}
           className={`${LINK_BUTTON} bg-accent text-on-accent [--press:color-mix(in_oklab,var(--color-accent),black_30%)]`}
         >
           <LogIn size={20} aria-hidden="true" />
-          Se connecter
+          {t({ fr: "Se connecter", en: "Sign in" })}
         </a>
       </>
     );
   } else if (view.status === "loading") {
-    body = <p className="text-base text-subtle">Vérification de ton accès…</p>;
+    body = (
+      <p className="text-base text-subtle">
+        {t({ fr: "Vérification de ton accès…", en: "Checking your access…" })}
+      </p>
+    );
   } else if (view.status === "unavailable") {
     body = (
       <p className="text-base text-subtle">
-        Le déblocage des certificats n'est pas encore activé sur le serveur.
+        {t({
+          fr: "Le déblocage des certificats n'est pas encore activé sur le serveur.",
+          en: "Certificate unlocking is not enabled on the server yet.",
+        })}
       </p>
     );
   } else if (view.status === "error") {
     body = (
       <p role="alert" className="text-base font-semibold text-error">
-        Impossible de vérifier ton accès. Vérifie ta connexion et réessaie.
+        {t({
+          fr: "Impossible de vérifier ton accès. Vérifie ta connexion et réessaie.",
+          en: "Could not check your access. Check your connection and try again.",
+        })}
       </p>
     );
   } else if (view.status === "ready" && isProActive(view.value, now)) {
@@ -102,7 +119,7 @@ export function CertificateUnlock({
         onClick={() => void unlockWithPro()}
         icon={<Crown size={20} aria-hidden="true" />}
       >
-        Débloquer avec Pro
+        {t({ fr: "Débloquer avec Pro", en: "Unlock with Pro" })}
       </Button>
     );
   } else if (checkout) {
@@ -120,9 +137,15 @@ export function CertificateUnlock({
     body = (
       <>
         <p className="text-base text-subtle">
-          Télécharge, partage et imprime ton certificat pour{" "}
-          <strong className="text-text">{price}</strong>, ou débloque tous tes
-          certificats avec frappe Pro.
+          {t({
+            fr: "Télécharge, partage et imprime ton certificat pour",
+            en: "Download, share and print your certificate for",
+          })}{" "}
+          <strong className="text-text">{price}</strong>
+          {t({
+            fr: ", ou débloque tous tes certificats avec frappe Pro.",
+            en: ", or unlock all your certificates with frappe Pro.",
+          })}
         </p>
         <Button
           size="lg"
@@ -132,14 +155,16 @@ export function CertificateUnlock({
             setCheckout(true);
           }}
         >
-          {open ? `Payer ${price}` : `Payer ${price} (bientôt)`}
+          {open
+            ? t({ fr: `Payer ${price}`, en: `Pay ${price}` })
+            : t({ fr: `Payer ${price} (bientôt)`, en: `Pay ${price} (soon)` })}
         </Button>
         <a
           href={hrefFor("pro")}
           className={`${LINK_BUTTON} border-2 border-border bg-surface text-text`}
         >
           <Crown size={20} aria-hidden="true" />
-          Découvrir frappe Pro
+          {t({ fr: "Découvrir frappe Pro", en: "Discover frappe Pro" })}
         </a>
         <PromoForm
           certificate={certificate}
@@ -161,12 +186,12 @@ export function CertificateUnlock({
         className="flex items-center gap-2 text-xl font-black text-text"
       >
         <Lock size={22} aria-hidden="true" className="text-accent-ink" />
-        Débloque ton certificat
+        {t({ fr: "Débloque ton certificat", en: "Unlock your certificate" })}
       </h2>
       {body}
       {error && (
         <p role="alert" className="text-sm font-semibold text-error">
-          {error}
+          {t(error)}
         </p>
       )}
     </section>

@@ -6,6 +6,7 @@ import { isRecord } from "../../shared/storage";
  * au serveur de les changer (code promo, paiement confirmé).
  */
 import { isProActive, parseTime, type ProStatus } from "./access";
+import type { Text } from "../../shared/i18n";
 
 export {
   isCertificateUnlocked,
@@ -72,8 +73,8 @@ export type OfferId = "monthly" | "yearly" | "certificate";
 
 export interface Offer {
   id: OfferId;
-  name: string;
-  period: string;
+  name: Text;
+  period: Text;
 }
 
 export const OFFER_IDS: readonly OfferId[] = [
@@ -83,12 +84,20 @@ export const OFFER_IDS: readonly OfferId[] = [
 ];
 
 export const OFFERS: Readonly<Record<OfferId, Offer>> = {
-  monthly: { id: "monthly", name: "Pro mensuel", period: "par mois" },
-  yearly: { id: "yearly", name: "Pro annuel", period: "par an" },
+  monthly: {
+    id: "monthly",
+    name: { fr: "Pro mensuel", en: "Monthly Pro" },
+    period: { fr: "par mois", en: "per month" },
+  },
+  yearly: {
+    id: "yearly",
+    name: { fr: "Pro annuel", en: "Yearly Pro" },
+    period: { fr: "par an", en: "per year" },
+  },
   certificate: {
     id: "certificate",
-    name: "Un certificat",
-    period: "à l'unité",
+    name: { fr: "Un certificat", en: "One certificate" },
+    period: { fr: "à l'unité", en: "one-off" },
   },
 };
 
@@ -118,8 +127,8 @@ export function offerAction(
 }
 
 /** Nom de l'offre en cours, pour « Pro annuel actif jusqu'au… ». */
-export function planName(plan: ProStatus["plan"]): string {
-  if (plan === "monthly") return "Pro mensuel";
-  if (plan === "yearly") return "Pro annuel";
-  return "frappe Pro";
+export function planName(plan: ProStatus["plan"]): Text {
+  if (plan === "monthly") return OFFERS.monthly.name;
+  if (plan === "yearly") return OFFERS.yearly.name;
+  return { fr: "frappe Pro", en: "frappe Pro" };
 }

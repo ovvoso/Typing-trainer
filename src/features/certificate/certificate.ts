@@ -5,6 +5,7 @@ import {
   isRecord,
 } from "../../shared/storage";
 import { LAYOUTS, type LayoutId } from "../keyboard/layout";
+import type { Text } from "../../shared/i18n";
 
 /**
  * Test de vitesse certifié : une minute sur un texte suivi (dictées, fables,
@@ -15,14 +16,27 @@ import { LAYOUTS, type LayoutId } from "../keyboard/layout";
 /** Durée du test, en secondes. */
 export const TEST_SECONDS = 60;
 /** Durée en toutes lettres, pour le certificat (« une minute »). */
-export function durationLabel(seconds: number): string {
-  if (seconds % 60 !== 0) return `${String(seconds)} secondes`;
+export function durationLabel(seconds: number): Text {
+  if (seconds % 60 !== 0) {
+    return {
+      fr: `${String(seconds)} secondes`,
+      en: `${String(seconds)} seconds`,
+    };
+  }
   const minutes = seconds / 60;
-  return minutes === 1 ? "une minute" : `${String(minutes)} minutes`;
+  return minutes === 1
+    ? { fr: "une minute", en: "one minute" }
+    : { fr: `${String(minutes)} minutes`, en: `${String(minutes)} minutes` };
 }
 
 /** Précision minimale pour obtenir le certificat. */
 export const MIN_ACCURACY = 90;
+
+const BEGINNER = {
+  id: "beginner",
+  minWpm: 0,
+  name: { fr: "Débutant", en: "Beginner" },
+} as const;
 
 export type CertificateLevel =
   "beginner" | "intermediate" | "confirmed" | "advanced" | "expert";
@@ -31,16 +45,18 @@ export type CertificateLevel =
 export const LEVELS: readonly {
   id: CertificateLevel;
   minWpm: number;
-  name: string;
+  name: Text;
 }[] = [
-  { id: "expert", minWpm: 70, name: "Expert" },
-  { id: "advanced", minWpm: 50, name: "Avancé" },
-  { id: "confirmed", minWpm: 35, name: "Confirmé" },
-  { id: "intermediate", minWpm: 20, name: "Intermédiaire" },
-  { id: "beginner", minWpm: 0, name: "Débutant" },
+  { id: "expert", minWpm: 70, name: { fr: "Expert", en: "Expert" } },
+  { id: "advanced", minWpm: 50, name: { fr: "Avancé", en: "Advanced" } },
+  { id: "confirmed", minWpm: 35, name: { fr: "Confirmé", en: "Proficient" } },
+  {
+    id: "intermediate",
+    minWpm: 20,
+    name: { fr: "Intermédiaire", en: "Intermediate" },
+  },
+  BEGINNER,
 ];
-
-const BEGINNER = { id: "beginner", minWpm: 0, name: "Débutant" } as const;
 
 export function levelOf(wpm: number): (typeof LEVELS)[number] {
   return LEVELS.find((level) => wpm >= level.minWpm) ?? BEGINNER;

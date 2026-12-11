@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Check } from "lucide-react";
 import { Button } from "../../shared/ui/Button";
+import { useT, type Text } from "../../shared/i18n";
 import { passwordProblem, type AuthResult } from "./auth";
 import { PasswordInput } from "./PasswordInput";
 
@@ -22,16 +23,20 @@ export function NewPasswordForm({
   onCancel,
   id,
 }: Props) {
+  const t = useT();
   const [current, setCurrent] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Text | null>(null);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (askCurrent && current === "") {
-      setError("Entre ton mot de passe actuel.");
+      setError({
+        fr: "Entre ton mot de passe actuel.",
+        en: "Enter your current password.",
+      });
       return;
     }
     const problem = passwordProblem(password);
@@ -40,7 +45,10 @@ export function NewPasswordForm({
       return;
     }
     if (password !== confirm) {
-      setError("Les deux mots de passe ne sont pas identiques.");
+      setError({
+        fr: "Les deux mots de passe ne sont pas identiques.",
+        en: "The two passwords do not match.",
+      });
       return;
     }
     setBusy(true);
@@ -62,7 +70,7 @@ export function NewPasswordForm({
       {askCurrent && (
         <PasswordInput
           id={`${id}-current`}
-          label="Mot de passe actuel"
+          label={t({ fr: "Mot de passe actuel", en: "Current password" })}
           value={current}
           onChange={setCurrent}
           autoComplete="current-password"
@@ -70,22 +78,28 @@ export function NewPasswordForm({
       )}
       <PasswordInput
         id={`${id}-new`}
-        label="Nouveau mot de passe"
+        label={t({ fr: "Nouveau mot de passe", en: "New password" })}
         value={password}
         onChange={setPassword}
         autoComplete="new-password"
-        hint="8 caractères au moins, avec des lettres et des chiffres."
+        hint={t({
+          fr: "8 caractères au moins, avec des lettres et des chiffres.",
+          en: "At least 8 characters, with letters and digits.",
+        })}
       />
       <PasswordInput
         id={`${id}-confirm`}
-        label="Confirme le nouveau mot de passe"
+        label={t({
+          fr: "Confirme le nouveau mot de passe",
+          en: "Confirm the new password",
+        })}
         value={confirm}
         onChange={setConfirm}
         autoComplete="new-password"
       />
       {error && (
         <p role="alert" className="text-sm font-semibold text-error">
-          {error}
+          {t(error)}
         </p>
       )}
       <div className="flex flex-wrap gap-3">
@@ -94,11 +108,13 @@ export function NewPasswordForm({
           disabled={busy}
           icon={<Check size={18} aria-hidden="true" />}
         >
-          {busy ? "Enregistrement…" : "Enregistrer"}
+          {busy
+            ? t({ fr: "Enregistrement…", en: "Saving…" })
+            : t({ fr: "Enregistrer", en: "Save" })}
         </Button>
         {onCancel && (
           <Button variant="ghost" disabled={busy} onClick={onCancel}>
-            Annuler
+            {t({ fr: "Annuler", en: "Cancel" })}
           </Button>
         )}
       </div>

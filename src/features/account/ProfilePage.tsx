@@ -37,6 +37,7 @@ import {
   saveName,
   signOutEverywhere,
 } from "./profile";
+import { useT, type Text } from "../../shared/i18n";
 import { AUTH_TEXTS, type AuthMode } from "./auth";
 import { AuthForm } from "./AuthForm";
 import { NewPasswordForm } from "./NewPasswordForm";
@@ -59,13 +60,18 @@ const INPUT =
   "min-h-12 rounded-2xl border-2 border-border bg-bg px-4 text-lg font-bold text-text outline-none placeholder:text-subtle focus:border-accent";
 
 /** Message d'erreur lisible pour une action du profil. */
-function explain(error: unknown): string {
-  if (!navigator.onLine) return "Pas de connexion internet.";
+function explain(error: unknown): Text {
+  if (!navigator.onLine) {
+    return { fr: "Pas de connexion internet.", en: "No internet connection." };
+  }
   const message = error instanceof Error ? error.message : "";
   if (/payload too large|exceeded the maximum/i.test(message)) {
-    return "Image trop lourde.";
+    return { fr: "Image trop lourde.", en: "Image too large." };
   }
-  return "Une erreur est survenue. Réessaie.";
+  return {
+    fr: "Une erreur est survenue. Réessaie.",
+    en: "Something went wrong. Try again.",
+  };
 }
 
 /** Page Profil : connexion, ou photo, nom, chiffres clés et sécurité du compte. */
@@ -101,6 +107,7 @@ export function ProfilePage({
 
 /** Hors connexion : créer son profil, se connecter ou retrouver l'accès. */
 function SignedOutProfile({ account }: { account: Account }) {
+  const t = useT();
   const { state } = account;
   const [mode, setMode] = useState<AuthMode>("signup");
   const texts = AUTH_TEXTS[mode];
@@ -115,13 +122,20 @@ function SignedOutProfile({ account }: { account: Account }) {
         )}
       </span>
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-black text-text">{texts.title}</h1>
-        <p className="text-base text-subtle">{texts.intro}</p>
+        <h1 className="text-3xl font-black text-text">{t(texts.title)}</h1>
+        <p className="text-base text-subtle">{t(texts.intro)}</p>
       </div>
       {state.status === "disabled" ? (
-        <p className="font-bold text-subtle">Les comptes arrivent bientôt.</p>
+        <p className="font-bold text-subtle">
+          {t({
+            fr: "Les comptes arrivent bientôt.",
+            en: "Accounts are coming soon.",
+          })}
+        </p>
       ) : state.status === "loading" ? (
-        <p className="font-bold text-subtle">Connexion…</p>
+        <p className="font-bold text-subtle">
+          {t({ fr: "Connexion…", en: "Signing in…" })}
+        </p>
       ) : (
         <div className="flex w-full flex-col gap-5 text-left">
           {state.status === "signedOut" && state.error && (
@@ -129,7 +143,7 @@ function SignedOutProfile({ account }: { account: Account }) {
               role="alert"
               className="rounded-2xl border-2 border-error/50 bg-error/10 p-3 text-sm font-semibold text-error"
             >
-              {state.error}
+              {t(state.error)}
             </p>
           )}
           <AuthForm
@@ -163,11 +177,12 @@ function SignedInProfile({
   xp: number;
   pro: boolean;
 }) {
+  const t = useT();
   const stats = Object.values(progress);
   const stars = stats.reduce((sum, s) => sum + s.stars, 0);
   const passed = stats.filter((s) => s.passed).length;
   const best = Math.max(bestWpm(history), ...stats.map((s) => s.bestWpm));
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Text | null>(null);
 
   return (
     <div className="flex flex-col gap-8">
@@ -179,7 +194,10 @@ function SignedInProfile({
           <div className="flex items-center gap-3">
             <KeyRound size={28} aria-hidden="true" className="text-accent" />
             <h1 id="recovery-title" className="text-2xl font-black text-text">
-              Choisis ton nouveau mot de passe
+              {t({
+                fr: "Choisis ton nouveau mot de passe",
+                en: "Choose your new password",
+              })}
             </h1>
           </div>
           <NewPasswordForm
@@ -187,7 +205,10 @@ function SignedInProfile({
             askCurrent={false}
             onSubmit={account.changePassword}
             onDone={() => {
-              setNotice("Mot de passe enregistré.");
+              setNotice({
+                fr: "Mot de passe enregistré.",
+                en: "Password saved.",
+              });
             }}
             onCancel={account.cancelRecovery}
           />
@@ -198,7 +219,7 @@ function SignedInProfile({
           role="status"
           className="rounded-2xl border-2 border-success/50 bg-success/10 p-3 font-bold text-success"
         >
-          {notice}
+          {t(notice)}
         </p>
       )}
 
@@ -210,22 +231,26 @@ function SignedInProfile({
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
-          label="étoiles"
+          label={t({ fr: "étoiles", en: "stars" })}
           value={stars}
           icon={<Star size={28} className="fill-accent text-accent" />}
         />
         <Stat
-          label="leçons validées"
+          label={t({ fr: "leçons validées", en: "lessons passed" })}
           value={passed}
           icon={<GraduationCap size={28} className="text-success" />}
         />
         <Stat
-          label={streak > 1 ? "jours de série" : "jour de série"}
+          label={
+            streak > 1
+              ? t({ fr: "jours de série", en: "day streak" })
+              : t({ fr: "jour de série", en: "day streak" })
+          }
           value={streak}
           icon={<Flame size={28} className="fill-streak text-streak" />}
         />
         <Stat
-          label="record (mpm)"
+          label={t({ fr: "record (mpm)", en: "best (wpm)" })}
           value={best}
           icon={<Gauge size={28} className="text-info" />}
         />
@@ -233,7 +258,7 @@ function SignedInProfile({
 
       <BadgesPreview />
 
-      <List label="Connexion">
+      <List label={t({ fr: "Connexion", en: "Sign-in" })}>
         <PasswordRow onSubmit={account.changePassword} />
         <ListRow
           icon={
@@ -241,18 +266,21 @@ function SignedInProfile({
               <LogOut size={22} />
             </IconTile>
           }
-          title="Se déconnecter"
-          detail="Tes progrès restent sur cet appareil."
+          title={t({ fr: "Se déconnecter", en: "Sign out" })}
+          detail={t({
+            fr: "Tes progrès restent sur cet appareil.",
+            en: "Your progress stays on this device.",
+          })}
           control={
             <Button variant="secondary" onClick={onSignOut}>
-              Déconnexion
+              {t({ fr: "Déconnexion", en: "Sign out" })}
             </Button>
           }
         />
         <SignOutEverywhereRow />
       </List>
 
-      <List label="Zone sensible">
+      <List label={t({ fr: "Zone sensible", en: "Danger zone" })}>
         <DeleteAccountRow userId={state.userId} />
       </List>
     </div>
@@ -261,11 +289,12 @@ function SignedInProfile({
 
 /** Photo (modifiable), nom (modifiable), e-mail et état de la synchro. */
 function ProfileHeader({ state, pro }: { state: SignedIn; pro: boolean }) {
+  const t = useT();
   const fileInput = useRef<HTMLInputElement>(null);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(state.name);
   const [busy, setBusy] = useState<"photo" | "name" | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Text | null>(null);
 
   const run = async (kind: "photo" | "name", action: () => Promise<void>) => {
     setBusy(kind);
@@ -286,7 +315,10 @@ function ProfileHeader({ state, pro }: { state: SignedIn; pro: boolean }) {
     e.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setError("Choisis une image (JPEG, PNG, WebP…).");
+      setError({
+        fr: "Choisis une image (JPEG, PNG, WebP…).",
+        en: "Choose an image (JPEG, PNG, WebP…).",
+      });
       return;
     }
     await run("photo", async () => {
@@ -298,7 +330,10 @@ function ProfileHeader({ state, pro }: { state: SignedIn; pro: boolean }) {
     e.preventDefault();
     const clean = cleanName(name);
     if (clean === "") {
-      setError("Le nom ne peut pas être vide.");
+      setError({
+        fr: "Le nom ne peut pas être vide.",
+        en: "The name cannot be empty.",
+      });
       return;
     }
     if (await run("name", () => saveName(clean))) setEditing(false);
@@ -319,8 +354,11 @@ function ProfileHeader({ state, pro }: { state: SignedIn; pro: boolean }) {
           type="button"
           onClick={() => fileInput.current?.click()}
           disabled={busy !== null}
-          aria-label="Changer la photo de profil"
-          title="Changer la photo"
+          aria-label={t({
+            fr: "Changer la photo de profil",
+            en: "Change profile photo",
+          })}
+          title={t({ fr: "Changer la photo", en: "Change photo" })}
           className="press absolute right-0 bottom-0 flex size-10 items-center justify-center rounded-full bg-info text-white [--press:color-mix(in_oklab,var(--color-info),black_30%)] disabled:opacity-60"
         >
           <Camera size={20} aria-hidden="true" />
@@ -347,7 +385,7 @@ function ProfileHeader({ state, pro }: { state: SignedIn; pro: boolean }) {
             className="flex flex-wrap items-center justify-center gap-2 sm:justify-start"
           >
             <label htmlFor="profile-name" className="sr-only">
-              Nom affiché
+              {t({ fr: "Nom affiché", en: "Display name" })}
             </label>
             <input
               id="profile-name"
@@ -363,12 +401,12 @@ function ProfileHeader({ state, pro }: { state: SignedIn; pro: boolean }) {
             <Button
               type="submit"
               disabled={busy !== null}
-              aria-label="Enregistrer le nom"
+              aria-label={t({ fr: "Enregistrer le nom", en: "Save name" })}
               icon={<Check size={20} aria-hidden="true" />}
             />
             <Button
               variant="ghost"
-              aria-label="Annuler"
+              aria-label={t({ fr: "Annuler", en: "Cancel" })}
               onClick={() => {
                 setName(state.name);
                 setEditing(false);
@@ -394,8 +432,8 @@ function ProfileHeader({ state, pro }: { state: SignedIn; pro: boolean }) {
             <Button
               variant="ghost"
               className="!px-2"
-              aria-label="Modifier le nom"
-              title="Modifier le nom"
+              aria-label={t({ fr: "Modifier le nom", en: "Edit name" })}
+              title={t({ fr: "Modifier le nom", en: "Edit name" })}
               onClick={() => {
                 setName(state.name);
                 setEditing(true);
@@ -414,7 +452,10 @@ function ProfileHeader({ state, pro }: { state: SignedIn; pro: boolean }) {
             }}
             className="self-center text-sm font-bold text-info-ink underline-offset-4 hover:underline sm:self-start"
           >
-            Choisis le nom ou le pseudo qu'on verra sur frappe
+            {t({
+              fr: "Choisis le nom ou le pseudo qu'on verra sur frappe",
+              en: "Choose the name or nickname people will see on frappe",
+            })}
           </button>
         )}
         <span className="text-sm text-subtle">
@@ -429,12 +470,12 @@ function ProfileHeader({ state, pro }: { state: SignedIn; pro: boolean }) {
             }}
             className="self-center text-sm font-bold text-subtle underline-offset-4 hover:text-text hover:underline sm:self-start"
           >
-            Retirer la photo
+            {t({ fr: "Retirer la photo", en: "Remove photo" })}
           </button>
         )}
         {error && (
           <p role="alert" className="text-sm font-semibold text-error">
-            {error}
+            {t(error)}
           </p>
         )}
       </div>
@@ -444,6 +485,7 @@ function ProfileHeader({ state, pro }: { state: SignedIn; pro: boolean }) {
 
 /** Changer de mot de passe (l'actuel est demandé). */
 function PasswordRow({ onSubmit }: { onSubmit: Account["changePassword"] }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
   return (
@@ -453,14 +495,17 @@ function PasswordRow({ onSubmit }: { onSubmit: Account["changePassword"] }) {
           <KeyRound size={22} />
         </IconTile>
       }
-      title="Mot de passe"
+      title={t({ fr: "Mot de passe", en: "Password" })}
       detail={
         done ? (
           <span role="status" className="font-bold text-success">
-            Mot de passe modifié.
+            {t({ fr: "Mot de passe modifié.", en: "Password changed." })}
           </span>
         ) : (
-          "Pas encore de mot de passe ? Déconnecte-toi, puis « Mot de passe oublié »."
+          t({
+            fr: "Pas encore de mot de passe ? Déconnecte-toi, puis « Mot de passe oublié ».",
+            en: "No password yet? Sign out, then use “Forgot password”.",
+          })
         )
       }
       control={
@@ -472,7 +517,7 @@ function PasswordRow({ onSubmit }: { onSubmit: Account["changePassword"] }) {
               setDone(false);
             }}
           >
-            Modifier
+            {t({ fr: "Modifier", en: "Change" })}
           </Button>
         )
       }
@@ -496,8 +541,9 @@ function PasswordRow({ onSubmit }: { onSubmit: Account["changePassword"] }) {
 }
 
 function SignOutEverywhereRow() {
+  const t = useT();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Text | null>(null);
   return (
     <ListRow
       icon={
@@ -505,11 +551,16 @@ function SignOutEverywhereRow() {
           <MonitorSmartphone size={22} />
         </IconTile>
       }
-      title="Déconnecter tous les appareils"
-      detail={
-        error ??
-        "Utile si tu t'es connecté sur un appareil qui n'est pas à toi."
-      }
+      title={t({
+        fr: "Déconnecter tous les appareils",
+        en: "Sign out of all devices",
+      })}
+      detail={t(
+        error ?? {
+          fr: "Utile si tu t'es connecté sur un appareil qui n'est pas à toi.",
+          en: "Useful if you signed in on a device that is not yours.",
+        },
+      )}
       control={
         <Button
           variant="secondary"
@@ -523,7 +574,7 @@ function SignOutEverywhereRow() {
             });
           }}
         >
-          {busy ? "…" : "Partout"}
+          {busy ? "…" : t({ fr: "Partout", en: "Everywhere" })}
         </Button>
       }
     />
@@ -531,9 +582,10 @@ function SignOutEverywhereRow() {
 }
 
 function DeleteAccountRow({ userId }: { userId: string }) {
+  const t = useT();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Text | null>(null);
 
   return (
     <ListRow
@@ -542,8 +594,11 @@ function DeleteAccountRow({ userId }: { userId: string }) {
           <Trash2 size={22} />
         </IconTile>
       }
-      title="Supprimer mon compte"
-      detail="Efface ton profil et tes données en ligne, définitivement."
+      title={t({ fr: "Supprimer mon compte", en: "Delete my account" })}
+      detail={t({
+        fr: "Efface ton profil et tes données en ligne, définitivement.",
+        en: "Permanently erases your profile and your online data.",
+      })}
       control={
         !confirming && (
           <Button
@@ -552,7 +607,7 @@ function DeleteAccountRow({ userId }: { userId: string }) {
               setConfirming(true);
             }}
           >
-            Supprimer
+            {t({ fr: "Supprimer", en: "Delete" })}
           </Button>
         )
       }
@@ -560,13 +615,14 @@ function DeleteAccountRow({ userId }: { userId: string }) {
       {confirming && (
         <div className="flex flex-col gap-3 rounded-2xl border-2 border-error/50 bg-error/10 p-4">
           <p className="font-bold text-text">
-            Ton compte, ta photo et tes progrès en ligne seront supprimés. Cette
-            action est irréversible. Les progrès gardés sur cet appareil y
-            restent.
+            {t({
+              fr: "Ton compte, ta photo et tes progrès en ligne seront supprimés. Cette action est irréversible. Les progrès gardés sur cet appareil y restent.",
+              en: "Your account, photo and online progress will be deleted. This cannot be undone. Progress kept on this device stays here.",
+            })}
           </p>
           {error && (
             <p role="alert" className="text-sm font-semibold text-error">
-              {error}
+              {t(error)}
             </p>
           )}
           <div className="flex flex-wrap gap-3">
@@ -583,7 +639,9 @@ function DeleteAccountRow({ userId }: { userId: string }) {
                 });
               }}
             >
-              {busy ? "Suppression…" : "Supprimer définitivement"}
+              {busy
+                ? t({ fr: "Suppression…", en: "Deleting…" })
+                : t({ fr: "Supprimer définitivement", en: "Delete forever" })}
             </Button>
             <Button
               variant="ghost"
@@ -593,7 +651,7 @@ function DeleteAccountRow({ userId }: { userId: string }) {
                 setError(null);
               }}
             >
-              Annuler
+              {t({ fr: "Annuler", en: "Cancel" })}
             </Button>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   COUNTRIES,
+  countryName,
   countryOf,
   formatPrice,
   guessCountry,
@@ -26,6 +27,14 @@ describe("prix par pays", () => {
     expect(plain(formatPrice(2000, "XAF"))).toBe("2 000 FCFA");
     expect(plain(formatPrice(30000, "GNF"))).toBe("30 000 GNF");
     expect(plain(formatPrice(230, "EUR"))).toBe("2,30 €");
+  });
+
+  it("affiche prix et pays en anglais", () => {
+    expect(formatPrice(15000, "XOF", "en")).toBe("15,000 FCFA");
+    expect(formatPrice(230, "EUR", "en")).toBe("€2.30");
+    expect(countryName(countryOf("SN"))).toBe("Sénégal");
+    expect(countryName(countryOf("SN"), "en")).toBe("Senegal");
+    expect(countryName(countryOf("ZZ"), "en")).toBe("Other country (euro)");
   });
 
   it("calcule l'économie de l'offre annuelle", () => {

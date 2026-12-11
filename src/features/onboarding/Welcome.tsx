@@ -199,9 +199,11 @@ export function Welcome({ account, onStart }: Props) {
           <>
             <div className="flex flex-col gap-3">
               <h1 className="text-3xl font-black text-text">
-                {AUTH_TEXTS[mode].title}
+                {t(AUTH_TEXTS[mode].title)}
               </h1>
-              <p className="text-base text-subtle">{AUTH_TEXTS[mode].intro}</p>
+              <p className="text-base text-subtle">
+                {t(AUTH_TEXTS[mode].intro)}
+              </p>
             </div>
             <div className="w-full text-left">
               <AuthForm
