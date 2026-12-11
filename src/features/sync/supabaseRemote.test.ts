@@ -2,12 +2,14 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import { supabaseRemote } from "./supabaseRemote";
 
-/** Faux client : une table sans la colonne `rewards` (migration pas lancée). */
-function legacyClient() {
+/** Faux client : une table sans certaines colonnes (migrations pas lancées). */
+function legacyClient(absent: readonly string[] = ["rewards", "words"]) {
   const selects: string[] = [];
   const writes: Record<string, unknown>[] = [];
+  const has = (columns: string) =>
+    absent.some((column) => columns.split(", ").includes(column));
   const missing = (columns: string) =>
-    columns.includes("rewards")
+    has(columns)
       ? { data: null, error: { code: "42703", message: "column missing" } }
       : null;
   const client = {
@@ -33,11 +35,11 @@ function legacyClient() {
         };
       },
       update: (row: Record<string, unknown>) => {
-        const result =
-          "rewards" in row
-            ? { data: null, error: { code: "PGRST204", message: "no column" } }
-            : { data: [{ revision: 5 }], error: null };
-        if (!("rewards" in row)) writes.push(row);
+        const bad = absent.some((column) => column in row);
+        const result = bad
+          ? { data: null, error: { code: "PGRST204", message: "no column" } }
+          : { data: [{ revision: 5 }], error: null };
+        if (!bad) writes.push(row);
         return {
           eq: () => ({ eq: () => ({ select: () => Promise.resolve(result) }) }),
         };
@@ -60,14 +62,46 @@ describe("table Supabase sans la dernière colonne", () => {
       heatmap: null,
     });
     expect(row && "rewards" in row).toBe(false);
-    expect(selects).toHaveLength(2);
+    // Sans `words`, puis sans `rewards`.
+    expect(selects).toHaveLength(3);
     const ok = await remote.update(
-      { revision: 5, history: 1, lessons: 2, daily: 3, heatmap: 4, rewards: 5 },
+      {
+        revision: 5,
+        history: 1,
+        lessons: 2,
+        daily: 3,
+        heatmap: 4,
+        rewards: 5,
+        words: 6,
+      },
       4,
     );
     expect(ok).toBe(true);
     expect(writes).toEqual([
       { revision: 5, history: 1, lessons: 2, daily: 3, heatmap: 4 },
+    ]);
+  });
+
+  it("ne retire que la colonne manquante", async () => {
+    const { client, selects, writes } = legacyClient(["words"]);
+    const remote = supabaseRemote(client, "user");
+    await remote.fetch();
+    expect(selects[1]).toContain("rewards");
+    expect(selects[1]).not.toContain("words");
+    await remote.update(
+      {
+        revision: 5,
+        history: 1,
+        lessons: 2,
+        daily: 3,
+        heatmap: 4,
+        rewards: 5,
+        words: 6,
+      },
+      4,
+    );
+    expect(writes).toEqual([
+      { revision: 5, history: 1, lessons: 2, daily: 3, heatmap: 4, rewards: 5 },
     ]);
   });
 });

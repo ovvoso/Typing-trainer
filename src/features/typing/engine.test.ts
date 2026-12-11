@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createEngineState,
   engineReducer,
+  missedWords,
   selectStats,
   selectTimeLeft,
   type EngineAction,
@@ -202,5 +203,22 @@ describe("store du moteur", () => {
     unsubscribe();
     store.dispatch({ type: "type", key: "b", now: 10 });
     expect(calls).toBe(1);
+  });
+});
+
+describe("mots ratés", () => {
+  it("note les mots où une erreur a été faite, même corrigée", () => {
+    let state = createEngineState("words", 3, ["bonjour,", "le", "monde"]);
+    const type = (key: string) => {
+      state = engineReducer(state, { type: "type", key, now: 1 });
+    };
+    for (const key of "bonjoue") type(key);
+    state = engineReducer(state, { type: "backspace" });
+    for (const key of "r, le") type(key);
+    // Erreur sur l'espace : compte pour « le ».
+    type("x");
+    state = engineReducer(state, { type: "backspace" });
+    for (const key of " monde") type(key);
+    expect(missedWords(state)).toEqual(["bonjour", "le"]);
   });
 });

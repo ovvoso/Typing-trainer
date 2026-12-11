@@ -5,39 +5,15 @@ import { isRecord } from "../../shared/storage";
  * L'app ne s'accorde jamais rien elle-même : elle lit ses droits et demande
  * au serveur de les changer (code promo, paiement confirmé).
  */
-export interface ProStatus {
-  /** Fin de l'abonnement Pro (ms), ou `null` sans abonnement. */
-  proUntil: number | null;
-  /** Offre payée en cours ; `null` : Pro offert (code promo) ou aucun. */
-  plan: "monthly" | "yearly" | null;
-  /** Codes des certificats débloqués (téléchargeables). */
-  certificates: ReadonlySet<string>;
-}
+import { isProActive, parseTime, type ProStatus } from "./access";
 
-export const NO_PRO: ProStatus = {
-  proUntil: null,
-  plan: null,
-  certificates: new Set(),
-};
-
-export function isProActive(status: ProStatus, now: number): boolean {
-  return status.proUntil !== null && status.proUntil > now;
-}
-
-/** Le certificat peut être téléchargé, partagé et imprimé. */
-export function isCertificateUnlocked(
-  status: ProStatus,
-  code: string,
-): boolean {
-  return status.certificates.has(code);
-}
-
-/** Lit une date renvoyée par le serveur (ISO 8601), sinon `null`. */
-export function parseTime(value: unknown): number | null {
-  if (typeof value !== "string") return null;
-  const time = Date.parse(value);
-  return Number.isNaN(time) ? null : time;
-}
+export {
+  isCertificateUnlocked,
+  isProActive,
+  NO_PRO,
+  parseTime,
+  type ProStatus,
+} from "./access";
 
 /** Résultat d'un code promo (voir `redeem_promo` côté serveur). */
 export type RedeemResult =

@@ -6,6 +6,8 @@ import { ProgressBar } from "../../shared/ui/ProgressBar";
 import type { Heatmap } from "../keyboard/heatmap";
 import { Mascot } from "../mascot/Mascot";
 import { recordPlay, type Earned } from "../session/recordPlay";
+import { userData } from "../sync/userData";
+import { missedWords } from "../typing/engine";
 import {
   accentsPreference,
   langPreference,
@@ -18,11 +20,21 @@ import {
   type EngineConfig,
   type EngineState,
 } from "../typing/useTypingEngine";
-import { findWeakKeys, reviewText, type WeakKey } from "./review";
-import { ReviewComplete } from "./ReviewComplete";
+import { markMastered, wordsToReview } from "./missedWords";
+import { ProTeaser } from "./ProTeaser";
+import {
+  findWeakKeys,
+  reviewText,
+  TARGETED_WORDS,
+  targetedText,
+  type WeakKey,
+} from "./review";
+import { ReviewComplete, type WordsReport } from "./ReviewComplete";
 
 interface Props {
   heatmap: Heatmap;
+  /** Abonné frappe Pro : révision ciblée sur les mots ratés. */
+  pro: boolean;
   onType: (correct: boolean) => void;
   /** Une partie vient d'être enregistrée (rafraîchit l'objectif du jour). */
   onPlayed: (now: number) => void;
@@ -33,16 +45,32 @@ interface Plan {
   /** Numéro de la séance depuis l'ouverture de la page (0 : la première). */
   round: number;
   weak: WeakKey[];
+  /** Mots ratés travaillés (séance ciblée Pro), sinon vide. */
+  missed: string[];
+  /** Mots ratés en attente (pour l'invitation à Pro). */
+  waiting: number;
   words: string[];
 }
 
-function makePlan(heatmap: Heatmap, round: number): Plan {
+function makePlan(heatmap: Heatmap, round: number, pro: boolean): Plan {
   const weak = findWeakKeys(heatmap);
   const pool = wordPool(
     langPreference.load(),
     accentsPreference.load() === "true",
   );
-  return { round, weak, words: reviewText(weak, pool) };
+  const toReview = wordsToReview(userData.get().words, TARGETED_WORDS);
+  const waiting = toReview.length;
+  if (pro && waiting > 0) {
+    const missed = toReview.map((w) => w.word);
+    return {
+      round,
+      weak,
+      missed,
+      waiting,
+      words: targetedText(missed, weak, pool),
+    };
+  }
+  return { round, weak, missed: [], waiting, words: reviewText(weak, pool) };
 }
 
 function keyLabel(key: string): string {
@@ -54,7 +82,14 @@ const close = () => {
 };
 
 /** Rien à réviser : pas assez de frappes, ou plus aucune touche fragile. */
-function NothingToReview({ afterSession }: { afterSession: boolean }) {
+function NothingToReview({
+  afterSession,
+  waiting,
+}: {
+  afterSession: boolean;
+  /** Mots ratés en attente (sans Pro). */
+  waiting: number;
+}) {
   return (
     <section className="flex flex-col items-center gap-6 text-center">
       <Mascot mood={afterSession ? "cheer" : "think"} size={128} />
@@ -68,6 +103,7 @@ function NothingToReview({ afterSession }: { afterSession: boolean }) {
             : "Je n'ai pas repéré de touche fragile. Joue quelques leçons : je te proposerai une révision dès qu'une touche te pose problème."}
         </p>
       </div>
+      <ProTeaser count={waiting} />
       <Button
         size="lg"
         onClick={close}
@@ -81,19 +117,22 @@ function NothingToReview({ afterSession }: { afterSession: boolean }) {
 }
 
 /** Révision intelligente : une séance sur les touches fragiles, puis le bilan. */
-export function ReviewPage({ heatmap, onType, onPlayed }: Props) {
-  const [plan, setPlan] = useState(() => makePlan(heatmap, 0));
+export function ReviewPage({ heatmap, pro, onType, onPlayed }: Props) {
+  const [plan, setPlan] = useState(() => makePlan(heatmap, 0, pro));
   const again = () => {
-    setPlan(makePlan(heatmap, plan.round + 1));
+    setPlan(makePlan(heatmap, plan.round + 1, pro));
   };
 
-  if (plan.weak.length === 0) {
-    return <NothingToReview afterSession={plan.round > 0} />;
+  if (plan.words.length === 0) {
+    return (
+      <NothingToReview afterSession={plan.round > 0} waiting={plan.waiting} />
+    );
   }
   return (
     <ReviewSession
       key={plan.round}
       plan={plan}
+      pro={pro}
       heatmap={heatmap}
       onType={onType}
       onPlayed={onPlayed}
@@ -111,10 +150,13 @@ interface Finished {
   goalStreak: number | null;
   earned: Earned;
   durationMs: number;
+  /** Séance ciblée : mots réussis et mots encore ratés. */
+  words: WordsReport | null;
 }
 
 function ReviewSession({
   plan,
+  pro,
   heatmap,
   onType,
   onPlayed,
@@ -148,7 +190,21 @@ function ReviewSession({
       undefined,
       () => ({}),
     );
+    // Séance ciblée : un mot tapé sans faute sort de la liste.
+    let words: WordsReport | null = null;
+    if (plan.missed.length > 0) {
+      const stillMissed = new Set(missedWords(state));
+      const mastered = plan.missed.filter((w) => !stillMissed.has(w));
+      userData.set({
+        words: markMastered(userData.get().words, mastered, now),
+      });
+      words = {
+        mastered,
+        missed: plan.missed.filter((w) => stillMissed.has(w)),
+      };
+    }
     setFinished({
+      words,
       goalStreak,
       earned: { rewards, badges },
       durationMs:
@@ -191,6 +247,8 @@ function ReviewSession({
         durationMs={finished.durationMs}
         goalStreak={finished.goalStreak}
         earned={finished.earned}
+        words={finished.words}
+        waiting={pro ? 0 : plan.waiting}
         onAgain={onAgain}
         onClose={close}
       />
@@ -218,12 +276,21 @@ function ReviewSession({
           </div>
         }
         note={
-          <span className="flex flex-wrap items-center justify-center gap-2 font-bold">
-            Révision des touches
-            {plan.weak.map((k) => (
-              <Kbd key={k.key}>{keyLabel(k.key)}</Kbd>
-            ))}
-          </span>
+          plan.missed.length > 0 ? (
+            <span className="flex flex-wrap items-center justify-center gap-2 font-bold">
+              Révision ciblée : {plan.missed.length} mot
+              {plan.missed.length > 1 ? "s" : ""} raté
+              {plan.missed.length > 1 ? "s" : ""}
+              {plan.weak.length > 0 && " et tes touches fragiles"}
+            </span>
+          ) : (
+            <span className="flex flex-wrap items-center justify-center gap-2 font-bold">
+              Révision des touches
+              {plan.weak.map((k) => (
+                <Kbd key={k.key}>{keyLabel(k.key)}</Kbd>
+              ))}
+            </span>
+          )
         }
         status={status}
         live={`${stats.wpm} mpm`}

@@ -33,7 +33,7 @@ import { isUnlocked } from "../features/lessons/progress";
 import { userData, useUserData } from "../features/sync/userData";
 import { useSync } from "../features/sync/useSync";
 import { useLeagueXp } from "../features/leagues/useLeagueXp";
-import { isProActive } from "../features/pro/pro";
+import { isProActive } from "../features/pro/access";
 import { usePro } from "../features/pro/usePro";
 import { useReminders } from "../features/reminders/useReminders";
 import { welcomedPreference } from "../features/onboarding/welcomed";
@@ -300,6 +300,7 @@ export default function App() {
                     progress={progress}
                     lesson={lesson}
                     heatmap={heatmap}
+                    pro={isPro}
                     onType={sound.play}
                     onPlayed={setDailyNow}
                   />
@@ -317,6 +318,7 @@ export default function App() {
                 {route === "review" && (
                   <ReviewPage
                     heatmap={heatmap}
+                    pro={isPro}
                     onType={sound.play}
                     onPlayed={setDailyNow}
                   />

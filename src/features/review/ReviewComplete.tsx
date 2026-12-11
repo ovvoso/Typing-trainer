@@ -17,7 +17,16 @@ import { EarnedRewards } from "../rewards/EarnedRewards";
 import type { Earned } from "../session/recordPlay";
 import type { KeyStats } from "../typing/engine";
 import { Kbd } from "../typing/TypingFooter";
+import { ProTeaser } from "./ProTeaser";
 import { reviewReport, type KeyReview, type WeakKey } from "./review";
+
+/** Bilan des mots d'une séance ciblée. */
+export interface WordsReport {
+  /** Tapés sans faute : ils sortent de la liste. */
+  mastered: readonly string[];
+  /** Encore ratés : ils reviendront. */
+  missed: readonly string[];
+}
 
 interface Props {
   weak: readonly WeakKey[];
@@ -27,6 +36,10 @@ interface Props {
   durationMs: number;
   goalStreak: number | null;
   earned: Earned;
+  /** Séance ciblée (Pro) : bilan des mots, sinon `null`. */
+  words: WordsReport | null;
+  /** Mots ratés en attente, pour inviter à Pro (0 : rien à montrer). */
+  waiting: number;
   onAgain: () => void;
   onClose: () => void;
 }
@@ -95,12 +108,21 @@ export function ReviewComplete({
   durationMs,
   goalStreak,
   earned,
+  words,
+  waiting,
   onAgain,
   onClose,
 }: Props) {
   const report = useMemo(() => reviewReport(weak, keyStats), [weak, keyStats]);
-  const mastered = report.filter((r) => r.mastered).length;
-  const all = mastered === report.length;
+  const total = words
+    ? words.mastered.length + words.missed.length
+    : report.length;
+  const mastered = words
+    ? words.mastered.length
+    : report.filter((r) => r.mastered).length;
+  const all = mastered === total;
+  const unit = words ? "mot" : "touche";
+  const plural = mastered > 1 ? "s" : "";
 
   return (
     <section
@@ -122,20 +144,32 @@ export function ReviewComplete({
           id="review-complete-title"
           className="text-3xl font-black text-xp-ink sm:text-4xl"
         >
-          {all ? "Touches maîtrisées !" : "Révision terminée !"}
+          {all
+            ? words
+              ? "Mots maîtrisés !"
+              : "Touches maîtrisées !"
+            : "Révision terminée !"}
         </h1>
         <p className="text-lg font-semibold text-subtle">
           {all
-            ? "Tu n'as presque plus fait d'erreur sur ces touches."
-            : `${String(mastered)} touche${mastered > 1 ? "s" : ""} réussie${mastered > 1 ? "s" : ""} sur ${String(report.length)}. Une autre séance les fera progresser.`}
+            ? words
+              ? "Tous ces mots sont passés sans faute : ils sortent de ta liste."
+              : "Tu n'as presque plus fait d'erreur sur ces touches."
+            : `${String(mastered)} ${unit}${plural} réussi${unit === "touche" ? "e" : ""}${plural} sur ${String(total)}. Une autre séance les fera progresser.`}
         </p>
       </header>
 
-      <ul className="flex w-full max-w-lg flex-col gap-3">
-        {report.map((r, i) => (
-          <KeyRow key={r.key} report={r} delay={300 + i * 120} />
-        ))}
-      </ul>
+      {words ? (
+        <WordLists words={words} />
+      ) : (
+        <ul className="flex w-full max-w-lg flex-col gap-3">
+          {report.map((r, i) => (
+            <KeyRow key={r.key} report={r} delay={300 + i * 120} />
+          ))}
+        </ul>
+      )}
+
+      <ProTeaser count={waiting} />
 
       <div className="flex w-full max-w-lg gap-3">
         <Tile
@@ -194,6 +228,56 @@ export function ReviewComplete({
       <span className="-mt-3 hidden text-sm text-subtle sm:block">
         <Kbd>Entrée</Kbd> encore une fois
       </span>
+    </section>
+  );
+}
+
+/** Mots réussis (qui sortent de la liste) et mots encore ratés. */
+function WordLists({ words }: { words: WordsReport }) {
+  return (
+    <div className="flex w-full max-w-lg flex-col gap-4 text-left">
+      {words.mastered.length > 0 && (
+        <WordGroup
+          title="Réussis : ils sortent de ta liste"
+          words={words.mastered}
+          className="border-success/50 bg-success/10"
+        />
+      )}
+      {words.missed.length > 0 && (
+        <WordGroup
+          title="À revoir à la prochaine séance"
+          words={words.missed}
+          className="border-error/40 bg-error/10"
+        />
+      )}
+    </div>
+  );
+}
+
+function WordGroup({
+  title,
+  words,
+  className,
+}: {
+  title: string;
+  words: readonly string[];
+  className: string;
+}) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-sm font-extrabold tracking-wide text-subtle uppercase">
+        {title}
+      </h2>
+      <ul className="flex flex-wrap gap-2">
+        {words.map((word) => (
+          <li
+            key={word}
+            className={`rounded-xl border-2 px-3 py-1 font-mono text-base font-bold text-text ${className}`}
+          >
+            {word}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

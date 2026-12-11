@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Heatmap } from "../keyboard/heatmap";
 import {
+  targetedText,
   findWeakKeys,
   MIN_ATTEMPTS,
   REVIEW_KEYS,
@@ -111,5 +112,34 @@ describe("reviewReport", () => {
       now: null,
       mastered: false,
     });
+  });
+});
+
+describe("révision ciblée", () => {
+  it("tape chaque mot raté deux fois, sans doublon à la suite", () => {
+    let seed = 1;
+    const random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    const words = targetedText(["clavier", "écrire", "frappe"], [], [], random);
+    expect(words).toHaveLength(6);
+    expect(words.filter((w) => w === "clavier")).toHaveLength(2);
+    for (let i = 1; i < words.length; i++) {
+      expect(words[i]).not.toBe(words[i - 1]);
+    }
+  });
+
+  it("ajoute des mots des touches fragiles", () => {
+    const weak = [{ key: "é", rate: 0.3, score: 0.3, attempts: 20 }];
+    const pool = [
+      "lune",
+      ...Array.from({ length: 12 }, (_, i) => `é${"abcdefghijkl".charAt(i)}`),
+    ];
+    let n = 0;
+    const words = targetedText(["chat"], weak, pool, () => (n++ * 0.37) % 1);
+    expect(words.filter((w) => w === "chat")).toHaveLength(2);
+    expect(words.filter((w) => w.startsWith("é")).length).toBeGreaterThan(0);
+    expect(words).not.toContain("lune");
   });
 });

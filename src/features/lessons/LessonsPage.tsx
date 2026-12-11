@@ -2,7 +2,9 @@ import { useMemo } from "react";
 import { hrefFor, navigate } from "../../app/routes";
 import type { Heatmap } from "../keyboard/heatmap";
 import { findWeakKeys } from "../review/review";
+import { wordsToReview } from "../review/missedWords";
 import { ReviewCard } from "../review/ReviewCard";
+import { useUserData } from "../sync/userData";
 import type { Lesson } from "./catalog";
 import { LessonMap } from "./LessonMap";
 import { LessonPlayer } from "./LessonPlayer";
@@ -13,6 +15,8 @@ interface Props {
   /** Leçon ouverte (adresse `#/lecons/<id>`), déjà vérifiée débloquée. */
   lesson: Lesson | null;
   heatmap: Heatmap;
+  /** Abonné frappe Pro (révision ciblée). */
+  pro: boolean;
   onType: (correct: boolean) => void;
   onPlayed: (now: number) => void;
 }
@@ -22,10 +26,13 @@ export function LessonsPage({
   progress,
   lesson,
   heatmap,
+  pro,
   onType,
   onPlayed,
 }: Props) {
   const weak = useMemo(() => findWeakKeys(heatmap), [heatmap]);
+  const { words } = useUserData();
+  const missed = useMemo(() => wordsToReview(words).length, [words]);
   if (lesson) {
     return (
       <LessonPlayer
@@ -39,7 +46,7 @@ export function LessonsPage({
   }
   return (
     <>
-      <ReviewCard weak={weak} />
+      <ReviewCard weak={weak} missed={missed} pro={pro} />
       <LessonMap
         progress={progress}
         onStart={(next) => {

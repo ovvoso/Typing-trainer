@@ -57,6 +57,7 @@ function decodeRow(row: RemoteRow | null): DecodedRow {
     daily: decodePart("daily", row.daily),
     heatmap: decodePart("heatmap", row.heatmap),
     rewards: decodePart("rewards", row.rewards),
+    words: decodePart("words", row.words),
   };
   const newer = Object.values(parts).includes("newer");
   const data: Partial<UserData> = {};
@@ -70,6 +71,8 @@ function decodeRow(row: RemoteRow | null): DecodedRow {
     data.heatmap = parts.heatmap;
   if (parts.rewards !== undefined && parts.rewards !== "newer")
     data.rewards = parts.rewards;
+  if (parts.words !== undefined && parts.words !== "newer")
+    data.words = parts.words;
   return { data, newer };
 }
 
@@ -80,6 +83,7 @@ function encodeAll(data: UserData): Record<UserDataKey, unknown> {
     daily: userDataParts.daily.store.encode(data.daily),
     heatmap: userDataParts.heatmap.store.encode(data.heatmap),
     rewards: userDataParts.rewards.store.encode(data.rewards),
+    words: userDataParts.words.store.encode(data.words),
   };
 }
 

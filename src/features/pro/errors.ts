@@ -1,12 +1,8 @@
 /** Erreurs du serveur pour frappe Pro (codes PostgREST et PostgreSQL). */
 
-/** Le serveur n'a pas (encore) frappe Pro : script SQL non lancé. */
-export class ProUnavailableError extends Error {
-  constructor() {
-    super("frappe Pro non activé sur le serveur");
-    this.name = "ProUnavailableError";
-  }
-}
+import { ProUnavailableError } from "./access";
+
+export { ProUnavailableError } from "./access";
 
 /** Trop de codes promo faux en une heure. */
 export class TooManyAttemptsError extends Error {

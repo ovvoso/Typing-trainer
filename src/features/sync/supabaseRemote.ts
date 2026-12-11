@@ -9,7 +9,7 @@ const TABLE = "user_data";
  * Colonnes ajoutées après la création de la table (migrations suivantes).
  * Tant que le projet Supabase ne les a pas, la synchro continue sans elles.
  */
-const LATER_COLUMNS: readonly UserDataKey[] = ["rewards"];
+const LATER_COLUMNS: readonly UserDataKey[] = ["rewards", "words"];
 /** Code PostgreSQL « clé déjà existante ». */
 const UNIQUE_VIOLATION = "23505";
 /** Colonne inconnue (PostgreSQL à la lecture, PostgREST à l'écriture). */
@@ -32,13 +32,17 @@ function toRow(
 export function supabaseRemote(client: SupabaseClient, userId: string): Remote {
   let columns: readonly UserDataKey[] = USER_DATA_KEYS;
 
-  /** La table n'a pas encore les dernières colonnes : on s'en passe. */
+  /**
+   * La table n'a pas encore les dernières colonnes : on se passe de la plus
+   * récente encore demandée, puis de la suivante si besoin.
+   */
   const dropLaterColumns = (code: string | undefined): boolean => {
     if (code === undefined || !UNKNOWN_COLUMN.has(code)) return false;
-    if (columns.length === USER_DATA_KEYS.length - LATER_COLUMNS.length) {
-      return false;
-    }
-    columns = USER_DATA_KEYS.filter((key) => !LATER_COLUMNS.includes(key));
+    const newest = [...LATER_COLUMNS]
+      .reverse()
+      .find((key) => columns.includes(key));
+    if (newest === undefined) return false;
+    columns = columns.filter((key) => key !== newest);
     return true;
   };
 

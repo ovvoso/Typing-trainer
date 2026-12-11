@@ -21,6 +21,7 @@ function data(patch: Partial<UserData> = {}): UserData {
     daily: { goalMinutes: DEFAULT_GOAL, goalUpdatedAt: 0, days: {} },
     heatmap: {} as UserData["heatmap"],
     rewards: { days: {} },
+    words: { devices: {}, mastered: {}, clearedAt: 0 },
     ...patch,
   };
 }

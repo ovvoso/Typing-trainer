@@ -1,7 +1,16 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isRecord } from "../../shared/storage";
-import { fail } from "./errors";
-import { parseTime, type ProStatus } from "./pro";
+import { parseTime, ProUnavailableError, type ProStatus } from "./access";
+
+/** Table ou fonction inconnue : script SQL de frappe Pro pas encore lancé. */
+const UNAVAILABLE = new Set(["PGRST202", "PGRST205", "42P01"]);
+
+function fail(error: { code?: string; message: string }): never {
+  if (error.code !== undefined && UNAVAILABLE.has(error.code)) {
+    throw new ProUnavailableError();
+  }
+  throw new Error(error.message);
+}
 
 /** Abonnement et certificats débloqués du compte connecté. */
 export async function fetchProStatus(

@@ -193,6 +193,14 @@ l'appareil).
   fragiles plus souvent.
 - Le bilan compare, pour chaque touche, le taux d'erreur avant et pendant la
   séance. La partie compte pour l'XP, les quêtes et l'objectif du jour.
+- **Révision ciblée (frappe Pro)** : chaque partie note les mots ratés
+  (`features/review/missedWords.ts`, synchronisés dans la colonne `words`).
+  La séance Pro reprend chaque mot raté deux fois, puis des mots avec les
+  touches fragiles. Un mot réussi sort de la liste ; un mot raté reste. Sans
+  Pro, un aperçu (nombre de mots ratés) mène vers `#/pro`.
+- Base de données : exécuter
+  `supabase/migrations/20261213000000_missed_words.sql` (colonne `words` de
+  `user_data`). Sans elle, la synchro continue sans les mots ratés.
 
 ## Ligues de la semaine
 

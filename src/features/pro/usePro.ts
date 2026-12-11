@@ -1,4 +1,4 @@
-import type { ProStatus } from "./pro";
+import type { ProStatus } from "./access";
 import { fetchProStatus } from "./status";
 import { useServerQuery, type QueryView } from "./useServerQuery";
 

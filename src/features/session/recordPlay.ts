@@ -2,8 +2,9 @@ import { addPractice, summarize } from "../goals/daily";
 import { recordKeyStats } from "../keyboard/heatmap";
 import { newBadges, type Badge } from "../rewards/badges";
 import { recordRewards, type Play, type PlayRewards } from "../rewards/rewards";
+import { recordMissedWords } from "../review/missedWords";
 import { userData, type UserData } from "../sync/userData";
-import { selectStats, type EngineState } from "../typing/engine";
+import { missedWords, selectStats, type EngineState } from "../typing/engine";
 
 export interface PlayOutcome {
   /** Série en cours si cette partie vient d'atteindre l'objectif du jour. */
@@ -46,6 +47,7 @@ export function recordPlay(
 
   userData.set({
     heatmap: recordKeyStats(data.heatmap, finished.keyStats, now),
+    words: recordMissedWords(data.words, missedWords(finished), now),
     daily,
     rewards,
     ...extra(data),
