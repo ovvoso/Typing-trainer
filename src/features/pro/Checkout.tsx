@@ -1,7 +1,8 @@
 import { useId, useState } from "react";
 import { CircleCheck, CircleX, CreditCard, FlaskConical } from "lucide-react";
 import { Button } from "../../shared/ui/Button";
-import { INPUT, LABEL } from "../account/fields";
+import { hrefFor } from "../../app/routes";
+import { INPUT, LABEL, LINK } from "../account/fields";
 import { loadClient } from "../account/client";
 import type { Certificate } from "../certificate/certificate";
 import {
@@ -50,6 +51,9 @@ export function Checkout({
   const [countryCode, setCountryCode] = useState(loadCountry);
   const [step, setStep] = useState<Step>({ kind: "choose" });
   const [error, setError] = useState<string | null>(null);
+  // Accord exprès : conditions de vente et accès immédiat (fin du droit de
+  // rétractation pour un contenu numérique).
+  const [agreed, setAgreed] = useState(false);
   const country = countryOf(countryCode);
   const price = formatPrice(PRICES[country.currency][offer], country.currency);
 
@@ -127,6 +131,30 @@ export function Checkout({
           <p className="text-sm text-subtle">
             Mobile money (Wave, Orange Money, MTN, Moov…) ou carte bancaire.
           </p>
+          <label className="flex items-start gap-3 text-sm text-text">
+            <input
+              type="checkbox"
+              checked={agreed}
+              disabled={step.kind === "working"}
+              onChange={(e) => {
+                setAgreed(e.target.checked);
+              }}
+              className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]"
+            />
+            <span>
+              J'accepte les{" "}
+              <a
+                href={hrefFor("sales")}
+                target="_blank"
+                rel="noopener"
+                className={LINK}
+              >
+                conditions de vente
+              </a>{" "}
+              et je demande l'accès immédiat, ce qui met fin à mon droit de
+              rétractation.
+            </span>
+          </label>
           <div className="flex flex-col-reverse gap-3 sm:flex-row">
             <Button
               variant="secondary"
@@ -140,7 +168,7 @@ export function Checkout({
             <Button
               size="lg"
               block
-              disabled={step.kind === "working"}
+              disabled={step.kind === "working" || !agreed}
               onClick={() => void pay()}
               icon={<CreditCard size={20} aria-hidden="true" />}
             >

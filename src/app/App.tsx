@@ -73,6 +73,11 @@ const BadgesPage = lazy(() =>
     default: m.BadgesPage,
   })),
 );
+const LegalPage = lazy(() =>
+  import("../features/legal/LegalPage").then((m) => ({
+    default: m.LegalPage,
+  })),
+);
 const ProPage = lazy(() =>
   import("../features/pro/ProPage").then((m) => ({ default: m.ProPage })),
 );
@@ -349,6 +354,10 @@ export default function App() {
                 {route === "pro" && (
                   <ProPage account={account.state} pro={pro} />
                 )}
+
+                {(route === "terms" ||
+                  route === "sales" ||
+                  route === "privacy") && <LegalPage id={route} />}
 
                 {route === "profile" && (
                   <ProfilePage

@@ -48,6 +48,9 @@ const PAGES = [
   ["profil", "#/profil"],
   ["réglages", "#/reglages"],
   ["frappe Pro", "#/pro"],
+  ["conditions d'utilisation", "#/cgu"],
+  ["conditions de vente", "#/cgv"],
+  ["confidentialité", "#/confidentialite"],
   ["page introuvable", "#/page-inconnue"],
 ] as const;
 

@@ -17,6 +17,7 @@ import { Switch } from "../../shared/ui/Switch";
 import { ProfileLink } from "../account/AccountMenu";
 import type { AccountState } from "../account/useAccount";
 import { GoalChoices } from "../goals/DailyGoal";
+import { LegalLinks } from "../legal/LegalLinks";
 import { LAYOUTS, type Layout, type LayoutId } from "../keyboard/layout";
 import type { GoalMinutes } from "../goals/daily";
 import { useInstallPrompt } from "../pwa/useInstallPrompt";
@@ -156,6 +157,7 @@ export function SettingsPage({
           onConfirm={onResetHeatmap}
         />
       </List>
+      <LegalLinks />
     </div>
   );
 }

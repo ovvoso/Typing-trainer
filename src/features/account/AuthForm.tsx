@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { LogIn, MailCheck, Send, UserPlus } from "lucide-react";
+import { hrefFor } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
 import { passwordProblem, type AuthMode, type AuthResult } from "./auth";
 import { isEmail } from "./config";
@@ -300,6 +301,19 @@ export function AuthForm({
               ? "Se connecter"
               : "Recevoir le lien"}
       </Button>
+      {mode === "signup" && (
+        <p className="text-center text-xs text-subtle">
+          En créant ton profil, tu acceptes les{" "}
+          <a href={hrefFor("terms")} className={LINK}>
+            conditions d'utilisation
+          </a>{" "}
+          et la{" "}
+          <a href={hrefFor("privacy")} className={LINK}>
+            politique de confidentialité
+          </a>
+          .
+        </p>
+      )}
       <p className="text-center text-sm text-subtle">
         {mode === "signup" ? (
           <>
