@@ -275,6 +275,11 @@ le certificat), ce que Pro ajoute et ce qui reste gratuit, code promo.
     where currency = 'GNF' and offer = 'monthly';
   ```
 
+- Offre en cours : `supabase/migrations/20261212000000_pro_plan.sql` ajoute
+  `pro_access.plan` (mensuel ou annuel). Déjà Pro pour plus de 7 jours, on
+  ne peut pas racheter la même offre (ni le mensuel pendant l'annuel) ;
+  passer du mensuel à l'annuel reste possible. Couronne sur la photo des
+  abonnés.
 - Les prix affichés viennent de `features/pro/pricing.ts` (mêmes valeurs que
   `payment_prices`, à modifier ensemble) ; le serveur applique les siens.
 - Limite connue : le résultat du test est envoyé par l'app ; le serveur

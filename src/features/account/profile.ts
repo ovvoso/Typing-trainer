@@ -4,8 +4,10 @@ import { loadClient } from "./client";
 
 /** Profil public du compte, gardé dans les métadonnées de l'utilisateur. */
 export interface Profile {
-  /** Nom affiché (le début de l'e-mail tant qu'il n'est pas choisi). */
+  /** Nom affiché (tiré de l'e-mail tant qu'il n'est pas choisi). */
   name: string;
+  /** L'utilisateur a choisi son nom (sinon, on l'invite à le faire). */
+  named: boolean;
   /** Photo de profil, ou `null` (initiale sur pastille de couleur). */
   avatarUrl: string | null;
 }
@@ -16,9 +18,17 @@ const AVATAR_BUCKET = "avatars";
 export const AVATAR_SIZE = 256;
 export const NAME_MAX_LENGTH = 40;
 
-/** Nom par défaut : la partie de l'e-mail avant « @ ». */
+/**
+ * Nom par défaut, tiré de l'e-mail : « awa.ba@… » devient « Awa Ba ». Les
+ * chiffres et signes sont retirés ; sans lettre, « Joueur ».
+ */
 export function defaultName(email: string): string {
-  return email.split("@")[0] ?? email;
+  const local = email.split("@")[0] ?? "";
+  const words = local
+    .split(/[^\p{L}]+/u)
+    .filter((word) => word !== "")
+    .map((word) => word.charAt(0).toLocaleUpperCase("fr") + word.slice(1));
+  return words.length === 0 ? "Joueur" : cleanName(words.join(" "));
 }
 
 /** Nom saisi, nettoyé : espaces superflus retirés, longueur limitée. */
@@ -38,8 +48,10 @@ export function profileFromUser(
   user: Pick<User, "email" | "user_metadata">,
 ): Profile {
   const metadata = user.user_metadata as Record<string, unknown>;
+  const chosen = readString(metadata, "display_name");
   return {
-    name: readString(metadata, "display_name") ?? defaultName(user.email ?? ""),
+    name: chosen ?? defaultName(user.email ?? ""),
+    named: chosen !== null,
     avatarUrl: readString(metadata, "avatar_url"),
   };
 }

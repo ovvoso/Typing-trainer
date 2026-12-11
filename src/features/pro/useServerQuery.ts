@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadClient } from "../account/client";
-import { ProUnavailableError } from "./api";
+import { ProUnavailableError } from "./errors";
 
 export type QueryView<T> =
   | { status: "signedOut" }

@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   Camera,
+  Crown,
   Check,
   Flame,
   Gauge,
@@ -14,6 +15,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { hrefFor } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
 import { IconTile } from "../../shared/ui/IconTile";
 import { List, ListRow } from "../../shared/ui/List";
@@ -48,6 +50,8 @@ interface Props {
   history: readonly RunResult[];
   streak: number;
   xp: number;
+  /** Abonné frappe Pro. */
+  pro: boolean;
 }
 
 const INPUT =
@@ -64,7 +68,14 @@ function explain(error: unknown): string {
 }
 
 /** Page Profil : connexion, ou photo, nom, chiffres clés et sécurité du compte. */
-export function ProfilePage({ account, progress, history, streak, xp }: Props) {
+export function ProfilePage({
+  account,
+  progress,
+  history,
+  streak,
+  xp,
+  pro,
+}: Props) {
   const { state } = account;
 
   if (state.status === "signedIn") {
@@ -79,6 +90,7 @@ export function ProfilePage({ account, progress, history, streak, xp }: Props) {
         history={history}
         streak={streak}
         xp={xp}
+        pro={pro}
       />
     );
   }
@@ -139,6 +151,7 @@ function SignedInProfile({
   history,
   streak,
   xp,
+  pro,
 }: {
   state: SignedIn;
   account: Account;
@@ -147,6 +160,7 @@ function SignedInProfile({
   history: readonly RunResult[];
   streak: number;
   xp: number;
+  pro: boolean;
 }) {
   const stats = Object.values(progress);
   const stars = stats.reduce((sum, s) => sum + s.stars, 0);
@@ -187,7 +201,7 @@ function SignedInProfile({
         </p>
       )}
 
-      <ProfileHeader state={state} />
+      <ProfileHeader state={state} pro={pro} />
 
       <LevelCard xp={xp} />
 
@@ -243,7 +257,7 @@ function SignedInProfile({
 }
 
 /** Photo (modifiable), nom (modifiable), e-mail et état de la synchro. */
-function ProfileHeader({ state }: { state: SignedIn }) {
+function ProfileHeader({ state, pro }: { state: SignedIn; pro: boolean }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(state.name);
@@ -291,7 +305,12 @@ function ProfileHeader({ state }: { state: SignedIn }) {
     <section className="flex flex-col items-center gap-5 rounded-3xl border-2 border-border bg-surface p-6 text-center sm:flex-row sm:text-left">
       <div className="relative shrink-0">
         <span className={busy === "photo" ? "animate-pulse" : ""}>
-          <Avatar name={state.name} url={state.avatarUrl} size={112} />
+          <Avatar
+            name={state.name}
+            url={state.avatarUrl}
+            size={112}
+            pro={pro}
+          />
         </span>
         <button
           type="button"
@@ -360,6 +379,15 @@ function ProfileHeader({ state }: { state: SignedIn }) {
             <h1 className="truncate text-3xl font-black text-text">
               {state.name}
             </h1>
+            {pro && (
+              <a
+                href={hrefFor("pro")}
+                className="flex shrink-0 items-center gap-1 rounded-full bg-[#ffc21a] px-2.5 py-0.5 text-xs font-black tracking-wider text-[#5c3d00] uppercase"
+              >
+                <Crown size={14} aria-hidden="true" fill="currentColor" />
+                Pro
+              </a>
+            )}
             <Button
               variant="ghost"
               className="!px-2"
@@ -374,6 +402,18 @@ function ProfileHeader({ state }: { state: SignedIn }) {
           </div>
         )}
         <span className="truncate text-subtle">{state.email}</span>
+        {!state.named && !editing && (
+          <button
+            type="button"
+            onClick={() => {
+              setName("");
+              setEditing(true);
+            }}
+            className="self-center text-sm font-bold text-info-ink underline-offset-4 hover:underline sm:self-start"
+          >
+            Choisis le nom ou le pseudo qu'on verra sur frappe
+          </button>
+        )}
         <span className="text-sm text-subtle">
           <SyncStatusLine />
         </span>

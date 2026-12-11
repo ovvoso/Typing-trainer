@@ -3,62 +3,24 @@ import { isRecord } from "../../shared/storage";
 import type { Certificate } from "../certificate/certificate";
 import type { Currency } from "./pricing";
 import {
-  type OfferId,
-  parseRedeemResult,
-  parseTime,
-  type ProStatus,
-  type RedeemResult,
-} from "./pro";
+  AlreadyProError,
+  fail,
+  PaymentClosedError,
+  ProRequiredError,
+  ProUnavailableError,
+  TooManyAttemptsError,
+  type ServerError,
+} from "./errors";
+import { type OfferId, parseRedeemResult, type RedeemResult } from "./pro";
 
-/** Le serveur n'a pas (encore) frappe Pro : script SQL non lancé. */
-export class ProUnavailableError extends Error {
-  constructor() {
-    super("frappe Pro non activé sur le serveur");
-    this.name = "ProUnavailableError";
-  }
-}
-
-/** Trop de codes promo faux en une heure. */
-export class TooManyAttemptsError extends Error {
-  constructor() {
-    super("Trop d'essais");
-    this.name = "TooManyAttemptsError";
-  }
-}
-
-/** Débloquer avec Pro sans abonnement actif. */
-export class ProRequiredError extends Error {
-  constructor() {
-    super("Pro requis");
-    this.name = "ProRequiredError";
-  }
-}
-
-/** Paiement fermé (mode « off ») ou réservé aux testeurs. */
-export class PaymentClosedError extends Error {
-  constructor() {
-    super("Paiement indisponible");
-    this.name = "PaymentClosedError";
-  }
-}
-
-interface ServerError {
-  code?: string;
-  message: string;
-}
-
-/** Codes d'erreur de PostgREST et PostgreSQL : fonction ou table inconnue. */
-const UNAVAILABLE = new Set(["PGRST202", "PGRST205", "42P01", "42883"]);
-
-function fail(error: ServerError): never {
-  if (error.code !== undefined && UNAVAILABLE.has(error.code)) {
-    throw new ProUnavailableError();
-  }
-  if (error.code === "P0002") throw new TooManyAttemptsError();
-  if (error.code === "P0003") throw new ProRequiredError();
-  if (error.code === "P0004") throw new PaymentClosedError();
-  throw new Error(error.message);
-}
+export {
+  AlreadyProError,
+  PaymentClosedError,
+  ProRequiredError,
+  ProUnavailableError,
+  TooManyAttemptsError,
+} from "./errors";
+export { fetchProStatus } from "./status";
 
 /** Ce que le serveur enregistre d'un certificat. */
 function certificatePayload(certificate: Certificate) {
@@ -69,33 +31,6 @@ function certificatePayload(certificate: Certificate) {
     accuracy: certificate.accuracy,
     date: certificate.date,
     layout: certificate.layout ?? "azerty",
-  };
-}
-
-/** Abonnement et certificats débloqués du compte connecté. */
-export async function fetchProStatus(
-  client: SupabaseClient,
-  userId: string,
-): Promise<ProStatus> {
-  const [access, certificates] = await Promise.all([
-    client
-      .from("pro_access")
-      .select("pro_until")
-      .eq("user_id", userId)
-      .maybeSingle(),
-    client.from("certificates").select("code").eq("user_id", userId),
-  ]);
-  if (access.error) fail(access.error);
-  if (certificates.error) fail(certificates.error);
-  const row: unknown = access.data;
-  const rows: unknown = certificates.data;
-  return {
-    proUntil: isRecord(row) ? parseTime(row.pro_until) : null,
-    certificates: new Set(
-      (Array.isArray(rows) ? rows : []).flatMap((r: unknown) =>
-        isRecord(r) && typeof r.code === "string" ? [r.code] : [],
-      ),
-    ),
   };
 }
 
@@ -253,6 +188,9 @@ export function explainProError(error: unknown): string {
   }
   if (error instanceof ProRequiredError) {
     return "Ton abonnement Pro n'est plus actif.";
+  }
+  if (error instanceof AlreadyProError) {
+    return "Tu es déjà Pro : tu pourras renouveler 7 jours avant la fin.";
   }
   if (error instanceof PaymentClosedError) {
     return "Le paiement n'est pas encore ouvert.";

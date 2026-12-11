@@ -8,11 +8,17 @@ import { isRecord } from "../../shared/storage";
 export interface ProStatus {
   /** Fin de l'abonnement Pro (ms), ou `null` sans abonnement. */
   proUntil: number | null;
+  /** Offre payée en cours ; `null` : Pro offert (code promo) ou aucun. */
+  plan: "monthly" | "yearly" | null;
   /** Codes des certificats débloqués (téléchargeables). */
   certificates: ReadonlySet<string>;
 }
 
-export const NO_PRO: ProStatus = { proUntil: null, certificates: new Set() };
+export const NO_PRO: ProStatus = {
+  proUntil: null,
+  plan: null,
+  certificates: new Set(),
+};
 
 export function isProActive(status: ProStatus, now: number): boolean {
   return status.proUntil !== null && status.proUntil > now;
@@ -109,3 +115,35 @@ export const OFFERS: Readonly<Record<OfferId, Offer>> = {
     period: "à l'unité",
   },
 };
+
+/** On peut racheter Pro quand il reste au plus ce temps (comme le serveur). */
+export const RENEW_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Ce que l'on peut faire d'une offre d'abonnement : l'acheter (ou la
+ * renouveler, ou passer à l'annuel), ou rien car elle est en cours ou
+ * incluse dans l'offre en cours. Règle identique à `create_payment`.
+ */
+export type OfferAction = "buy" | "renew" | "upgrade" | "current" | "included";
+
+export function offerAction(
+  status: ProStatus,
+  offer: "monthly" | "yearly",
+  now: number,
+): OfferAction {
+  if (!isProActive(status, now)) return "buy";
+  const renewable = (status.proUntil ?? 0) - now <= RENEW_WINDOW_MS;
+  if (offer === "yearly") {
+    if (status.plan !== "yearly") return "upgrade";
+    return renewable ? "renew" : "current";
+  }
+  if (renewable) return "renew";
+  return status.plan === "monthly" ? "current" : "included";
+}
+
+/** Nom de l'offre en cours, pour « Pro annuel actif jusqu'au… ». */
+export function planName(plan: ProStatus["plan"]): string {
+  if (plan === "monthly") return "Pro mensuel";
+  if (plan === "yearly") return "Pro annuel";
+  return "frappe Pro";
+}

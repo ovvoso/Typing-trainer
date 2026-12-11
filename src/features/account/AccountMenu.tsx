@@ -8,6 +8,8 @@ const PROFILE_HREF = "#/profil";
 interface Props {
   state: AccountState;
   onSignOut: () => void;
+  /** Abonné frappe Pro (couronne sur la photo). */
+  pro?: boolean;
   /** Affiche aussi le nom (barre latérale large). */
   expanded?: boolean;
   /** Le menu s'ouvre au-dessus (bas de la barre latérale) ou en dessous. */
@@ -24,6 +26,7 @@ const ITEM =
 export function AccountMenu({
   state,
   onSignOut,
+  pro = false,
   expanded = false,
   placement = "down",
 }: Props) {
@@ -63,12 +66,12 @@ export function AccountMenu({
         onClick={() => {
           setOpen((v) => !v);
         }}
-        aria-label={`Compte de ${state.name}`}
+        aria-label={`Compte de ${state.name}${pro ? " (Pro)" : ""}`}
         aria-haspopup="menu"
         aria-expanded={open}
         className="flex min-h-11 w-full items-center justify-center gap-3 rounded-2xl px-2 font-bold text-text transition-colors hover:bg-surface lg:justify-start"
       >
-        <Avatar name={state.name} url={state.avatarUrl} size={36} />
+        <Avatar name={state.name} url={state.avatarUrl} size={36} pro={pro} />
         {expanded && (
           <span className="hidden min-w-0 truncate text-sm lg:inline">
             {state.name}
@@ -87,7 +90,12 @@ export function AccountMenu({
           }`}
         >
           <div className="flex items-center gap-3 px-2 pt-1 pb-3">
-            <Avatar name={state.name} url={state.avatarUrl} size={48} />
+            <Avatar
+              name={state.name}
+              url={state.avatarUrl}
+              size={48}
+              pro={pro}
+            />
             <div className="flex min-w-0 flex-col">
               <span className="truncate font-extrabold text-text">
                 {state.name}

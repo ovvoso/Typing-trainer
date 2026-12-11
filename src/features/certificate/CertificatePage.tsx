@@ -9,12 +9,8 @@ import { useLayout } from "../keyboard/LayoutContext";
 import { LESSON_CONTENT } from "../lessons/content";
 import { MascotSays } from "../mascot/Mascot";
 import { isCertificateUnlocked } from "../pro/pro";
-import {
-  usePaymentConfig,
-  usePro,
-  type PaymentView,
-  type ProView,
-} from "../pro/usePro";
+import { usePaymentConfig, type PaymentView } from "../pro/usePaymentConfig";
+import type { ProView } from "../pro/usePro";
 import { recordPlay } from "../session/recordPlay";
 import { selectStats } from "../typing/engine";
 import { TypingFooter } from "../typing/TypingFooter";
@@ -44,6 +40,8 @@ interface Props {
   heatmap: Heatmap;
   /** Compte : son nom est inscrit sur le certificat, ses droits le débloquent. */
   account: AccountState;
+  /** Droits Pro du compte (certificats débloqués). */
+  pro: { view: ProView; refresh: () => void };
   onType: (correct: boolean) => void;
   onPlayed: (now: number) => void;
 }
@@ -67,10 +65,15 @@ type Step =
   | { kind: "best"; certificate: Certificate };
 
 /** Test de vitesse certifié : règles, test d'une minute, certificat. */
-export function CertificatePage({ heatmap, account, onType, onPlayed }: Props) {
+export function CertificatePage({
+  heatmap,
+  account,
+  pro,
+  onType,
+  onPlayed,
+}: Props) {
   const accountName = account.status === "signedIn" ? account.name : null;
   const userId = account.status === "signedIn" ? account.userId : null;
-  const pro = usePro(userId);
   const payment = usePaymentConfig(userId);
   const [step, setStep] = useState<Step>({ kind: "intro" });
   const [best, setBest] = useState(() => certificateStore.load().best);

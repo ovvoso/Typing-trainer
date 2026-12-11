@@ -19,6 +19,9 @@ export type AccountState =
   | { status: "signedOut"; error?: string }
   | ({ status: "signedIn"; email: string; userId: string } & Profile);
 
+/** Délai minimal entre deux relectures du profil sur le serveur. */
+const PROFILE_REFRESH_MS = 30_000;
+
 /** Le client doit être chargé : session existante ou retour d'un lien. */
 function needsClient(): boolean {
   return (
@@ -78,9 +81,34 @@ export function useAccount() {
             : { status: "signedOut" },
         );
       });
+      // La session enregistrée garde le profil du jour de la connexion :
+      // relu sur le serveur à l'ouverture et au retour sur l'onglet, pour
+      // voir un nom ou une photo changés sur un autre appareil.
+      let lastRefresh = 0;
+      const refreshProfile = async () => {
+        const now = Date.now();
+        if (now - lastRefresh < PROFILE_REFRESH_MS) return;
+        lastRefresh = now;
+        const { data: session } = await client.auth.getSession();
+        if (!session.session) return;
+        const { data: fresh, error } = await client.auth.getUser();
+        if (error || !isAlive()) return;
+        const user = fresh.user;
+        setState((state) =>
+          state.status === "signedIn" && state.userId === user.id
+            ? { ...state, ...profileFromUser(user) }
+            : state,
+        );
+      };
+      const onVisible = () => {
+        if (document.visibilityState === "visible") void refreshProfile();
+      };
+      document.addEventListener("visibilitychange", onVisible);
       unsubscribe = () => {
         data.subscription.unsubscribe();
+        document.removeEventListener("visibilitychange", onVisible);
       };
+      void refreshProfile();
       if (!callback) return;
       // Attend la lecture du lien, nettoie l'adresse, puis ouvre le profil :
       // connecté, ou avec l'explication de l'échec.
