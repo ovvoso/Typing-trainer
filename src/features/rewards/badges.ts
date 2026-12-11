@@ -239,10 +239,16 @@ export const BADGES: readonly Badge[] = [
   ),
 ];
 
-/** Plus longue série de jours consécutifs où l'objectif a été atteint. */
+/**
+ * Plus longue série de jours consécutifs où l'objectif a été atteint. Un
+ * jour gelé (frappe Pro) ne compte pas, mais ne casse pas la série.
+ */
 export function longestStreak(daily: DailyState): number {
   const days = Object.keys(daily.days)
-    .filter((key) => daily.days[key]?.met)
+    .filter((key) => {
+      const day = daily.days[key];
+      return day !== undefined && (day.met || day.frozen === true);
+    })
     .sort();
   let best = 0;
   let run = 0;
@@ -253,7 +259,8 @@ export function longestStreak(daily: DailyState): number {
     const time = new Date(y, m - 1, d, 12).getTime();
     const consecutive =
       previous !== null && Math.round((time - previous) / 86_400_000) === 1;
-    run = consecutive ? run + 1 : 1;
+    if (!consecutive) run = 0;
+    if (daily.days[key]?.met) run++;
     best = Math.max(best, run);
     previous = time;
   }

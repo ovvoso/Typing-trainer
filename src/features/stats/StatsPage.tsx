@@ -20,6 +20,7 @@ import { findWeakKeys } from "../review/review";
 import type { RunResult } from "./history";
 import { lessons } from "../lessons/catalog";
 import type { LessonProgress } from "../lessons/progress";
+import { AdvancedStats } from "./AdvancedStats";
 
 interface Props {
   history: RunResult[];
@@ -27,13 +28,15 @@ interface Props {
   /** Série de jours où l'objectif du jour est atteint. */
   streak: number;
   heatmap: Heatmap;
+  /** Abonné frappe Pro : statistiques avancées. */
+  pro: boolean;
 }
 
 const W = 720;
 const H = 220;
 const PAD = { top: 16, right: 16, bottom: 28, left: 36 };
 
-export function StatsPage({ history, progress, streak, heatmap }: Props) {
+export function StatsPage({ history, progress, streak, heatmap, pro }: Props) {
   const count = history.length;
   const best = history.reduce((m, r) => Math.max(m, r.wpm), 0);
   const avgWpm = count
@@ -138,6 +141,8 @@ export function StatsPage({ history, progress, streak, heatmap }: Props) {
       >
         <VirtualKeyboard nextChar={null} heatmap={heatmap} />
       </Card>
+
+      <AdvancedStats pro={pro} history={history} heatmap={heatmap} />
     </div>
   );
 }
