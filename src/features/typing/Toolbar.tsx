@@ -3,6 +3,7 @@ import { Clock, Crosshair, Ghost, Hash, Quote, WholeWord } from "lucide-react";
 import { Segmented } from "../../shared/ui/Segmented";
 import type { Mode } from "./engine";
 import type { Lang } from "./generate";
+import { useT } from "../../shared/i18n";
 
 interface Props {
   mode: Mode;
@@ -42,6 +43,7 @@ export function Toolbar({
   ghost,
   onToggleGhost,
 }: Props) {
+  const t = useT();
   const options = mode === "time" ? TIME_OPTIONS : WORD_OPTIONS;
 
   return (
@@ -57,7 +59,8 @@ export function Toolbar({
             value: "time",
             label: (
               <>
-                <Clock size={18} aria-hidden="true" /> Temps
+                <Clock size={18} aria-hidden="true" />{" "}
+                {t({ fr: "Temps", en: "Time" })}
               </>
             ),
           },
@@ -65,14 +68,19 @@ export function Toolbar({
             value: "words",
             label: (
               <>
-                <WholeWord size={18} aria-hidden="true" /> Mots
+                <WholeWord size={18} aria-hidden="true" />{" "}
+                {t({ fr: "Mots", en: "Words" })}
               </>
             ),
           },
         ]}
       />
       <Segmented
-        label={mode === "time" ? "Durée en secondes" : "Nombre de mots"}
+        label={
+          mode === "time"
+            ? t({ fr: "Durée en secondes", en: "Duration in seconds" })
+            : t({ fr: "Nombre de mots", en: "Number of words" })
+        }
         value={amount}
         onChange={(next) => {
           onChange(mode, next);
@@ -83,12 +91,20 @@ export function Toolbar({
         }))}
       />
       <Segmented
-        label="Langue"
+        label={t({ fr: "Langue", en: "Language" })}
         value={lang}
         onChange={onSetLang}
         options={[
-          { value: "fr", label: "FR", ariaLabel: "Français" },
-          { value: "en", label: "EN", ariaLabel: "Anglais" },
+          {
+            value: "fr",
+            label: "FR",
+            ariaLabel: t({ fr: "Français", en: "French" }),
+          },
+          {
+            value: "en",
+            label: "EN",
+            ariaLabel: t({ fr: "Anglais", en: "English" }),
+          },
         ]}
       />
       <div
@@ -100,7 +116,7 @@ export function Toolbar({
           active={punctuation}
           onClick={onTogglePunctuation}
           icon={<Quote size={18} aria-hidden="true" />}
-          label="Ponctuation"
+          label={t({ fr: "Ponctuation", en: "Punctuation" })}
         />
         {lang === "fr" && (
           <Toggle
@@ -121,21 +137,27 @@ export function Toolbar({
           active={numbers}
           onClick={onToggleNumbers}
           icon={<Hash size={18} aria-hidden="true" />}
-          label="Chiffres"
+          label={t({ fr: "Chiffres", en: "Numbers" })}
         />
         <Toggle
           active={weakKeys}
           onClick={onToggleWeakKeys}
           icon={<Crosshair size={18} aria-hidden="true" />}
-          label="Touches faibles"
-          title="Choisit plus souvent les touches que tu rates le plus"
+          label={t({ fr: "Touches faibles", en: "Weak keys" })}
+          title={t({
+            fr: "Choisit plus souvent les touches que tu rates le plus",
+            en: "Picks the keys you miss most more often",
+          })}
         />
         <Toggle
           active={ghost}
           onClick={onToggleGhost}
           icon={<Ghost size={18} aria-hidden="true" />}
-          label="Fantôme"
-          title="Fais la course contre ton record dans ce mode"
+          label={t({ fr: "Fantôme", en: "Ghost" })}
+          title={t({
+            fr: "Fais la course contre ton record dans ce mode",
+            en: "Race against your record in this mode",
+          })}
         />
       </div>
     </div>

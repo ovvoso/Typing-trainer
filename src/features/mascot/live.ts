@@ -6,6 +6,7 @@
  */
 
 import { createPreference } from "../../shared/storage";
+import type { Text } from "../../shared/i18n";
 import type { Mood } from "./Mascot";
 
 /** Clac peut être masqué pendant la frappe (choix mémorisé). */
@@ -17,7 +18,7 @@ export const liveClacPreference = createPreference(
 
 export interface LiveLine {
   mood: Mood;
-  text: string;
+  text: Text;
 }
 
 export interface LiveState {
@@ -41,25 +42,67 @@ export const LIVE_START: LiveState = {
 };
 
 /** Paliers de bonnes touches d'affilée qui méritent un bravo. */
-const STREAKS: Readonly<Record<number, readonly string[]>> = {
-  10: ["10 sans faute, joli !", "Ça part bien, 10 d'affilée !"],
-  25: ["25 d'affilée ! Tu es dans le rythme.", "25 sans faute, continue !"],
-  50: ["50 sans faute ! Tes doigts volent !", "50 d'affilée, quelle série !"],
-  100: ["100 d'affilée ! Champion !", "100 sans faute, incroyable !"],
+const STREAKS: Readonly<Record<number, readonly Text[]>> = {
+  10: [
+    { fr: "10 sans faute, joli !", en: "10 without a mistake, nice!" },
+    { fr: "Ça part bien, 10 d'affilée !", en: "Great start, 10 in a row!" },
+  ],
+  25: [
+    {
+      fr: "25 d'affilée ! Tu es dans le rythme.",
+      en: "25 in a row! You're in the groove.",
+    },
+    {
+      fr: "25 sans faute, continue !",
+      en: "25 without a mistake, keep going!",
+    },
+  ],
+  50: [
+    {
+      fr: "50 sans faute ! Tes doigts volent !",
+      en: "50 without a mistake! Your fingers are flying!",
+    },
+    { fr: "50 d'affilée, quelle série !", en: "50 in a row, what a streak!" },
+  ],
+  100: [
+    { fr: "100 d'affilée ! Champion !", en: "100 in a row! Champion!" },
+    {
+      fr: "100 sans faute, incroyable !",
+      en: "100 without a mistake, amazing!",
+    },
+  ],
 };
 
-const AFTER_STREAK = [
-  "Oups ! Ce n'est rien, reprends ton rythme.",
-  "Petite faute, on repart !",
+const AFTER_STREAK: readonly Text[] = [
+  {
+    fr: "Oups ! Ce n'est rien, reprends ton rythme.",
+    en: "Oops! No big deal, get back into your rhythm.",
+  },
+  { fr: "Petite faute, on repart !", en: "Small slip, off we go again!" },
 ];
 
-const TOO_FAST = [
-  "Ralentis un peu : la précision d'abord, la vitesse suivra.",
-  "Doucement ! Regarde bien chaque lettre.",
+const TOO_FAST: readonly Text[] = [
+  {
+    fr: "Ralentis un peu : la précision d'abord, la vitesse suivra.",
+    en: "Slow down a little: accuracy first, speed will follow.",
+  },
+  {
+    fr: "Doucement ! Regarde bien chaque lettre.",
+    en: "Easy! Look carefully at each letter.",
+  },
 ];
 
-const START = ["C'est parti !", "Allez, je suis avec toi !"];
-const ALMOST = ["Plus que quelques lettres, tiens bon !", "Presque fini !"];
+const START: readonly Text[] = [
+  { fr: "C'est parti !", en: "Here we go!" },
+  { fr: "Allez, je suis avec toi !", en: "Come on, I'm with you!" },
+];
+const ALMOST: readonly Text[] = [
+  {
+    fr: "Plus que quelques lettres, tiens bon !",
+    en: "Just a few letters left, hang on!",
+  },
+  { fr: "Presque fini !", en: "Almost done!" },
+];
 
 /** Après une faute, Clac attend tant de touches avant d'en relever une autre. */
 const CLOSE_ERRORS = 6;
@@ -67,12 +110,12 @@ const CLOSE_ERRORS = 6;
 const ALMOST_LEFT = 12;
 const ALMOST_MAX_TARGET = 500;
 
-function say(state: LiveState, mood: Mood, texts: readonly string[]) {
+function say(state: LiveState, mood: Mood, texts: readonly Text[]) {
   const said = state.said + 1;
   return {
     ...state,
     said,
-    line: { mood, text: texts[said % texts.length] ?? "" },
+    line: { mood, text: texts[said % texts.length] ?? { fr: "", en: "" } },
   };
 }
 

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { LiveClac } from "../mascot/LiveClac";
 import type { Status } from "./engine";
 import { TypingArea } from "./TypingArea";
+import { useT } from "../../shared/i18n";
 
 interface Props {
   /** Réglages (entraînement libre) ou en-tête de la leçon. */
@@ -30,6 +31,7 @@ export function TypingView({
   input,
   clac = false,
 }: Props) {
+  const t = useT();
   return (
     <div className="flex flex-col items-center gap-6">
       {header}
@@ -59,7 +61,12 @@ export function TypingView({
       )}
 
       <p className="text-sm text-subtle">
-        {status === "idle" ? "commence à taper pour démarrer" : " "}
+        {status === "idle"
+          ? t({
+              fr: "commence à taper pour démarrer",
+              en: "start typing to begin",
+            })
+          : " "}
       </p>
     </div>
   );

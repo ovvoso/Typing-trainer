@@ -3,6 +3,8 @@
  * et doigt conseillé. AZERTY (France), BÉPO et QWERTY (États-Unis).
  */
 
+import type { Locale, Text } from "../../shared/i18n";
+
 export type Finger =
   | "left-pinky"
   | "left-ring"
@@ -14,16 +16,16 @@ export type Finger =
   | "right-ring"
   | "right-pinky";
 
-export const FINGER_LABELS: Readonly<Record<Finger, string>> = {
-  "left-pinky": "auriculaire gauche",
-  "left-ring": "annulaire gauche",
-  "left-middle": "majeur gauche",
-  "left-index": "index gauche",
-  thumb: "pouce",
-  "right-index": "index droit",
-  "right-middle": "majeur droit",
-  "right-ring": "annulaire droit",
-  "right-pinky": "auriculaire droit",
+export const FINGER_LABELS: Readonly<Record<Finger, Text>> = {
+  "left-pinky": { fr: "auriculaire gauche", en: "left pinky" },
+  "left-ring": { fr: "annulaire gauche", en: "left ring finger" },
+  "left-middle": { fr: "majeur gauche", en: "left middle finger" },
+  "left-index": { fr: "index gauche", en: "left index finger" },
+  thumb: { fr: "pouce", en: "thumb" },
+  "right-index": { fr: "index droit", en: "right index finger" },
+  "right-middle": { fr: "majeur droit", en: "right middle finger" },
+  "right-ring": { fr: "annulaire droit", en: "right ring finger" },
+  "right-pinky": { fr: "auriculaire droit", en: "right pinky" },
 };
 
 export interface KeyDef {
@@ -335,18 +337,30 @@ export function strokeFor(
 }
 
 /** Nom affiché d'une touche. */
-export function keyName(key: KeyDef): string {
-  return key.id === " " ? "espace" : key.base;
+export function keyName(key: KeyDef, locale: Locale = "fr"): string {
+  if (key.id !== " ") return key.base;
+  return locale === "en" ? "space" : "espace";
 }
 
+/** Nom de la touche Maj. */
+export const SHIFT: Text = { fr: "Maj", en: "Shift" };
+
 /** « AltGr + i », « Maj + ^ », « ' »… (sans préciser la main). */
-export function pressLabel(press: Press): string {
-  const name = keyName(press.key);
+export function pressLabel(press: Press, locale: Locale = "fr"): string {
+  const name = keyName(press.key, locale);
   if (press.altGr) return `AltGr + ${name}`;
-  return press.shift ? `Maj + ${name}` : name;
+  return press.shift ? `${SHIFT[locale]} + ${name}` : name;
 }
 
 /** Main qui tient Maj : toujours celle opposée au doigt qui frappe. */
 export function shiftSide(finger: Finger): "gauche" | "droite" {
   return finger.startsWith("left") ? "droite" : "gauche";
+}
+
+/** « Maj droite », « Left Shift » : la touche Maj de la main opposée. */
+export function shiftLabel(finger: Finger, locale: Locale = "fr"): string {
+  const left = shiftSide(finger) === "gauche";
+  return locale === "en"
+    ? `${left ? "Left" : "Right"} Shift`
+    : `Maj ${left ? "gauche" : "droite"}`;
 }

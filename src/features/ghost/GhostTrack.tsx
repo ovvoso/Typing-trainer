@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Flag, Ghost as GhostIcon } from "lucide-react";
 import type { Status } from "../typing/engine";
 import { ghostChars, type Ghost } from "./ghost";
+import { useLocale, type Locale } from "../../shared/i18n";
 
 interface Props {
   ghost: Ghost;
@@ -23,12 +24,36 @@ function place(element: HTMLElement | null, progress: number) {
   }
 }
 
+/** Écart avec le fantôme, en toutes lettres. */
+function gapText(
+  status: Props["status"],
+  gap: number,
+  wpm: number,
+  locale: Locale,
+): string {
+  const n = Math.abs(gap);
+  const s = n > 1 ? "s" : "";
+  if (locale === "en") {
+    if (status === "idle") return `Your record: ${String(wpm)} wpm`;
+    if (gap === 0) return "Neck and neck!";
+    return gap > 0
+      ? `${String(n)} character${s} ahead`
+      : `${String(n)} character${s} behind`;
+  }
+  if (status === "idle") return `Ton record : ${String(wpm)} mpm`;
+  if (gap === 0) return "Au coude-à-coude !";
+  return gap > 0
+    ? `${String(n)} caractère${s} d'avance`
+    : `${String(n)} caractère${s} de retard`;
+}
+
 /**
  * Piste de course : l'utilisateur et son fantôme. Le fantôme avance à chaque
  * image (requestAnimationFrame) sans faire réafficher React ; l'écart se met
  * à jour au même rythme.
  */
 export function GhostTrack({ ghost, length, typed, status, startedAt }: Props) {
+  const locale = useLocale();
   const ghostRef = useRef<HTMLDivElement>(null);
   const gapRef = useRef<HTMLSpanElement>(null);
   const typedRef = useRef(typed);
@@ -42,14 +67,7 @@ export function GhostTrack({ ghost, length, typed, status, startedAt }: Props) {
     const showGap = (ghostTyped: number) => {
       if (!gapRef.current) return;
       const gap = Math.round(typedRef.current - ghostTyped);
-      gapRef.current.textContent =
-        status === "idle"
-          ? `Ton record : ${String(ghost.wpm)} mpm`
-          : gap === 0
-            ? "Au coude-à-coude !"
-            : gap > 0
-              ? `${String(gap)} caractère${gap > 1 ? "s" : ""} d'avance`
-              : `${String(-gap)} caractère${gap < -1 ? "s" : ""} de retard`;
+      gapRef.current.textContent = gapText(status, gap, ghost.wpm, locale);
       if (status === "idle") delete gapRef.current.dataset.lead;
       else gapRef.current.dataset.lead = gap >= 0 ? "true" : "false";
     };
@@ -70,7 +88,7 @@ export function GhostTrack({ ghost, length, typed, status, startedAt }: Props) {
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [ghost.wpm, safeLength, status, startedAt]);
+  }, [ghost.wpm, safeLength, status, startedAt, locale]);
 
   return (
     <div className="flex w-full max-w-3xl flex-col gap-1.5">
@@ -99,7 +117,7 @@ export function GhostTrack({ ghost, length, typed, status, startedAt }: Props) {
             }}
           >
             <span className="absolute top-1/2 left-0 flex h-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-accent px-2 text-xs font-black text-on-accent">
-              Toi
+              {locale === "en" ? "You" : "Toi"}
             </span>
           </div>
         </div>

@@ -21,6 +21,7 @@ import {
   saveLessonResult,
   type LessonOutcome,
 } from "./progress";
+import { useT } from "../../shared/i18n";
 
 interface Props {
   lesson: Lesson;
@@ -54,14 +55,15 @@ export function LessonPlayer({
   onPlayed,
   place,
 }: Props) {
+  const t = useT();
   const [started, setStarted] = useState(() => !needsIntro(lesson));
   const [finished, setFinished] = useState<Finished | null>(null);
   const found = chapterOf(lesson, useLayout().id);
   const chapterLabel =
     place?.label ??
     (found
-      ? `Chapitre ${String(found.number)} · ${found.chapter.title}`
-      : "Leçon");
+      ? `${t({ fr: "Chapitre", en: "Chapter" })} ${String(found.number)} · ${found.chapter.title}`
+      : t({ fr: "Leçon", en: "Lesson" }));
   const upcoming = place ? place.next : nextLesson(lesson);
   const back = place?.back ?? hrefFor("lessons");
 
@@ -177,14 +179,14 @@ export function LessonPlayer({
             <Button
               variant="ghost"
               onClick={close}
-              aria-label="Quitter la leçon"
+              aria-label={t({ fr: "Quitter la leçon", en: "Quit the lesson" })}
               className="!px-2"
               icon={
                 <ArrowLeft size={28} strokeWidth={2.5} aria-hidden="true" />
               }
             />
             <ProgressBar
-              label="Avancement de la leçon"
+              label={t({ fr: "Avancement de la leçon", en: "Lesson progress" })}
               value={target.length > 0 ? input.length / target.length : 0}
             />
           </div>
@@ -196,7 +198,7 @@ export function LessonPlayer({
           </span>
         }
         status={status}
-        live={`${stats.wpm} mpm`}
+        live={`${String(stats.wpm)} ${t({ fr: "mpm", en: "wpm" })}`}
         target={target}
         input={input}
       />

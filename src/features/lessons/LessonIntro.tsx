@@ -6,7 +6,8 @@ import {
   FINGER_LABELS,
   keyName,
   pressLabel,
-  shiftSide,
+  SHIFT,
+  shiftLabel,
   strokeFor,
   type KeyStroke,
 } from "../keyboard/layout";
@@ -15,6 +16,7 @@ import { useLayout } from "../keyboard/LayoutContext";
 import { VirtualKeyboard } from "../keyboard/VirtualKeyboard";
 import { Kbd } from "../typing/TypingFooter";
 import { PASS_ACCURACY, type Lesson } from "./catalog";
+import { useLocale, useT, type Locale } from "../../shared/i18n";
 
 interface Props {
   lesson: Lesson;
@@ -26,17 +28,22 @@ interface Props {
 }
 
 /** Comment obtenir le caractère : touches à combiner. */
-function howTo(stroke: KeyStroke): string | null {
+function howTo(stroke: KeyStroke, locale: Locale): string | null {
+  const key = keyName(stroke.key, locale);
   if (stroke.dead) {
     const letter = stroke.altGr
-      ? `AltGr + ${keyName(stroke.key)}`
+      ? `AltGr + ${key}`
       : stroke.shift
-        ? `Maj + ${keyName(stroke.key)}`
-        : keyName(stroke.key);
-    return `${pressLabel(stroke.dead)} puis ${letter}`;
+        ? `${SHIFT[locale]} + ${key}`
+        : key;
+    const then = locale === "en" ? "then" : "puis";
+    return `${pressLabel(stroke.dead, locale)} ${then} ${letter}`;
   }
-  if (stroke.altGr) return `AltGr + ${keyName(stroke.key)}`;
-  if (stroke.shift) return `Maj ${shiftSide(stroke.key.finger)} + touche`;
+  if (stroke.altGr) return `AltGr + ${key}`;
+  if (stroke.shift) {
+    const shift = shiftLabel(stroke.key.finger, locale);
+    return locale === "en" ? `${shift} + key` : `${shift} + touche`;
+  }
   return null;
 }
 
@@ -52,6 +59,8 @@ export function LessonIntro({
   onStart,
   onClose,
 }: Props) {
+  const t = useT();
+  const locale = useLocale();
   const layout = useLayout();
   const keys = useMemo(
     () =>
@@ -80,7 +89,7 @@ export function LessonIntro({
         <Button
           variant="ghost"
           onClick={onClose}
-          aria-label="Retour à la carte"
+          aria-label={t({ fr: "Retour à la carte", en: "Back to the map" })}
           className="!px-2"
           icon={<ArrowLeft size={28} strokeWidth={2.5} aria-hidden="true" />}
         />
@@ -101,7 +110,7 @@ export function LessonIntro({
       {keys.length > 0 && (
         <ul className="flex flex-wrap justify-center gap-4 sm:gap-6">
           {keys.map(({ char, stroke }, i) => {
-            const combo = howTo(stroke);
+            const combo = howTo(stroke, locale);
             return (
               <li
                 key={char}
@@ -118,7 +127,7 @@ export function LessonIntro({
                 </span>
                 <span className="flex flex-col text-sm leading-tight">
                   <span className="font-extrabold text-text">
-                    {FINGER_LABELS[stroke.key.finger]}
+                    {t(FINGER_LABELS[stroke.key.finger])}
                   </span>
                   {combo && (
                     <span className="font-semibold text-subtle">{combo}</span>
@@ -148,8 +157,10 @@ export function LessonIntro({
             className="shrink-0 text-error"
           />
           <span>
-            Pour valider : {PASS_ACCURACY} % de précision et {lesson.minWpm}{" "}
-            mots par minute.
+            {t({
+              fr: `Pour valider : ${String(PASS_ACCURACY)} % de précision et ${String(lesson.minWpm)} mots par minute.`,
+              en: `To pass: ${String(PASS_ACCURACY)}% accuracy and ${String(lesson.minWpm)} words per minute.`,
+            })}
           </span>
         </p>
       )}
@@ -162,10 +173,11 @@ export function LessonIntro({
           // L'écran sert à lancer la leçon : le bouton reçoit le focus.
           autoFocus
         >
-          C'est parti
+          {t({ fr: "C'est parti", en: "Let's go" })}
         </Button>
         <span className="hidden text-sm text-subtle sm:block">
-          ou <Kbd>Entrée</Kbd>
+          {t({ fr: "ou", en: "or" })}{" "}
+          <Kbd>{t({ fr: "Entrée", en: "Enter" })}</Kbd>
         </span>
       </div>
     </section>

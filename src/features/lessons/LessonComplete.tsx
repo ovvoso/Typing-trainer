@@ -22,6 +22,7 @@ import { missedKeys } from "../typing/insights";
 import { Kbd } from "../typing/TypingFooter";
 import { PASS_ACCURACY, type Lesson } from "./catalog";
 import type { LessonOutcome } from "./progress";
+import { useT } from "../../shared/i18n";
 
 interface Props {
   lesson: Lesson;
@@ -57,26 +58,46 @@ export function LessonComplete({
   onRetry,
   onClose,
 }: Props) {
+  const t = useT();
   const missed = useMemo(() => missedKeys(keyStats), [keyStats]);
   const { passed, stars, firstPass } = outcome;
   const isTest = lesson.kind === "test";
 
-  const title = passed
-    ? isTest
-      ? "Contrôle réussi !"
-      : stars === 3
-        ? "Parfait !"
-        : "Leçon terminée !"
-    : "Presque !";
-  const subtitle = passed
-    ? firstPass && hasNext
-      ? "La leçon suivante est débloquée."
-      : stars < 3
-        ? "Rejoue pour gagner plus d'étoiles."
-        : "Trois étoiles, rien à redire."
-    : accuracy < PASS_ACCURACY
-      ? `Précision de ${accuracy} % : il faut ${PASS_ACCURACY} % pour valider.`
-      : `Il faut ${lesson.minWpm ?? 0} mots par minute pour valider.`;
+  const title = t(
+    passed
+      ? isTest
+        ? { fr: "Contrôle réussi !", en: "Test passed!" }
+        : stars === 3
+          ? { fr: "Parfait !", en: "Perfect!" }
+          : { fr: "Leçon terminée !", en: "Lesson complete!" }
+      : { fr: "Presque !", en: "Almost!" },
+  );
+  const subtitle = t(
+    passed
+      ? firstPass && hasNext
+        ? {
+            fr: "La leçon suivante est débloquée.",
+            en: "The next lesson is unlocked.",
+          }
+        : stars < 3
+          ? {
+              fr: "Rejoue pour gagner plus d'étoiles.",
+              en: "Play again to earn more stars.",
+            }
+          : {
+              fr: "Trois étoiles, rien à redire.",
+              en: "Three stars, nothing to add.",
+            }
+      : accuracy < PASS_ACCURACY
+        ? {
+            fr: `Précision de ${String(accuracy)} % : il faut ${String(PASS_ACCURACY)} % pour valider.`,
+            en: `${String(accuracy)}% accuracy: you need ${String(PASS_ACCURACY)}% to pass.`,
+          }
+        : {
+            fr: `Il faut ${String(lesson.minWpm ?? 0)} mots par minute pour valider.`,
+            en: `You need ${String(lesson.minWpm ?? 0)} words per minute to pass.`,
+          },
+  );
 
   const moment = lessonMoment({
     passed,
@@ -108,7 +129,10 @@ export function LessonComplete({
       <span
         className="flex items-end gap-3"
         role="img"
-        aria-label={`${stars} étoile${stars > 1 ? "s" : ""} sur 3`}
+        aria-label={t({
+          fr: `${String(stars)} étoile${stars > 1 ? "s" : ""} sur 3`,
+          en: `${String(stars)} star${stars > 1 ? "s" : ""} out of 3`,
+        })}
       >
         {[1, 2, 3].map((n) => (
           <Star
@@ -126,21 +150,21 @@ export function LessonComplete({
 
       <div className="flex w-full max-w-lg gap-3">
         <Tile
-          label="Vitesse"
-          value={`${wpm} mpm`}
+          label={t({ fr: "Vitesse", en: "Speed" })}
+          value={`${String(wpm)} ${t({ fr: "mpm", en: "wpm" })}`}
           icon={<Gauge size={22} aria-hidden="true" />}
           color="var(--color-info)"
           delay={900}
         />
         <Tile
-          label="Précision"
-          value={`${accuracy} %`}
+          label={t({ fr: "Précision", en: "Accuracy" })}
+          value={t({ fr: `${String(accuracy)} %`, en: `${String(accuracy)}%` })}
           icon={<Crosshair size={22} aria-hidden="true" />}
           color="var(--color-success)"
           delay={1000}
         />
         <Tile
-          label="Temps"
+          label={t({ fr: "Temps", en: "Time" })}
           value={formatDuration(durationMs)}
           icon={<Timer size={22} aria-hidden="true" />}
           color="var(--color-streak)"
@@ -153,16 +177,20 @@ export function LessonComplete({
       {goalStreak !== null && (
         <p className="flex items-center gap-2 font-extrabold text-streak">
           <Flame size={22} aria-hidden="true" className="fill-streak" />
-          Objectif du jour atteint : {goalStreak}{" "}
-          {goalStreak > 1 ? "jours" : "jour"} d'affilée !
+          {t({
+            fr: `Objectif du jour atteint : ${String(goalStreak)} jour${goalStreak > 1 ? "s" : ""} d'affilée !`,
+            en: `Daily goal reached: ${String(goalStreak)} day${goalStreak > 1 ? "s" : ""} in a row!`,
+          })}
         </p>
       )}
 
       {missed.length > 0 && (
         <p className="flex flex-wrap items-center justify-center gap-2 text-sm font-bold text-subtle">
-          À revoir :
+          {t({ fr: "À revoir :", en: "To practice:" })}
           {missed.map((m) => (
-            <Kbd key={m.key}>{m.key === " " ? "espace" : m.key}</Kbd>
+            <Kbd key={m.key}>
+              {m.key === " " ? t({ fr: "espace", en: "space" }) : m.key}
+            </Kbd>
           ))}
         </p>
       )}
@@ -181,7 +209,9 @@ export function LessonComplete({
             )
           }
         >
-          {passed ? "Rejouer" : "La carte"}
+          {passed
+            ? t({ fr: "Rejouer", en: "Play again" })
+            : t({ fr: "La carte", en: "The map" })}
         </Button>
         <Button
           size="lg"
@@ -196,11 +226,18 @@ export function LessonComplete({
           }
           autoFocus
         >
-          {passed ? (hasNext ? "Continuer" : "La carte") : "Réessayer"}
+          {passed
+            ? hasNext
+              ? t({ fr: "Continuer", en: "Continue" })
+              : t({ fr: "La carte", en: "The map" })
+            : t({ fr: "Réessayer", en: "Try again" })}
         </Button>
       </div>
       <span className="-mt-3 hidden text-sm text-subtle sm:block">
-        <Kbd>Entrée</Kbd> {passed ? "continuer" : "réessayer"}
+        <Kbd>{t({ fr: "Entrée", en: "Enter" })}</Kbd>{" "}
+        {passed
+          ? t({ fr: "continuer", en: "continue" })
+          : t({ fr: "réessayer", en: "try again" })}
       </span>
     </section>
   );

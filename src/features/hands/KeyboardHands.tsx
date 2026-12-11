@@ -13,6 +13,7 @@ import {
   type HandPose,
 } from "./geometry";
 import { HAND_TYPES, SKINS, type HandsLook } from "./look";
+import { useLocale } from "../../shared/i18n";
 
 interface Props {
   /** Touches mises en avant (à taper, repères…). */
@@ -203,6 +204,7 @@ export const KeyboardHands = memo(function KeyboardHands({
   look,
   label,
 }: Props) {
+  const locale = useLocale();
   const layout = useLayout();
   const uid = useId().replace(/:/g, "");
   const board = boardFor(layout);
@@ -303,7 +305,7 @@ export const KeyboardHands = memo(function KeyboardHands({
               textAnchor="middle"
               className="fill-text font-mono text-[17px] font-bold"
             >
-              {box.key.id === " " ? "" : keyName(box.key)}
+              {box.key.id === " " ? "" : box.key.base}
             </text>
             {bumps && indexHome.has(box.key.base) && (
               <rect
@@ -358,7 +360,7 @@ export const KeyboardHands = memo(function KeyboardHands({
             aria-hidden="true"
             className="hands-nail-label font-mono text-[12px] font-black"
           >
-            {keyName(box.key)}
+            {keyName(box.key, locale)}
           </text>
         );
       })}

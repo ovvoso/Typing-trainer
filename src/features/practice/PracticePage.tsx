@@ -31,6 +31,7 @@ import {
   type EngineState,
   type Mode,
 } from "../typing/useTypingEngine";
+import { useT } from "../../shared/i18n";
 
 /** Réglages de l'entraînement libre. */
 type PracticeConfig = Omit<EngineConfig, "lesson" | "focus" | "session"> & {
@@ -50,6 +51,7 @@ interface Props {
 
 /** Entraînement libre : durée ou nombre de mots, options de texte. */
 export function PracticePage({ history, heatmap, onType, onPlayed }: Props) {
+  const t = useT();
   const [config, setConfig] = useState<PracticeConfig>(() => ({
     mode: "time",
     amount: 30,
@@ -160,21 +162,28 @@ export function PracticePage({ history, heatmap, onType, onPlayed }: Props) {
     );
   }
 
+  const amount = String(config.amount);
   const ghostNote =
     config.ghost && !ghost
-      ? `Termine une partie en ${config.mode === "time" ? `${String(config.amount)} secondes` : `${String(config.amount)} mots`} : elle deviendra ton fantôme.`
+      ? t({
+          fr: `Termine une partie en ${config.mode === "time" ? `${amount} secondes` : `${amount} mots`} : elle deviendra ton fantôme.`,
+          en: `Finish a game in ${config.mode === "time" ? `${amount} seconds` : `${amount} words`}: it will become your ghost.`,
+        })
       : null;
 
   const weakKeysNote = config.weakKeys ? (
     Object.keys(focusKeys).length > 0 ? (
       <>
-        Touches ciblées :{" "}
+        {t({ fr: "Touches ciblées :", en: "Targeted keys:" })}{" "}
         <span className="font-mono font-bold text-accent-ink">
           {Object.keys(focusKeys).join(" · ")}
         </span>
       </>
     ) : (
-      "Joue quelques parties pour repérer tes touches faibles."
+      t({
+        fr: "Joue quelques parties pour repérer tes touches faibles.",
+        en: "Play a few games to find your weak keys.",
+      })
     )
   ) : null;
 
@@ -247,7 +256,7 @@ export function PracticePage({ history, heatmap, onType, onPlayed }: Props) {
         live={
           engineConfig.mode === "time"
             ? Math.ceil(timeLeft)
-            : `${stats.wpm} mpm`
+            : `${String(stats.wpm)} ${t({ fr: "mpm", en: "wpm" })}`
         }
         target={target}
         input={input}

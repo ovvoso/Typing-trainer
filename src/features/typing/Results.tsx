@@ -22,6 +22,7 @@ import type { RunComparison } from "../stats/history";
 import type { EngineStats, KeyStats, Sample } from "./engine";
 import { consistency, missedKeys } from "./insights";
 import { WpmChart } from "./WpmChart";
+import { useLocale, useT, type Locale } from "../../shared/i18n";
 
 interface Props {
   stats: EngineStats;
@@ -42,12 +43,15 @@ interface Props {
   onRestart: () => void;
 }
 
-function modeLabel(mode: string, amount: number): string {
-  return mode === "time" ? `${amount} secondes` : `${amount} mots`;
+function modeLabel(mode: string, amount: number, locale: Locale): string {
+  const n = String(amount);
+  if (locale === "en") return mode === "time" ? `${n} seconds` : `${n} words`;
+  return mode === "time" ? `${n} secondes` : `${n} mots`;
 }
 
-function keyName(key: string): string {
-  return key === " " ? "espace" : key;
+function keyName(key: string, locale: Locale): string {
+  if (key !== " ") return key;
+  return locale === "en" ? "space" : "espace";
 }
 
 export function Results({
@@ -63,6 +67,12 @@ export function Results({
   ghost = null,
   onRestart,
 }: Props) {
+  const t = useT();
+  const locale = useLocale();
+  const wpmUnit = t({ fr: "mpm", en: "wpm" });
+  const percent = (n: number) =>
+    t({ fr: `${String(n)} %`, en: `${String(n)}%` });
+  const modeText = modeLabel(mode, amount, locale);
   const raceDelta = ghost ? ghostDelta(stats.wpm, ghost) : null;
   const regularity = useMemo(() => consistency(samples), [samples]);
   const missed = useMemo(() => missedKeys(keyStats), [keyStats]);
@@ -85,15 +95,15 @@ export function Results({
         <div className="grid grid-cols-2 gap-3 md:grid-cols-1">
           <BigMetric
             icon={<Gauge size={28} aria-hidden="true" className="text-info" />}
-            label="mots par minute"
+            label={t({ fr: "mots par minute", en: "words per minute" })}
             value={stats.wpm}
           />
           <BigMetric
             icon={
               <Target size={28} aria-hidden="true" className="text-success" />
             }
-            label="précision"
-            value={`${stats.accuracy} %`}
+            label={t({ fr: "précision", en: "accuracy" })}
+            value={percent(stats.accuracy)}
           />
         </div>
         <div className="rounded-3xl border-2 border-border p-4">
@@ -102,19 +112,31 @@ export function Results({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Stat label="vitesse brute" value={`${stats.raw} mpm`} />
         <Stat
-          label="caractères justes / faux"
+          label={t({ fr: "vitesse brute", en: "raw speed" })}
+          value={`${String(stats.raw)} ${wpmUnit}`}
+        />
+        <Stat
+          label={t({
+            fr: "caractères justes / faux",
+            en: "correct / wrong characters",
+          })}
           value={`${stats.correctChars} / ${stats.incorrectChars}`}
         />
-        <Stat label="frappes" value={stats.totalKeystrokes} />
-        {regularity !== null && (
-          <Stat label="régularité" value={`${regularity} %`} />
-        )}
-        <Stat label="mode" value={modeLabel(mode, amount)} />
         <Stat
-          label="record"
-          value={`${best} mpm`}
+          label={t({ fr: "frappes", en: "keystrokes" })}
+          value={stats.totalKeystrokes}
+        />
+        {regularity !== null && (
+          <Stat
+            label={t({ fr: "régularité", en: "consistency" })}
+            value={percent(regularity)}
+          />
+        )}
+        <Stat label={t({ fr: "mode", en: "mode" })} value={modeText} />
+        <Stat
+          label={t({ fr: "record", en: "best" })}
+          value={`${String(best)} ${wpmUnit}`}
           icon={<Trophy size={24} aria-hidden="true" className="text-streak" />}
         />
       </div>
@@ -130,21 +152,35 @@ export function Results({
               icon={<GhostIcon size={22} />}
             >
               {raceDelta > 0
-                ? `Fantôme battu de ${String(raceDelta)} mpm !`
+                ? t({
+                    fr: `Fantôme battu de ${String(raceDelta)} mpm !`,
+                    en: `Ghost beaten by ${String(raceDelta)} wpm!`,
+                  })
                 : raceDelta === 0
-                  ? "Égalité parfaite avec ton fantôme."
-                  : `Ton fantôme a gagné de ${String(-raceDelta)} mpm.`}
+                  ? t({
+                      fr: "Égalité parfaite avec ton fantôme.",
+                      en: "A perfect tie with your ghost.",
+                    })
+                  : t({
+                      fr: `Ton fantôme a gagné de ${String(-raceDelta)} mpm.`,
+                      en: `Your ghost won by ${String(-raceDelta)} wpm.`,
+                    })}
             </Callout>
           )}
           {goalReachedStreak !== null && (
             <Callout tone="streak" icon={<Flame size={22} />}>
-              Objectif du jour atteint ! Série de {goalReachedStreak} jour
-              {goalReachedStreak > 1 ? "s" : ""}.
+              {t({
+                fr: `Objectif du jour atteint ! Série de ${String(goalReachedStreak)} jour${goalReachedStreak > 1 ? "s" : ""}.`,
+                en: `Daily goal reached! ${String(goalReachedStreak)}-day streak.`,
+              })}
             </Callout>
           )}
           {comparison?.isRecord && (
             <Callout tone="streak" icon={<Trophy size={22} />}>
-              Nouveau record ! L'ancien était de {comparison.previousBest} mpm.
+              {t({
+                fr: `Nouveau record ! L'ancien était de ${String(comparison.previousBest)} mpm.`,
+                en: `New record! The previous one was ${String(comparison.previousBest)} wpm.`,
+              })}
             </Callout>
           )}
           {delta !== null && comparison?.average != null && (
@@ -158,25 +194,28 @@ export function Results({
                 )
               }
             >
-              {delta >= 0 ? "+" : ""}
-              {delta} mpm par rapport à ta moyenne en {modeLabel(mode, amount)}{" "}
-              ({comparison.average} mpm).
+              {t({
+                fr: `${delta >= 0 ? "+" : ""}${String(delta)} mpm par rapport à ta moyenne en ${modeText} (${String(comparison.average)} mpm).`,
+                en: `${delta >= 0 ? "+" : ""}${String(delta)} wpm compared with your ${modeText} average (${String(comparison.average)} wpm).`,
+              })}
             </Callout>
           )}
           {comparison?.average === null && (
             <Callout tone="neutral" icon={<Flag size={22} />}>
-              Première partie en {modeLabel(mode, amount)} : elle servira de
-              référence.
+              {t({
+                fr: `Première partie en ${modeText} : elle servira de référence.`,
+                en: `First game in ${modeText}: it will be your baseline.`,
+              })}
             </Callout>
           )}
           {missed.length > 0 && (
             <Callout tone="neutral" icon={<Crosshair size={22} />}>
-              Touches ratées :{" "}
+              {t({ fr: "Touches ratées :", en: "Missed keys:" })}{" "}
               {missed.map((m, i) => (
                 <span key={m.key}>
                   {i > 0 && " · "}
                   <span className="font-mono font-bold text-error">
-                    {keyName(m.key)}
+                    {keyName(m.key, locale)}
                   </span>{" "}
                   ×{m.errors}
                 </span>
@@ -192,7 +231,7 @@ export function Results({
           onClick={onRestart}
           icon={<RotateCcw size={20} aria-hidden="true" />}
         >
-          Rejouer
+          {t({ fr: "Rejouer", en: "Play again" })}
         </Button>
       </div>
     </div>

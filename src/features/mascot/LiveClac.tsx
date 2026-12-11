@@ -10,6 +10,7 @@ import {
 } from "./live";
 import { Mascot } from "./Mascot";
 import { MASCOT_NAME } from "./messages";
+import { useT } from "../../shared/i18n";
 
 interface Props {
   status: Status;
@@ -19,10 +20,19 @@ interface Props {
 
 const IDLE: LiveLine = {
   mood: "wave",
-  text: "Doigts sur la rangée de repos… et c'est parti !",
+  text: {
+    fr: "Doigts sur la rangée de repos… et c'est parti !",
+    en: "Fingers on the home row… and off we go!",
+  },
 };
-const RUNNING: LiveLine = { mood: "happy", text: "Je te regarde, vas-y !" };
-const FINISHED: LiveLine = { mood: "cheer", text: "Terminé ! Voyons ça…" };
+const RUNNING: LiveLine = {
+  mood: "happy",
+  text: { fr: "Je te regarde, vas-y !", en: "I'm watching, go for it!" },
+};
+const FINISHED: LiveLine = {
+  mood: "cheer",
+  text: { fr: "Terminé ! Voyons ça…", en: "Done! Let's see…" },
+};
 
 /** Le dessin ne change qu'avec l'humeur, pas à chaque touche. */
 const MemoMascot = memo(Mascot);
@@ -33,6 +43,7 @@ const MemoMascot = memo(Mascot);
  * frappe, calculée en O(1).
  */
 export function LiveClac({ status, target, input }: Props) {
+  const t = useT();
   const [shown, setShown] = useState(() => liveClacPreference.load() === "on");
   // Suit la saisie d'un rendu à l'autre (mise à jour pendant le rendu,
   // comme le recommande react.dev, sans effet).
@@ -50,7 +61,7 @@ export function LiveClac({ status, target, input }: Props) {
         }}
         className="self-start rounded-xl px-2 py-1 text-sm font-bold text-subtle hover:text-text"
       >
-        Afficher {MASCOT_NAME}
+        {t({ fr: "Afficher", en: "Show" })} {MASCOT_NAME}
       </button>
     );
   }
@@ -69,13 +80,13 @@ export function LiveClac({ status, target, input }: Props) {
         key={key}
         className="relative mb-6 animate-pop rounded-2xl border-2 border-border bg-surface px-3 py-2 text-left text-sm font-extrabold text-text lg:order-first lg:mb-2 lg:text-center lg:text-base"
       >
-        <span className="sr-only">{MASCOT_NAME} : </span>
-        {line.text}
+        <span className="sr-only">{`${MASCOT_NAME}${t({ fr: " : ", en: ": " })}`}</span>
+        {t(line.text)}
       </p>
       <button
         type="button"
-        aria-label={`Masquer ${MASCOT_NAME}`}
-        title={`Masquer ${MASCOT_NAME}`}
+        aria-label={`${t({ fr: "Masquer", en: "Hide" })} ${MASCOT_NAME}`}
+        title={`${t({ fr: "Masquer", en: "Hide" })} ${MASCOT_NAME}`}
         onClick={() => {
           liveClacPreference.save("off");
           setShown(false);

@@ -6,11 +6,12 @@ import {
   FINGER_LABELS,
   keyName,
   pressLabel,
-  shiftSide,
+  shiftLabel,
   strokeFor,
   type KeyDef,
   type Layout,
 } from "./layout";
+import { useLocale, type Locale } from "../../shared/i18n";
 
 interface Props {
   /** Prochain caractère à taper (tel qu'il apparaît dans le texte). */
@@ -45,22 +46,26 @@ function statFor(key: KeyDef, heatmap: Heatmap): KeyStat | undefined {
 }
 
 /** Consigne affichée sous le clavier pour la prochaine touche. */
-function hintFor(char: string | null, layout: Layout): string | null {
+function hintFor(
+  char: string | null,
+  layout: Layout,
+  locale: Locale,
+): string | null {
   if (char === null) return null;
   const stroke = strokeFor(char, layout);
   if (!stroke) return null;
-  const finger = FINGER_LABELS[stroke.key.finger];
+  const finger = FINGER_LABELS[stroke.key.finger][locale];
   const shift = stroke.altGr
     ? "AltGr + "
     : stroke.shift
-      ? `Maj ${shiftSide(stroke.key.finger)} + `
+      ? `${shiftLabel(stroke.key.finger, locale)} + `
       : "";
+  const key = keyName(stroke.key, locale);
   if (stroke.dead) {
-    return `${pressLabel(stroke.dead)} puis ${shift}${keyName(stroke.key)} · ${finger}`;
+    const then = locale === "en" ? "then" : "puis";
+    return `${pressLabel(stroke.dead, locale)} ${then} ${shift}${key} · ${finger}`;
   }
-  return stroke.altGr
-    ? `${shift}${keyName(stroke.key)} · ${finger}`
-    : `${shift}${finger}`;
+  return stroke.altGr ? `${shift}${key} · ${finger}` : `${shift}${finger}`;
 }
 
 export const VirtualKeyboard = memo(function VirtualKeyboard({
@@ -69,6 +74,7 @@ export const VirtualKeyboard = memo(function VirtualKeyboard({
   highlight,
   layout: layoutProp,
 }: Props) {
+  const locale = useLocale();
   const contextLayout = useLayout();
   const layout = layoutProp ?? contextLayout;
   // Stats par touche, recalculées seulement quand la heatmap change.
@@ -82,14 +88,14 @@ export const VirtualKeyboard = memo(function VirtualKeyboard({
   }, [heatmap, layout]);
 
   const stroke = nextChar === null ? null : strokeFor(nextChar, layout);
-  const hint = hintFor(nextChar, layout);
+  const hint = hintFor(nextChar, layout, locale);
 
   const renderKey = (key: KeyDef) => {
     const stat = stats.get(key.id);
     const rate = errorRate(stat);
     const isNext = stroke?.key.id === key.id || highlight?.has(key.id) === true;
     const isDead = stroke?.dead?.key.id === key.id;
-    const label = keyName(key);
+    const label = keyName(key, locale);
     const style: CSSProperties = {
       backgroundColor: isNext ? "var(--color-surface)" : tint(rate),
       borderBottomColor: FINGER_COLORS[key.finger],
@@ -99,9 +105,9 @@ export const VirtualKeyboard = memo(function VirtualKeyboard({
       <div
         key={key.id}
         data-key={key.id}
-        title={`${label} · ${FINGER_LABELS[key.finger]}${
+        title={`${label} · ${FINGER_LABELS[key.finger][locale]}${
           stat
-            ? ` · ${stat.errors}/${stat.attempts} erreurs (${Math.round(rate * 100)}%)`
+            ? ` · ${String(stat.errors)}/${String(stat.attempts)} ${locale === "en" ? "errors" : "erreurs"} (${String(Math.round(rate * 100))}%)`
             : ""
         }`}
         className={`flex h-11 flex-1 items-center justify-center rounded-lg border-b-4 font-mono text-base font-bold transition-colors ${
