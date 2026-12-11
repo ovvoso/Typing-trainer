@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { hrefFor, navigate } from "../../app/routes";
 import type { Heatmap } from "../keyboard/heatmap";
 import { findWeakKeys } from "../review/review";
@@ -7,19 +7,20 @@ import { ReviewCard } from "../review/ReviewCard";
 import { NotFoundPage } from "../errors/NotFoundPage";
 import { useLayout } from "../keyboard/LayoutContext";
 import { useUserData } from "../sync/userData";
-import { chaptersFor, type Lesson } from "./catalog";
+import { chaptersFor, findLesson, LEGEND_PREFIX, lessonIndex } from "./catalog";
 import { legendId, legendLesson } from "./legend";
 import { LegendPlayer } from "./LegendPlayer";
 import { LessonMap } from "./LessonMap";
 import { LessonPlayer } from "./LessonPlayer";
-import type { LessonProgress } from "./progress";
+import { isUnlocked, type LessonProgress } from "./progress";
 
 interface Props {
   progress: LessonProgress;
-  /** Leçon ouverte (adresse `#/lecons/<id>`), déjà vérifiée débloquée. */
-  lesson: Lesson | null;
-  /** Défi légendaire ouvert (adresse `#/lecons/legende-<chapitre>`). */
-  legend: string | null;
+  /**
+   * Identifiant de l'adresse : leçon (`#/lecons/<id>`) ou défi légendaire
+   * (`#/lecons/legende-<chapitre>`), vérifié ici.
+   */
+  lessonId: string | null;
   heatmap: Heatmap;
   /** Abonné frappe Pro (révision ciblée, défis légendaires). */
   pro: boolean;
@@ -30,17 +31,32 @@ interface Props {
 /** Onglet Leçons : la carte du parcours, ou la leçon ouverte. */
 export function LessonsPage({
   progress,
-  lesson,
-  legend,
+  lessonId,
   heatmap,
   pro,
   onType,
   onPlayed,
 }: Props) {
-  const chapters = chaptersFor(useLayout().id);
+  const layout = useLayout().id;
+  const chapters = chaptersFor(layout);
+  const legend = lessonId?.startsWith(LEGEND_PREFIX)
+    ? lessonId.slice(LEGEND_PREFIX.length)
+    : null;
+  // Leçon de l'adresse : `undefined` si elle n'existe pas.
+  const found =
+    lessonId === null || legend !== null ? null : findLesson(lessonId, layout);
+  // Ouverte seulement si elle est débloquée.
+  const lesson =
+    found && isUnlocked(lessonIndex(found), progress) ? found : null;
+  const locked = found != null && lesson === null;
+  // Leçon verrouillée : retour à la carte.
+  useEffect(() => {
+    if (locked) navigate(hrefFor("lessons"), true);
+  }, [locked]);
   const weak = useMemo(() => findWeakKeys(heatmap), [heatmap]);
   const { words } = useUserData();
   const missed = useMemo(() => wordsToReview(words).length, [words]);
+  if (found === undefined) return <NotFoundPage />;
   if (legend !== null) {
     const index = chapters.findIndex((c) => c.id === legend);
     const chapter = chapters[index];

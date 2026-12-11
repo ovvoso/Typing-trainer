@@ -9,7 +9,7 @@ import {
   mergeProgress,
   progressStore,
   type LessonProgress,
-} from "../lessons/progress";
+} from "../lessons/store";
 import { dailyStore, mergeDaily, type DailyState } from "../goals/daily";
 import {
   heatmapStore,

@@ -10,6 +10,8 @@
 import { LAYOUTS, type LayoutId } from "../keyboard/layout";
 import type { ContentId } from "./content";
 
+export { PASS_ACCURACY, passes, starsFor } from "./scoring";
+
 export type LessonKind =
   /** Groupes de lettres pour mémoriser de nouvelles touches. */
   | "drill"
@@ -67,9 +69,6 @@ export interface Chapter {
 
 /** Adresse du défi légendaire d'un chapitre : `#/lecons/legende-<chapitre>`. */
 export const LEGEND_PREFIX = "legende-";
-
-/** Précision minimale pour valider une leçon. */
-export const PASS_ACCURACY = 90;
 
 const LETTERS = "abcdefghijklmnopqrstuvwxyz";
 const ACCENTS = "éèàùçâêîôûëï";
@@ -851,27 +850,6 @@ const positions = new Map(lessons.map((lesson, i) => [lesson.id, i]));
 /** Rang de la leçon dans le parcours (le même pour toutes les dispositions). */
 export function lessonIndex(lesson: Lesson): number {
   return positions.get(lesson.id) ?? -1;
-}
-
-/** La leçon est validée par cette partie. */
-export function passes(lesson: Lesson, wpm: number, accuracy: number): boolean {
-  return accuracy >= PASS_ACCURACY && wpm >= (lesson.minWpm ?? 0);
-}
-
-/**
- * Étoiles obtenues (0 à 3) : 1 pour une leçon validée, 2 en atteignant la
- * vitesse visée avec 95 % de précision, 3 avec 40 % de vitesse en plus et
- * 98 % de précision.
- */
-export function starsFor(
-  lesson: Lesson,
-  wpm: number,
-  accuracy: number,
-): number {
-  if (!passes(lesson, wpm, accuracy)) return 0;
-  if (wpm >= lesson.targetWpm * 1.4 && accuracy >= 98) return 3;
-  if (wpm >= lesson.targetWpm && accuracy >= 95) return 2;
-  return 1;
 }
 
 /** La leçon commence par un écran de présentation (nouvelles touches, règle). */
