@@ -116,7 +116,7 @@ test("accessibilité : paiement en mode test", async ({ page }) => {
     route.fulfill({ json: { mode: "test", tester: true } }),
   );
   await open(page, "#/pro");
-  await page.getByRole("button", { name: "Choisir Pro mensuel" }).click();
+  await page.getByRole("button", { name: "Choisir (Pro mensuel)" }).click();
   await expect(page.getByLabel("Pays")).toBeVisible();
   expect(await audit(page)).toEqual([]);
 });

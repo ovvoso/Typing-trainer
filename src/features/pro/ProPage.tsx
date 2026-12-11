@@ -30,13 +30,18 @@ import {
 } from "./pricing";
 import {
   isProActive,
+  NO_PRO,
   OFFER_IDS,
+  offerAction,
   OFFERS,
+  planName,
   type Offer,
+  type OfferAction,
   type OfferId,
 } from "./pro";
 import { PromoForm } from "./PromoForm";
-import { usePaymentConfig, usePro, type ProView } from "./usePro";
+import { usePaymentConfig } from "./usePaymentConfig";
+import type { ProView } from "./usePro";
 
 const DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
 
@@ -82,9 +87,16 @@ const FREE = [
 ];
 
 /** Page frappe Pro : offres, état de l'abonnement, code promo. */
-export function ProPage({ account }: { account: AccountState }) {
+export function ProPage({
+  account,
+  pro,
+}: {
+  account: AccountState;
+  /** Droits Pro du compte, lus par l'app (voir `usePro`). */
+  pro: { view: ProView; refresh: () => void };
+}) {
   const userId = account.status === "signedIn" ? account.userId : null;
-  const { view, refresh } = usePro(userId);
+  const { view, refresh } = pro;
   const payment = usePaymentConfig(userId);
   const [now] = useState(Date.now);
   const [countryCode, setCountryCode] = useState(loadCountry);
@@ -145,6 +157,15 @@ export function ProPage({ account }: { account: AccountState }) {
                 key={offer}
                 offer={OFFERS[offer]}
                 currency={country.currency}
+                action={
+                  offer === "certificate"
+                    ? null
+                    : offerAction(
+                        view.status === "ready" ? view.value : NO_PRO,
+                        offer,
+                        now,
+                      )
+                }
                 onChoose={
                   open && offer !== "certificate"
                     ? () => {
@@ -252,7 +273,8 @@ function Status({
   if (view.status === "ready" && isProActive(view.value, now)) {
     return (
       <MascotSays mood="cheer">
-        Tu es Pro jusqu'au {DATE.format(view.value.proUntil ?? now)}. Merci !
+        {planName(view.value.plan)} actif jusqu'au{" "}
+        {DATE.format(view.value.proUntil ?? now)}. Merci d'être Pro !
       </MascotSays>
     );
   }
@@ -273,13 +295,25 @@ function Status({
   return null;
 }
 
+/** Libellé du bouton d'une offre, selon l'abonnement en cours. */
+const ACTION_LABELS: Readonly<Record<OfferAction, string>> = {
+  buy: "Choisir",
+  renew: "Renouveler",
+  upgrade: "Passer à l'annuel",
+  current: "Ton offre",
+  included: "Inclus",
+};
+
 function OfferCard({
   offer,
   currency,
+  action,
   onChoose,
 }: {
   offer: Offer;
   currency: Currency;
+  /** `null` : offre « certificat », achetée sous le certificat. */
+  action: OfferAction | null;
   /** `null` : paiement fermé, ou offre achetée ailleurs (certificat). */
   onChoose: (() => void) | null;
 }) {
@@ -309,16 +343,39 @@ function OfferCard({
           À débloquer sous ton certificat, après le test.
         </p>
       ) : (
-        <Button
-          block
-          disabled={!onChoose}
-          onClick={onChoose ?? undefined}
-          className="mt-auto"
-          aria-label={onChoose ? `Choisir ${offer.name}` : undefined}
-        >
-          {onChoose ? "Choisir" : "Bientôt"}
-        </Button>
+        <OfferButton offer={offer} action={action} onChoose={onChoose} />
       )}
     </section>
+  );
+}
+
+function OfferButton({
+  offer,
+  action,
+  onChoose,
+}: {
+  offer: Offer;
+  action: OfferAction | null;
+  onChoose: (() => void) | null;
+}) {
+  if (action === "current" || action === "included") {
+    return (
+      <p className="mt-auto flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-accent/15 text-sm font-extrabold text-accent-ink uppercase">
+        <Crown size={18} aria-hidden="true" />
+        {ACTION_LABELS[action]}
+      </p>
+    );
+  }
+  const label = onChoose ? ACTION_LABELS[action ?? "buy"] : "Bientôt";
+  return (
+    <Button
+      block
+      disabled={!onChoose}
+      onClick={onChoose ?? undefined}
+      className="mt-auto"
+      aria-label={onChoose ? `${label} (${offer.name})` : undefined}
+    >
+      {label}
+    </Button>
   );
 }

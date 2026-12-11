@@ -1,3 +1,4 @@
+import { Crown } from "lucide-react";
 import { useState } from "react";
 
 const COLORS = [
@@ -25,10 +26,48 @@ export function Avatar({
   name,
   url,
   size = 40,
+  pro = false,
 }: {
   name: string;
   url: string | null;
   size?: number;
+  /** Abonné frappe Pro : petite couronne en haut à droite. */
+  pro?: boolean;
+}) {
+  const picture = <Picture name={name} url={url} size={size} />;
+  if (!pro) return picture;
+  const badge = Math.max(16, Math.round(size * 0.42));
+  return (
+    <span className="relative inline-flex shrink-0">
+      {picture}
+      <span
+        aria-hidden="true"
+        style={{
+          width: badge,
+          height: badge,
+          top: -badge * 0.25,
+          right: -badge * 0.25,
+        }}
+        className="absolute flex items-center justify-center rounded-full border-2 border-surface bg-[#ffc21a] text-[#7a5200]"
+      >
+        <Crown
+          size={Math.round(badge * 0.62)}
+          strokeWidth={2.75}
+          fill="currentColor"
+        />
+      </span>
+    </span>
+  );
+}
+
+function Picture({
+  name,
+  url,
+  size,
+}: {
+  name: string;
+  url: string | null;
+  size: number;
 }) {
   // Adresse de la photo qui n'a pas pu être chargée (on affiche l'initiale).
   const [failedUrl, setFailedUrl] = useState<string | null>(null);

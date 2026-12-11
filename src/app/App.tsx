@@ -33,6 +33,8 @@ import { isUnlocked } from "../features/lessons/progress";
 import { userData, useUserData } from "../features/sync/userData";
 import { useSync } from "../features/sync/useSync";
 import { useLeagueXp } from "../features/leagues/useLeagueXp";
+import { isProActive } from "../features/pro/pro";
+import { usePro } from "../features/pro/usePro";
 import { useReminders } from "../features/reminders/useReminders";
 import { welcomedPreference } from "../features/onboarding/welcomed";
 
@@ -147,6 +149,11 @@ export default function App() {
   const account = useAccount();
   useSync(account.state.status === "signedIn" ? account.state.userId : null);
   useLeagueXp(account.state, rewards, dailyNow);
+  const pro = usePro(
+    account.state.status === "signedIn" ? account.state.userId : null,
+  );
+  const isPro =
+    pro.view.status === "ready" && isProActive(pro.view.value, dailyNow);
   useReminders(daily);
   usePrefetchPages();
   const signOut = useCallback(() => {
@@ -241,6 +248,7 @@ export default function App() {
             <AccountMenu
               state={account.state}
               onSignOut={signOut}
+              pro={isPro}
               expanded
               placement="up"
             />
@@ -266,7 +274,11 @@ export default function App() {
                 </div>
               </DailyGoalButton>
               <span className="md:hidden">
-                <AccountMenu state={account.state} onSignOut={signOut} />
+                <AccountMenu
+                  state={account.state}
+                  onSignOut={signOut}
+                  pro={isPro}
+                />
               </span>
             </div>
           </header>
@@ -309,6 +321,7 @@ export default function App() {
                   <CertificatePage
                     heatmap={heatmap}
                     account={account.state}
+                    pro={pro}
                     onType={sound.play}
                     onPlayed={setDailyNow}
                   />
@@ -333,11 +346,14 @@ export default function App() {
                   />
                 )}
 
-                {route === "pro" && <ProPage account={account.state} />}
+                {route === "pro" && (
+                  <ProPage account={account.state} pro={pro} />
+                )}
 
                 {route === "profile" && (
                   <ProfilePage
                     account={account}
+                    pro={isPro}
                     progress={progress}
                     history={history}
                     streak={dailySummary.streak}

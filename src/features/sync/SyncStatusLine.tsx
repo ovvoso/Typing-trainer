@@ -1,9 +1,8 @@
+import { useEffect, useState } from "react";
 import { useSyncStatus, type SyncStatus } from "./status";
 
-const TIME = new Intl.DateTimeFormat("fr-FR", {
-  hour: "2-digit",
-  minute: "2-digit",
-});
+/** « Synchronisé » reste affiché ce temps, puis s'efface. */
+const SYNCED_VISIBLE_MS = 3000;
 
 function describe({ phase, lastSyncedAt }: SyncStatus): string | null {
   switch (phase) {
@@ -12,9 +11,7 @@ function describe({ phase, lastSyncedAt }: SyncStatus): string | null {
     case "syncing":
       return "Synchronisation…";
     case "synced":
-      return lastSyncedAt === null
-        ? "Synchronisé"
-        : `Synchronisé à ${TIME.format(lastSyncedAt)}`;
+      return lastSyncedAt === null ? null : "Synchronisé";
     case "offline":
       return "Hors ligne : tes progrès seront envoyés au retour du réseau.";
     case "error":
@@ -24,11 +21,31 @@ function describe({ phase, lastSyncedAt }: SyncStatus): string | null {
   }
 }
 
-/** État de la synchronisation des progrès, sous le compte connecté. */
+/**
+ * État de la synchronisation des progrès, sous le compte connecté :
+ * « Synchronisation… », puis « Synchronisé » quelques secondes. Les
+ * problèmes (hors ligne, erreur) restent affichés.
+ */
 export function SyncStatusLine() {
   const status = useSyncStatus();
+  // Synchronisation dont le message « Synchronisé » a déjà disparu.
+  const [faded, setFaded] = useState<number | null>(null);
+  const { phase, lastSyncedAt } = status;
+
+  useEffect(() => {
+    if (phase !== "synced" || lastSyncedAt === null) return;
+    const timer = window.setTimeout(() => {
+      setFaded(lastSyncedAt);
+    }, SYNCED_VISIBLE_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [phase, lastSyncedAt]);
+
   const text = describe(status);
-  if (text === null) return null;
+  if (text === null || (phase === "synced" && faded === lastSyncedAt)) {
+    return null;
+  }
   const warn = status.phase === "error" || status.phase === "outdated";
   return (
     <span

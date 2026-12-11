@@ -9,7 +9,8 @@ import { Checkout } from "../pro/Checkout";
 import { countryOf, formatPrice, loadCountry, PRICES } from "../pro/pricing";
 import { isProActive } from "../pro/pro";
 import { PromoForm } from "../pro/PromoForm";
-import type { PaymentView, ProView } from "../pro/usePro";
+import type { PaymentView } from "../pro/usePaymentConfig";
+import type { ProView } from "../pro/usePro";
 import type { Certificate } from "./certificate";
 
 const LINK_BUTTON =

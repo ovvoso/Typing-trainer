@@ -8,10 +8,13 @@ import {
 
 describe("profil", () => {
   it("prend le début de l'e-mail comme nom par défaut", () => {
-    expect(defaultName("awa.ba@mail.com")).toBe("awa.ba");
+    expect(defaultName("awa.ba@mail.com")).toBe("Awa Ba");
+    expect(defaultName("thiernomaadjous@gmail.com")).toBe("Thiernomaadjous");
+    expect(defaultName("élodie_92@mail.fr")).toBe("Élodie");
+    expect(defaultName("1234@mail.fr")).toBe("Joueur");
     expect(
       profileFromUser({ email: "sow@mail.sn", user_metadata: {} }),
-    ).toEqual({ name: "sow", avatarUrl: null });
+    ).toEqual({ name: "Sow", named: false, avatarUrl: null });
   });
 
   it("lit le nom et la photo enregistrés", () => {
@@ -25,6 +28,7 @@ describe("profil", () => {
       }),
     ).toEqual({
       name: "Thierno",
+      named: true,
       avatarUrl: "https://x.supabase.co/a.webp?v=1",
     });
   });
@@ -35,7 +39,7 @@ describe("profil", () => {
         email: "sow@mail.sn",
         user_metadata: { display_name: 42, avatar_url: "" },
       }),
-    ).toEqual({ name: "sow", avatarUrl: null });
+    ).toEqual({ name: "Sow", named: false, avatarUrl: null });
   });
 
   it("nettoie le nom saisi", () => {
