@@ -42,6 +42,7 @@ const PAGES = [
   ["entraînement", "#/entrainement"],
   ["ligues", "#/ligues"],
   ["révision", "#/revision"],
+  ["défi légendaire", "#/lecons/legende-home"],
   ["test certifié", "#/certificat"],
   ["badges", "#/badges"],
   ["statistiques", "#/statistiques"],

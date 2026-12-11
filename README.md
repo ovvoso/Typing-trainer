@@ -202,6 +202,19 @@ l'appareil).
   `supabase/migrations/20261213000000_missed_words.sql` (colonne `words` de
   `user_data`). Sans elle, la synchro continue sans les mots ratés.
 
+## Défis légendaires (frappe Pro)
+
+- Chaque chapitre terminé finit par une couronne sur la carte : le défi
+  légendaire (`#/lecons/legende-<chapitre>`, `features/lessons/legend.ts`).
+- Le texte est celui de la dernière leçon du chapitre (40 mots au plus).
+  Aucune faute permise, et le temps accordé est celui de la vitesse visée
+  (2 étoiles). Une faute ou le temps écoulé arrête le défi tout de suite.
+- Réussi, il couronne le chapitre (bandeau et carte) et donne un badge doré
+  de la catégorie « Légendes ». La réussite est notée `legend: true` sur la
+  dernière leçon du chapitre : elle se synchronise avec les leçons, sans
+  nouvelle table.
+- Sans Pro, l'écran du défi présente les règles et mène vers `#/pro`.
+
 ## Ligues de la semaine
 
 Onglet **Ligues** (`#/ligues`, compte connecté) : groupes de 30 joueurs au

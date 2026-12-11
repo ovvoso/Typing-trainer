@@ -51,7 +51,7 @@ const CONFETTI_COLORS = [
 ];
 
 /** Confettis en CSS (aucune bibliothèque), réduits au minimum si l'utilisateur limite les animations. */
-function Confetti() {
+export function Confetti() {
   // Positions tirées une fois pour toutes (pas à chaque rendu).
   const [pieces] = useState(() =>
     Array.from({ length: 36 }, (_, i) => ({

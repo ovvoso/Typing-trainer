@@ -65,6 +65,9 @@ export interface Chapter {
   lessons: Lesson[];
 }
 
+/** Adresse du défi légendaire d'un chapitre : `#/lecons/legende-<chapitre>`. */
+export const LEGEND_PREFIX = "legende-";
+
 /** Précision minimale pour valider une leçon. */
 export const PASS_ACCURACY = 90;
 

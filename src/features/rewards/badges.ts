@@ -11,6 +11,7 @@ import { questProgress, totalXp, type RewardsState } from "./rewards";
 
 export type BadgeCategory =
   | "chapters"
+  | "legends"
   | "streak"
   | "quests"
   | "xp"
@@ -42,7 +43,8 @@ type Metric =
   | "speed"
   | "flawless"
   | "hours"
-  | `chapter:${string}`;
+  | `chapter:${string}`
+  | `legend:${string}`;
 
 export interface Badge {
   id: string;
@@ -57,6 +59,7 @@ export interface Badge {
 
 export const CATEGORIES: readonly { id: BadgeCategory; title: string }[] = [
   { id: "chapters", title: "Chapitres" },
+  { id: "legends", title: "Légendes" },
   { id: "streak", title: "Séries" },
   { id: "quests", title: "Quêtes" },
   { id: "xp", title: "Expérience" },
@@ -109,6 +112,16 @@ export const BADGES: readonly Badge[] = [
     rarity: chapterRarity(i, chapters.length),
     metric: `chapter:${chapter.id}`,
     target: chapter.lessons.length,
+  })),
+  // Défis légendaires (frappe Pro) : une couronne dorée par chapitre.
+  ...chapters.map((chapter, i): Badge => ({
+    id: `legend-${chapter.id}`,
+    category: "legends",
+    name: `${chapter.title} légendaire`,
+    description: `Réussis le défi légendaire du chapitre ${String(i + 1)}`,
+    rarity: "gold",
+    metric: `legend:${chapter.id}`,
+    target: 1,
   })),
   ...ladder(
     "streak",
@@ -290,6 +303,12 @@ export function metricValues(data: UserData): Map<Metric, number> {
     values.set(
       `chapter:${chapter.id}`,
       chapter.lessons.filter((l) => data.lessons[l.id]?.passed).length,
+    );
+    // Le défi légendaire est porté par la dernière leçon du chapitre.
+    const last = chapter.lessons.at(-1);
+    values.set(
+      `legend:${chapter.id}`,
+      last && data.lessons[last.id]?.legend === true ? 1 : 0,
     );
   }
   return values;

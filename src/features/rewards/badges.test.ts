@@ -42,6 +42,24 @@ describe("badges", () => {
     );
   });
 
+  it("donne une couronne par défi légendaire réussi", () => {
+    const [first] = chapters;
+    const last = first?.lessons.at(-1);
+    if (!first || !last) throw new Error("catalogue vide");
+    expect(BADGES.filter((b) => b.category === "legends")).toHaveLength(
+      chapters.length,
+    );
+    const stat = { passed: true, bestWpm: 30, bestAcc: 100, stars: 3 };
+    expect(
+      earned(data({ lessons: { [last.id]: stat } })).has(`legend-${first.id}`),
+    ).toBe(false);
+    expect(
+      earned(data({ lessons: { [last.id]: { ...stat, legend: true } } })).has(
+        `legend-${first.id}`,
+      ),
+    ).toBe(true);
+  });
+
   it("trouve la plus longue série, même ancienne", () => {
     const daily: DailyState = {
       goalMinutes: DEFAULT_GOAL,
