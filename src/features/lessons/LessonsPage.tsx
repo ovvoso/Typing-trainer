@@ -14,6 +14,14 @@ import { HandsGuide } from "../hands/HandsGuide";
 import { LessonMap } from "./LessonMap";
 import { LessonPlayer } from "./LessonPlayer";
 import { isUnlocked, type LessonProgress } from "./progress";
+import { TrackPage, TracksCard, TracksHome } from "../tracks/TracksPages";
+import {
+  findTrack,
+  trackHref,
+  trackLessonState,
+  trackOfLesson,
+  TRACKS_HOME,
+} from "../tracks/tracks";
 
 interface Props {
   progress: LessonProgress;
@@ -39,13 +47,31 @@ export function LessonsPage({
   onPlayed,
 }: Props) {
   const layout = useLayout().id;
+  // Parcours métiers : liste, parcours, ou une de leurs leçons.
+  const trackId = lessonId?.startsWith(`${TRACKS_HOME}-`)
+    ? lessonId.slice(TRACKS_HOME.length + 1)
+    : null;
+  const inTrack = lessonId === null ? undefined : trackOfLesson(lessonId);
+  const trackState = inTrack
+    ? trackLessonState(inTrack.track, inTrack.index, progress, pro)
+    : null;
+  const trackBlocked = trackState === "locked" || trackState === "pro";
+  // Leçon de parcours fermée : retour au parcours (offre Pro, ordre).
+  useEffect(() => {
+    if (inTrack && trackBlocked) navigate(trackHref(inTrack.track), true);
+  }, [inTrack, trackBlocked]);
   const chapters = chaptersFor(layout);
   const legend = lessonId?.startsWith(LEGEND_PREFIX)
     ? lessonId.slice(LEGEND_PREFIX.length)
     : null;
   // Leçon de l'adresse : `undefined` si elle n'existe pas.
+  const special =
+    legend !== null ||
+    lessonId === TRACKS_HOME ||
+    trackId !== null ||
+    inTrack !== undefined;
   const found =
-    lessonId === null || legend !== null ? null : findLesson(lessonId, layout);
+    lessonId === null || special ? null : findLesson(lessonId, layout);
   // Ouverte seulement si elle est débloquée.
   const lesson =
     found && isUnlocked(lessonIndex(found), progress) ? found : null;
@@ -58,6 +84,33 @@ export function LessonsPage({
   const { words } = useUserData();
   const missed = useMemo(() => wordsToReview(words).length, [words]);
   if (found === undefined) return <NotFoundPage />;
+  if (lessonId === TRACKS_HOME) return <TracksHome progress={progress} />;
+  if (trackId !== null) {
+    const track = findTrack(trackId);
+    if (!track) return <NotFoundPage />;
+    return <TrackPage track={track} progress={progress} pro={pro} />;
+  }
+  if (inTrack) {
+    if (trackBlocked) return null;
+    const { track, index } = inTrack;
+    const lesson = track.lessons[index];
+    if (!lesson) return <NotFoundPage />;
+    const last = index === track.lessons.length - 1;
+    return (
+      <LessonPlayer
+        key={lesson.id}
+        lesson={lesson}
+        heatmap={heatmap}
+        onType={onType}
+        onPlayed={onPlayed}
+        place={{
+          label: `Parcours métier · ${track.title}`,
+          back: trackHref(track),
+          next: last ? null : (track.lessons[index + 1] ?? null),
+        }}
+      />
+    );
+  }
   if (legend !== null) {
     const index = chapters.findIndex((c) => c.id === legend);
     const chapter = chapters[index];
@@ -93,6 +146,7 @@ export function LessonsPage({
   return (
     <>
       <ReviewCard weak={weak} missed={missed} pro={pro} />
+      <TracksCard />
       <LessonMap
         progress={progress}
         pro={pro}

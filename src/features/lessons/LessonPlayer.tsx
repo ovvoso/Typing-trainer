@@ -28,6 +28,11 @@ interface Props {
   onType: (correct: boolean) => void;
   /** Une partie vient d'être enregistrée (rafraîchit l'objectif du jour). */
   onPlayed: (now: number) => void;
+  /**
+   * Leçon hors de la carte (parcours métier) : libellé, page de retour et
+   * leçon suivante. Par défaut : chapitre de la carte.
+   */
+  place?: { label: string; back: string; next: Lesson | null };
 }
 
 interface Finished {
@@ -42,14 +47,23 @@ interface Finished {
  * avec barre d'avancement, puis écran de fin. Remonté (prop `key`) à chaque
  * nouvelle leçon : tout repart de zéro.
  */
-export function LessonPlayer({ lesson, heatmap, onType, onPlayed }: Props) {
+export function LessonPlayer({
+  lesson,
+  heatmap,
+  onType,
+  onPlayed,
+  place,
+}: Props) {
   const [started, setStarted] = useState(() => !needsIntro(lesson));
   const [finished, setFinished] = useState<Finished | null>(null);
   const found = chapterOf(lesson, useLayout().id);
-  const chapterLabel = found
-    ? `Chapitre ${String(found.number)} · ${found.chapter.title}`
-    : "Leçon";
-  const upcoming = nextLesson(lesson);
+  const chapterLabel =
+    place?.label ??
+    (found
+      ? `Chapitre ${String(found.number)} · ${found.chapter.title}`
+      : "Leçon");
+  const upcoming = place ? place.next : nextLesson(lesson);
+  const back = place?.back ?? hrefFor("lessons");
 
   const handleFinish = (state: EngineState) => {
     const { wpm, accuracy } = selectStats(state);
@@ -93,7 +107,7 @@ export function LessonPlayer({ lesson, heatmap, onType, onPlayed }: Props) {
   );
 
   const close = () => {
-    goBack(hrefFor("lessons"));
+    goBack(back);
   };
   const retry = () => {
     setFinished(null);
@@ -109,7 +123,7 @@ export function LessonPlayer({ lesson, heatmap, onType, onPlayed }: Props) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        goBack(hrefFor("lessons"));
+        goBack(back);
       } else if (e.key === "Tab" && started && status !== "finished") {
         e.preventDefault();
         reset();
@@ -119,7 +133,7 @@ export function LessonPlayer({ lesson, heatmap, onType, onPlayed }: Props) {
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-  }, [reset, started, status]);
+  }, [reset, started, status, back]);
 
   if (!started) {
     return (

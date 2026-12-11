@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { LESSON_CONTENT } from "../lessons/content";
+import { findLesson } from "../lessons/catalog";
+import {
+  TRACKS,
+  trackLessonState,
+  trackOfLesson,
+  trackSummary,
+} from "./tracks";
+
+describe("parcours métiers", () => {
+  it("propose quatre parcours qui finissent chacun par un test", () => {
+    expect(TRACKS.map((t) => t.id)).toEqual([
+      "secretariat",
+      "saisie",
+      "code",
+      "etudes",
+    ]);
+    for (const track of TRACKS) {
+      const last = track.lessons.at(-1);
+      expect(last?.kind, track.id).toBe("test");
+      expect(last?.minWpm, track.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("a des identifiants uniques, distincts des leçons de la carte", () => {
+    const ids = TRACKS.flatMap((t) => t.lessons.map((l) => l.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) {
+      expect(id).toMatch(/^metier-/);
+      expect(findLesson(id)).toBeUndefined();
+      expect(trackOfLesson(id)?.track.lessons.some((l) => l.id === id)).toBe(
+        true,
+      );
+    }
+  });
+
+  it("a du contenu pour chaque leçon", () => {
+    for (const lesson of TRACKS.flatMap((t) => t.lessons)) {
+      expect(lesson.content, lesson.id).toBeDefined();
+      const content = lesson.content ? LESSON_CONTENT[lesson.content] : {};
+      const size = (content.list?.length ?? 0) + (content.texts?.length ?? 0);
+      expect(size, lesson.id).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  it("offre la première leçon, puis demande frappe Pro", () => {
+    const track = TRACKS[0];
+    if (!track) throw new Error("parcours manquant");
+    expect(trackLessonState(track, 0, {}, false)).toBe("open");
+    expect(trackLessonState(track, 1, {}, false)).toBe("pro");
+    expect(trackLessonState(track, 1, {}, true)).toBe("locked");
+    const first = track.lessons[0]?.id ?? "";
+    const progress = {
+      [first]: { passed: true, bestWpm: 30, bestAcc: 97, stars: 2 },
+    };
+    expect(trackLessonState(track, 0, progress, false)).toBe("done");
+    expect(trackLessonState(track, 1, progress, true)).toBe("open");
+    expect(trackSummary(track, progress)).toMatchObject({
+      passed: 1,
+      stars: 2,
+      certified: false,
+    });
+  });
+});

@@ -8,6 +8,29 @@
  * guillemets « » ni de majuscules accentuées), ce que vérifient les tests.
  */
 
+import {
+  POLITENESS,
+  LETTER_HEADERS,
+  EMAILS_PRO,
+  MINUTES,
+  ADMIN_LETTER,
+  AMOUNTS,
+  DATES_PHONES,
+  CODES,
+  RECORDS,
+  INVOICE,
+  SYMBOLS,
+  JS_CODE,
+  WEB_CODE,
+  SQL_CODE,
+  CODE_TEST,
+  ABBREVIATIONS,
+  DEFINITIONS,
+  SUMMARIES,
+  REFERENCES,
+  NOTES_TEST,
+} from "./trackTexts";
+
 export interface LessonContent {
   /** Mots tirés au hasard. */
   list?: readonly string[];
@@ -1205,6 +1228,27 @@ const CONTENT = {
   html: { texts: HTML },
   js: { texts: JS },
   code: { texts: [...HTML, ...JS] },
+  // Parcours métiers (frappe Pro).
+  "track-politeness": { texts: POLITENESS },
+  "track-headers": { texts: LETTER_HEADERS },
+  "track-emails": { texts: EMAILS_PRO },
+  "track-minutes": { texts: MINUTES },
+  "track-letter": { texts: ADMIN_LETTER },
+  "track-amounts": { list: AMOUNTS },
+  "track-dates": { texts: DATES_PHONES },
+  "track-codes": { list: CODES },
+  "track-records": { texts: RECORDS },
+  "track-invoice": { texts: INVOICE },
+  "track-symbols": { list: SYMBOLS },
+  "track-js": { texts: JS_CODE },
+  "track-web": { texts: WEB_CODE },
+  "track-sql": { texts: SQL_CODE },
+  "track-code-test": { texts: CODE_TEST },
+  "track-abbrev": { list: ABBREVIATIONS },
+  "track-definitions": { texts: DEFINITIONS },
+  "track-summaries": { texts: SUMMARIES },
+  "track-references": { texts: REFERENCES },
+  "track-notes": { texts: NOTES_TEST },
 } as const satisfies Readonly<Record<string, LessonContent>>;
 
 export type ContentId = keyof typeof CONTENT;

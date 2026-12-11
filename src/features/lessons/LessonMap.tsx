@@ -1,3 +1,4 @@
+import { CHAPTER_COLORS } from "./colors";
 import {
   useEffect,
   useLayoutEffect,
@@ -26,7 +27,6 @@ import {
   lessons,
   PASS_ACCURACY,
   type Chapter,
-  type ChapterColor,
   type Lesson,
   type LessonKind,
 } from "./catalog";
@@ -44,19 +44,6 @@ interface Props {
   pro: boolean;
   onStart: (lesson: Lesson) => void;
 }
-
-/** Couleur de chaque chapitre (jeton du design system). */
-const COLORS: Readonly<Record<ChapterColor, string>> = {
-  green: "var(--color-success)",
-  blue: "var(--color-info)",
-  purple: "var(--color-purple)",
-  pink: "var(--color-pink)",
-  orange: "var(--color-streak)",
-  teal: "var(--color-teal)",
-  indigo: "var(--color-indigo)",
-  red: "var(--color-red)",
-  yellow: "var(--color-yellow)",
-};
 
 /** Leçons à côté desquelles se tient un ami de Clac (virages du chemin). */
 const COMPANION_SLOTS = [2, 6];
@@ -209,7 +196,7 @@ function ChapterSection({
   const first = chapter.lessons[0];
   // Chapitre pas encore ouvert : ses personnages dorment (gris, immobiles).
   const asleep = first ? !isUnlocked(lessonIndex(first), progress) : true;
-  const style = { "--chapter": COLORS[chapter.color] } as CSSProperties;
+  const style = { "--chapter": CHAPTER_COLORS[chapter.color] } as CSSProperties;
 
   return (
     <li style={style} className="flex flex-col gap-8">
