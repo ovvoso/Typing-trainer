@@ -53,6 +53,8 @@ const PAGES = [
   ["révision", "#/revision"],
   ["défi légendaire", "#/lecons/legende-home"],
   ["placer ses mains", "#/lecons/hands"],
+  ["parcours métiers", "#/lecons/metiers"],
+  ["parcours secrétariat", "#/lecons/metiers-secretariat"],
   ["test certifié", "#/certificat"],
   ["badges", "#/badges"],
   ["statistiques", "#/statistiques"],
