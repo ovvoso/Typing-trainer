@@ -13,7 +13,7 @@ import { Medal } from "./Medal";
 
 const RARITY_CHIPS: Readonly<Record<Rarity, string>> = {
   bronze:
-    "bg-[#cd7f32]/20 text-[color-mix(in_oklab,#cd7f32_60%,var(--color-text))]",
+    "bg-[#cd7f32]/20 text-[color-mix(in_oklab,#cd7f32_35%,var(--color-text))]",
   silver: "bg-[#c3ccd5]/20 text-subtle",
   gold: "bg-accent/20 text-accent-ink",
   diamond: "bg-info/20 text-info-ink",

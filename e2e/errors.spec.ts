@@ -72,6 +72,6 @@ test("une page qui ne se charge pas affiche l'écran de plantage", async ({
     page.getByRole("heading", { name: "Clac n'arrive pas à charger la suite" }),
   ).toBeHidden();
   await expect(
-    page.getByRole("button", { name: /^Leçon 1 sur \d+ : Index : f et j/ }),
+    page.getByRole("button", { name: /^Leçon 2 sur \d+ : Index : f et j/ }),
   ).toBeVisible();
 });

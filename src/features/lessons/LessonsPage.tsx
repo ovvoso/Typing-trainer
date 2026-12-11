@@ -10,6 +10,7 @@ import { useUserData } from "../sync/userData";
 import { chaptersFor, findLesson, LEGEND_PREFIX, lessonIndex } from "./catalog";
 import { legendId, legendLesson } from "./legend";
 import { LegendPlayer } from "./LegendPlayer";
+import { HandsGuide } from "../hands/HandsGuide";
 import { LessonMap } from "./LessonMap";
 import { LessonPlayer } from "./LessonPlayer";
 import { isUnlocked, type LessonProgress } from "./progress";
@@ -74,6 +75,9 @@ export function LessonsPage({
         onPlayed={onPlayed}
       />
     );
+  }
+  if (lesson?.kind === "guide") {
+    return <HandsGuide key={lesson.id} lesson={lesson} />;
   }
   if (lesson) {
     return (

@@ -78,6 +78,7 @@ function migrateV1(data: unknown): unknown {
  * étoile). Un test vérifie que chaque paire se suit bien dans le catalogue.
  */
 export const INSERTED: Readonly<Record<string, string>> = {
+  hands: "l1",
   "home-gh-mix": "l2",
   "l2-mix": "home-sl",
   "home-sl-mix": "l3",

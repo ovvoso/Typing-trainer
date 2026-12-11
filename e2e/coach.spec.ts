@@ -82,7 +82,7 @@ async function asPro(page: Page) {
 test("Clac donne un conseil après une partie", async ({ page }) => {
   await open(page, "#/lecons");
   await page
-    .getByRole("button", { name: /^Leçon 1 sur \d+ : Index : f et j/ })
+    .getByRole("button", { name: /^Leçon 2 sur \d+ : Index : f et j/ })
     .click();
   await page.getByRole("button", { name: "Commencer", exact: true }).click();
   await page.getByRole("button", { name: "C'est parti" }).click();

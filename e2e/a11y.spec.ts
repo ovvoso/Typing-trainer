@@ -52,6 +52,7 @@ const PAGES = [
   ["coach", "#/coach"],
   ["révision", "#/revision"],
   ["défi légendaire", "#/lecons/legende-home"],
+  ["placer ses mains", "#/lecons/hands"],
   ["test certifié", "#/certificat"],
   ["badges", "#/badges"],
   ["statistiques", "#/statistiques"],
@@ -157,7 +158,7 @@ for (const [name, path] of [
 }
 
 test.describe("première visite", () => {
-  test.use({ welcomed: false });
+  test.use({ welcomed: false, handsDone: false });
 
   test("accessibilité : page de présentation", async ({ page }) => {
     await page.goto("/decouvrir/");
@@ -177,7 +178,7 @@ test.describe("première visite", () => {
 test("une leçon se fait entièrement au clavier", async ({ page }) => {
   await open(page, "#/lecons");
   await page
-    .getByRole("button", { name: /^Leçon 1 sur \d+ : Index : f et j/ })
+    .getByRole("button", { name: /^Leçon 2 sur \d+ : Index : f et j/ })
     .focus();
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Commencer", exact: true }).focus();
@@ -197,7 +198,7 @@ test("une leçon se fait entièrement au clavier", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(
     page.getByRole("button", {
-      name: /^Leçon 1 sur \d+ : Index : f et j, validée/,
+      name: /^Leçon 2 sur \d+ : Index : f et j, validée/,
     }),
   ).toBeVisible();
 });

@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 
-test.use({ welcomed: false });
+test.use({ welcomed: false, handsDone: false });
 
 test("la page de présentation mène à l'app", async ({ page }) => {
   await page.goto("/decouvrir/");
