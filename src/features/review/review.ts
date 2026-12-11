@@ -138,6 +138,63 @@ export function reviewText(
 }
 
 // ---------------------------------------------------------------------------
+// Révision ciblée (frappe Pro) : mots ratés et mots des touches fragiles
+// ---------------------------------------------------------------------------
+
+/** Mots ratés travaillés par séance ciblée (chacun tapé deux fois). */
+export const TARGETED_WORDS = 12;
+/** Mots qui contiennent les touches fragiles, ajoutés à la séance ciblée. */
+const WEAK_KEY_WORDS = 10;
+
+/**
+ * Mélange sans deux mots identiques à la suite, quand c'est possible
+ * (Fisher-Yates, puis échanges locaux).
+ */
+export function shuffleWords(
+  words: readonly string[],
+  random: Random,
+): string[] {
+  const out = [...words];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j] ?? "", out[i] ?? ""];
+  }
+  for (let i = 1; i < out.length; i++) {
+    if (out[i] !== out[i - 1]) continue;
+    const k = out.findIndex(
+      (w, idx) =>
+        idx > i &&
+        w !== out[i - 1] &&
+        out[idx - 1] !== out[i] &&
+        out[idx + 1] !== out[i],
+    );
+    if (k !== -1) [out[i], out[k]] = [out[k] ?? "", out[i] ?? ""];
+  }
+  return out;
+}
+
+/**
+ * Séance ciblée : chaque mot raté deux fois, plus des mots du dictionnaire
+ * qui font travailler les touches fragiles, le tout mélangé.
+ */
+export function targetedText(
+  missed: readonly string[],
+  weak: readonly WeakKey[],
+  pool: readonly string[],
+  random: Random = Math.random,
+): string[] {
+  const words = missed.slice(0, TARGETED_WORDS);
+  // Les mots de `reviewText` après son échauffement.
+  const extra =
+    weak.length > 0
+      ? reviewText(weak, pool, random)
+          .slice(weak.length * DRILLS_PER_KEY)
+          .slice(0, WEAK_KEY_WORDS)
+      : [];
+  return shuffleWords([...words, ...words, ...extra], random);
+}
+
+// ---------------------------------------------------------------------------
 // Bilan
 // ---------------------------------------------------------------------------
 

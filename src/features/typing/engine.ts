@@ -57,6 +57,11 @@ export interface EngineState {
   readonly now: number;
   readonly samples: readonly Sample[];
   readonly errorsAtLastSample: number;
+  /**
+   * Début (dans `target`) de chaque mot où une erreur a été faite, même
+   * corrigée ensuite, dans l'ordre. Sert à la révision des mots ratés.
+   */
+  readonly missedWordStarts: readonly number[];
 }
 
 export type EngineAction =
@@ -91,7 +96,42 @@ export function createEngineState(
     now: 0,
     samples: [],
     errorsAtLastSample: 0,
+    missedWordStarts: [],
   };
+}
+
+/**
+ * Note le mot de la position `pos` comme raté (une seule fois). Une erreur
+ * sur l'espace compte pour le mot qui précède.
+ */
+function addMissedWord(
+  starts: readonly number[],
+  target: string,
+  pos: number,
+): readonly number[] {
+  const at = target.charAt(pos) === " " ? pos - 1 : pos;
+  if (at < 0) return starts;
+  const start = target.lastIndexOf(" ", at) + 1;
+  return starts[starts.length - 1] === start ? starts : [...starts, start];
+}
+
+/** Ponctuation retirée autour d'un mot (« bonjour, » devient « bonjour »). */
+const EDGES = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
+
+/**
+ * Mots où une erreur a été faite pendant la partie, sans doublon, sans la
+ * ponctuation qui les entoure. Les mots d'une seule lettre sont ignorés.
+ */
+export function missedWords(state: Readonly<EngineState>): string[] {
+  const out = new Set<string>();
+  for (const start of state.missedWordStarts) {
+    const end = state.target.indexOf(" ", start);
+    const word = state.target
+      .slice(start, end === -1 ? undefined : end)
+      .replace(EDGES, "");
+    if (word.length > 1) out.add(word);
+  }
+  return [...out];
 }
 
 /** Touche utilisée comme clé de heatmap pour un caractère attendu. */
@@ -173,6 +213,9 @@ function typeKey(state: EngineState, key: string, now: number): EngineState {
         errors: (prevStat?.errors ?? 0) + (correct ? 0 : 1),
       },
     },
+    missedWordStarts: correct
+      ? state.missedWordStarts
+      : addMissedWord(state.missedWordStarts, state.target, pos),
   };
 
   if (next.mode === "words" && next.input.length >= next.target.length) {

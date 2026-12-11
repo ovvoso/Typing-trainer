@@ -17,6 +17,11 @@ import {
   type HeatmapState,
 } from "../keyboard/heatmap";
 import {
+  mergeMissedWords,
+  missedWordsStore,
+  type MissedWordsState,
+} from "../review/missedWords";
+import {
   mergeRewards,
   rewardsStore,
   type RewardsState,
@@ -30,6 +35,8 @@ export interface UserData {
   heatmap: HeatmapState;
   /** XP et quêtes du jour. */
   rewards: RewardsState;
+  /** Mots ratés (révision ciblée). */
+  words: MissedWordsState;
 }
 
 export type UserDataKey = keyof UserData;
@@ -40,6 +47,7 @@ export const USER_DATA_KEYS = [
   "daily",
   "heatmap",
   "rewards",
+  "words",
 ] as const satisfies readonly UserDataKey[];
 
 /** Stockage local et fusion de chaque partie des données. */
@@ -54,6 +62,7 @@ export const userDataParts: {
   daily: { store: dailyStore, merge: mergeDaily },
   heatmap: { store: heatmapStore, merge: mergeHeatmaps },
   rewards: { store: rewardsStore, merge: mergeRewards },
+  words: { store: missedWordsStore, merge: mergeMissedWords },
 };
 
 function loadAll(): UserData {
@@ -63,6 +72,7 @@ function loadAll(): UserData {
     daily: dailyStore.load(),
     heatmap: heatmapStore.load(),
     rewards: rewardsStore.load(),
+    words: missedWordsStore.load(),
   };
 }
 
@@ -158,6 +168,9 @@ export const userData = {
       rewards: remote.rewards
         ? mergePart("rewards", local.rewards, remote.rewards)
         : local.rewards,
+      words: remote.words
+        ? mergePart("words", local.words, remote.words)
+        : local.words,
     });
   },
 
@@ -172,6 +185,7 @@ export const userData = {
       daily: replacePart("daily", remote.daily),
       heatmap: replacePart("heatmap", remote.heatmap),
       rewards: replacePart("rewards", remote.rewards),
+      words: replacePart("words", remote.words),
     });
   },
 
