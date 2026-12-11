@@ -1,5 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { MASCOT_NAME, mascotLine, type Moment } from "./messages";
+import { useOutfit, type Outfit } from "./outfit";
+import { OutfitPiece } from "./Outfit";
 
 /**
  * Clac, la mascotte de frappe : une touche de clavier jaune, avec de grands
@@ -261,6 +263,8 @@ interface Props {
   /** Largeur en pixels. */
   size?: number;
   className?: string;
+  /** Tenue imposée (aperçu) ; par défaut, celle choisie dans la garde-robe. */
+  outfit?: Outfit;
 }
 
 /** La mascotte, décorative (le texte qui l'accompagne porte le message). */
@@ -269,8 +273,12 @@ export function Mascot({
   coach = false,
   size = 120,
   className = "",
+  outfit,
 }: Props) {
   const id = useId();
+  const chosen = useOutfit();
+  const worn = outfit ?? chosen;
+  const hat = coach ? null : worn.head;
   const pose = POSES[mood];
   const look: Point = mood === "think" ? [3, -5] : [0, 0];
   const motion =
@@ -310,7 +318,7 @@ export function Mascot({
       />
       <g className={motion}>
         {/* Antenne : un petit câble en boucle, comme celui d'un clavier. */}
-        {!coach && (
+        {!coach && !hat && (
           <>
             <path
               d="M60 22 C60 12 70 14 69 7 C68 1 60 1 61 -5"
@@ -402,6 +410,9 @@ export function Mascot({
         <ellipse cx={34} cy={72} rx={6} ry={4} fill={CHEEK} opacity={0.75} />
         <ellipse cx={86} cy={72} rx={6} ry={4} fill={CHEEK} opacity={0.75} />
         <Mouth mood={mood} />
+        {worn.neck && <OutfitPiece id={worn.neck} />}
+        {worn.eyes && <OutfitPiece id={worn.eyes} />}
+        {hat && <OutfitPiece id={hat} />}
         {coach && <CoachGear hand={pose.hands[1]} />}
       </g>
 

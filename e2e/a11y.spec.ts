@@ -55,6 +55,7 @@ const PAGES = [
   ["placer ses mains", "#/lecons/hands"],
   ["parcours métiers", "#/lecons/metiers"],
   ["parcours secrétariat", "#/lecons/metiers-secretariat"],
+  ["garde-robe de Clac", "#/clac"],
   ["test certifié", "#/certificat"],
   ["badges", "#/badges"],
   ["statistiques", "#/statistiques"],

@@ -23,6 +23,7 @@ import { Stat } from "../../shared/ui/Stat";
 import type { LessonProgress } from "../lessons/progress";
 import { bestWpm, type RunResult } from "../stats/history";
 import { BadgesPreview } from "../rewards/BadgesSection";
+import { WardrobeLink } from "../mascot/WardrobeLink";
 import { LevelCard } from "../rewards/LevelCard";
 import { SyncStatusLine } from "../sync/SyncStatusLine";
 import { Avatar } from "./Avatar";
@@ -204,6 +205,8 @@ function SignedInProfile({
       <ProfileHeader state={state} pro={pro} />
 
       <LevelCard xp={xp} />
+
+      <WardrobeLink />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
