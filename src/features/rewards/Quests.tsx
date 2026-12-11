@@ -8,6 +8,7 @@ import {
   Timer,
   Zap,
 } from "lucide-react";
+import { useT } from "../../shared/i18n";
 import { Card } from "../../shared/ui/Card";
 import type { QuestKind, QuestProgress } from "./rewards";
 
@@ -24,10 +25,11 @@ const QUEST_ICONS: Readonly<
 
 /** XP totale, avec l'éclair (barre du haut, cartes). */
 export function XpBadge({ xp }: { xp: number }) {
+  const t = useT();
   return (
     <span
       className="flex items-center gap-1 font-black text-xp-ink tabular-nums"
-      title="Points d'expérience"
+      title={t({ fr: "Points d'expérience", en: "Experience points" })}
     >
       <Zap size={20} aria-hidden="true" className="fill-xp-ink" />
       {xp}
@@ -38,6 +40,7 @@ export function XpBadge({ xp }: { xp: number }) {
 
 /** Liste des quêtes du jour, avec leur avancement. */
 export function QuestList({ quests }: { quests: readonly QuestProgress[] }) {
+  const t = useT();
   return (
     <ul className="flex flex-col gap-4">
       {quests.map(({ quest, value, done }) => {
@@ -53,7 +56,7 @@ export function QuestList({ quests }: { quests: readonly QuestProgress[] }) {
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-sm font-bold text-text">
-                  {quest.label}
+                  {t(quest.label)}
                 </span>
                 <span className="shrink-0 text-xs font-bold text-subtle tabular-nums">
                   {value} / {quest.target}
@@ -62,7 +65,7 @@ export function QuestList({ quests }: { quests: readonly QuestProgress[] }) {
               <div className="flex items-center gap-2">
                 <div
                   role="progressbar"
-                  aria-label={quest.label}
+                  aria-label={t(quest.label)}
                   aria-valuemin={0}
                   aria-valuemax={quest.target}
                   aria-valuenow={value}
@@ -76,7 +79,9 @@ export function QuestList({ quests }: { quests: readonly QuestProgress[] }) {
                 {done ? (
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-success text-on-bright">
                     <Check size={18} strokeWidth={3} aria-hidden="true" />
-                    <span className="sr-only">Terminée</span>
+                    <span className="sr-only">
+                      {t({ fr: "Terminée", en: "Done" })}
+                    </span>
                   </span>
                 ) : (
                   <span className="w-14 shrink-0 text-right text-xs font-black text-xp-ink">
@@ -100,8 +105,12 @@ export function QuestsCard({
   quests: readonly QuestProgress[];
   xp: number;
 }) {
+  const t = useT();
   return (
-    <Card title="Quêtes du jour" aside={<XpBadge xp={xp} />}>
+    <Card
+      title={t({ fr: "Quêtes du jour", en: "Daily quests" })}
+      aside={<XpBadge xp={xp} />}
+    >
       <QuestList quests={quests} />
     </Card>
   );

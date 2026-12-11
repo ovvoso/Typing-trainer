@@ -14,6 +14,7 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
+import { useT, type Text } from "../shared/i18n";
 import { usePopover } from "../shared/usePopover";
 import {
   hrefFor,
@@ -25,26 +26,30 @@ import {
 
 type NavRoute = (typeof NAV_ROUTES)[number];
 
-const ITEMS: Readonly<Record<NavRoute, { label: string; Icon: LucideIcon }>> = {
-  lessons: { label: "Leçons", Icon: MapIcon },
-  practice: { label: "Entraînement", Icon: Keyboard },
-  coach: { label: "Coach", Icon: Dumbbell },
-  leagues: { label: "Ligues", Icon: Trophy },
-  review: { label: "Révision", Icon: BrainCircuit },
-  certificate: { label: "Test certifié", Icon: Award },
-  badges: { label: "Badges", Icon: Medal },
-  stats: { label: "Statistiques", Icon: ChartColumn },
-  pro: { label: "frappe Pro", Icon: Crown },
-  profile: { label: "Profil", Icon: UserRound },
-  settings: { label: "Réglages", Icon: Settings },
+const ITEMS: Readonly<Record<NavRoute, { label: Text; Icon: LucideIcon }>> = {
+  lessons: { label: { fr: "Leçons", en: "Lessons" }, Icon: MapIcon },
+  practice: { label: { fr: "Entraînement", en: "Practice" }, Icon: Keyboard },
+  coach: { label: { fr: "Coach", en: "Coach" }, Icon: Dumbbell },
+  leagues: { label: { fr: "Ligues", en: "Leagues" }, Icon: Trophy },
+  review: { label: { fr: "Révision", en: "Review" }, Icon: BrainCircuit },
+  certificate: {
+    label: { fr: "Test certifié", en: "Certified test" },
+    Icon: Award,
+  },
+  badges: { label: { fr: "Badges", en: "Badges" }, Icon: Medal },
+  stats: { label: { fr: "Statistiques", en: "Stats" }, Icon: ChartColumn },
+  pro: { label: { fr: "frappe Pro", en: "frappe Pro" }, Icon: Crown },
+  profile: { label: { fr: "Profil", en: "Profile" }, Icon: UserRound },
+  settings: { label: { fr: "Réglages", en: "Settings" }, Icon: Settings },
 };
 
 /** Logo : clavier sur pastille d'accent et nom de l'app. */
 export function Logo({ compact = false }: { compact?: boolean }) {
+  const t = useT();
   return (
     <a
       href={hrefFor("lessons")}
-      aria-label="frappe, accueil"
+      aria-label={t({ fr: "frappe, accueil", en: "frappe, home" })}
       className="flex items-center gap-2.5"
     >
       <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-on-accent">
@@ -68,6 +73,7 @@ export function Sidebar({
   /** Bas de la barre : accès au compte. */
   footer: ReactNode;
 }) {
+  const t = useT();
   return (
     <aside className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col gap-6 border-r-2 border-border px-3 py-6 md:flex lg:w-64 lg:px-4">
       <div className="flex justify-center lg:justify-start lg:px-3">
@@ -83,7 +89,8 @@ export function Sidebar({
         className="-mx-1 flex flex-1 flex-col gap-1.5 overflow-y-auto px-1"
       >
         {NAV_ROUTES.map((r) => {
-          const { label, Icon } = ITEMS[r];
+          const { Icon } = ITEMS[r];
+          const label = t(ITEMS[r].label);
           const active = r === route;
           return (
             <a
@@ -125,6 +132,7 @@ function TabIcon({ Icon, active }: { Icon: LucideIcon; active: boolean }) {
 
 /** Barre d'onglets en bas de l'écran (mobile), avec un menu « Plus ». */
 export function BottomNav({ route }: { route: Route }) {
+  const t = useT();
   const { open, setOpen, ref } = usePopover<HTMLDivElement>();
   const inMore = (MORE_ROUTES as readonly Route[]).includes(route);
 
@@ -134,7 +142,8 @@ export function BottomNav({ route }: { route: Route }) {
       className="sticky bottom-0 z-20 flex border-t-2 border-border bg-bg pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {TAB_ROUTES.map((r) => {
-        const { label, Icon } = ITEMS[r];
+        const { Icon } = ITEMS[r];
+        const label = t(ITEMS[r].label);
         const active = r === route;
         return (
           <a
@@ -160,12 +169,13 @@ export function BottomNav({ route }: { route: Route }) {
           className={`${TAB_CLASS} ${inMore || open ? "text-accent-ink" : "text-subtle"}`}
         >
           <TabIcon Icon={Ellipsis} active={inMore || open} />
-          Plus
+          {t({ fr: "Plus", en: "More" })}
         </button>
         {open && (
           <ul className="absolute right-2 bottom-full mb-2 flex w-60 flex-col gap-1 rounded-3xl border-2 border-border bg-bg p-2 shadow-xl">
             {MORE_ROUTES.map((r) => {
-              const { label, Icon } = ITEMS[r];
+              const { Icon } = ITEMS[r];
+              const label = t(ITEMS[r].label);
               const active = r === route;
               return (
                 <li key={r}>

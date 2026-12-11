@@ -3,6 +3,7 @@ import {
   Check,
   Download,
   Flame,
+  Languages,
   Keyboard,
   Palette,
   Trash2,
@@ -14,6 +15,14 @@ import { List, ListRow } from "../../shared/ui/List";
 import { PageHeader } from "../../shared/ui/PageHeader";
 import { Segmented } from "../../shared/ui/Segmented";
 import { Switch } from "../../shared/ui/Switch";
+import {
+  LOCALES,
+  localeStore,
+  useLocale,
+  useT,
+  type Locale,
+  type Text,
+} from "../../shared/i18n";
 import { ProfileLink } from "../account/AccountMenu";
 import type { AccountState } from "../account/useAccount";
 import { GoalChoices } from "../goals/DailyGoal";
@@ -43,11 +52,19 @@ interface Props {
 
 const ICON = 22;
 
-const LAYOUT_DETAILS: Readonly<Record<LayoutId, string>> = {
-  azerty: "Le clavier français classique.",
-  bepo: "Le clavier français ergonomique : leçons et clavier virtuel adaptés.",
-  qwerty:
-    "QWERTY international : les accents s'obtiennent par touches mortes (' puis e = é).",
+const LAYOUT_DETAILS: Readonly<Record<LayoutId, Text>> = {
+  azerty: {
+    fr: "Le clavier français classique.",
+    en: "The classic French keyboard.",
+  },
+  bepo: {
+    fr: "Le clavier français ergonomique : leçons et clavier virtuel adaptés.",
+    en: "The ergonomic French keyboard: lessons and on-screen keyboard adapted.",
+  },
+  qwerty: {
+    fr: "QWERTY international : les accents s'obtiennent par touches mortes (' puis e = é).",
+    en: "US international QWERTY: accents use dead keys (' then e = é).",
+  },
 };
 
 export function SettingsPage({
@@ -65,42 +82,68 @@ export function SettingsPage({
   hasHeatmap,
   onResetHeatmap,
 }: Props) {
+  const t = useT();
+  const locale = useLocale();
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Réglages" />
+      <PageHeader title={t({ fr: "Réglages", en: "Settings" })} />
 
       {account.status !== "disabled" && (
-        <List label="Compte">
+        <List label={t({ fr: "Compte", en: "Account" })}>
           <ProfileLink state={account} />
         </List>
       )}
 
-      <List label="Apparence">
+      <List label={t({ fr: "Apparence", en: "Appearance" })}>
+        <ListRow
+          icon={
+            <IconTile color="bg-info">
+              <Languages size={ICON} />
+            </IconTile>
+          }
+          title={t({ fr: "Langue", en: "Language" })}
+          detail={t({
+            fr: "Langue des menus et des pages.",
+            en: "Language of menus and pages.",
+          })}
+        >
+          <Segmented
+            label={t({ fr: "Langue", en: "Language" })}
+            value={locale}
+            onChange={(value: Locale) => {
+              localeStore.set(value);
+            }}
+            options={(Object.keys(LOCALES) as Locale[]).map((id) => ({
+              value: id,
+              label: LOCALES[id],
+            }))}
+          />
+        </ListRow>
         <ListRow
           icon={
             <IconTile color="bg-purple">
               <Palette size={ICON} />
             </IconTile>
           }
-          title="Thème"
+          title={t({ fr: "Thème", en: "Theme" })}
           detail={theme.name}
         >
           <ThemeGrid current={theme} onSelect={onSelectTheme} />
         </ListRow>
       </List>
 
-      <List label="Clavier">
+      <List label={t({ fr: "Clavier", en: "Keyboard" })}>
         <ListRow
           icon={
             <IconTile color="bg-teal">
               <Keyboard size={ICON} />
             </IconTile>
           }
-          title="Disposition du clavier"
-          detail={LAYOUT_DETAILS[layout.id]}
+          title={t({ fr: "Disposition du clavier", en: "Keyboard layout" })}
+          detail={t(LAYOUT_DETAILS[layout.id])}
         >
           <Segmented
-            label="Disposition du clavier"
+            label={t({ fr: "Disposition du clavier", en: "Keyboard layout" })}
             value={layout.id}
             onChange={onSelectLayout}
             options={Object.values(LAYOUTS).map((l) => ({
@@ -111,15 +154,18 @@ export function SettingsPage({
         </ListRow>
       </List>
 
-      <List label="Pratique">
+      <List label={t({ fr: "Pratique", en: "Practice" })}>
         <ListRow
           icon={
             <IconTile color="bg-streak">
               <Flame size={ICON} />
             </IconTile>
           }
-          title="Objectif du jour"
-          detail="Minutes de frappe par jour pour garder ta série."
+          title={t({ fr: "Objectif du jour", en: "Daily goal" })}
+          detail={t({
+            fr: "Minutes de frappe par jour pour garder ta série.",
+            en: "Minutes of typing per day to keep your streak.",
+          })}
         >
           <GoalChoices value={goalMinutes} onChange={onSetGoal} />
         </ListRow>
@@ -130,12 +176,12 @@ export function SettingsPage({
               <Volume2 size={ICON} />
             </IconTile>
           }
-          title="Sons de frappe"
+          title={t({ fr: "Sons de frappe", en: "Typing sounds" })}
           control={
             <Switch
               checked={sound}
               onChange={onToggleSound}
-              label="Sons de frappe"
+              label={t({ fr: "Sons de frappe", en: "Typing sounds" })}
             />
           }
         />
@@ -145,14 +191,17 @@ export function SettingsPage({
         <InstallRow />
       </List>
 
-      <List label="Données">
+      <List label={t({ fr: "Données", en: "Data" })}>
         <DangerRow
-          title="Historique des parties"
+          title={t({ fr: "Historique des parties", en: "Game history" })}
           disabled={!hasHistory}
           onConfirm={onResetHistory}
         />
         <DangerRow
-          title="Carte des erreurs du clavier"
+          title={t({
+            fr: "Carte des erreurs du clavier",
+            en: "Keyboard error map",
+          })}
           disabled={!hasHeatmap}
           onConfirm={onResetHeatmap}
         />
@@ -163,6 +212,7 @@ export function SettingsPage({
 }
 
 function InstallRow() {
+  const t = useT();
   const { state, install } = useInstallPrompt();
   return (
     <ListRow
@@ -171,17 +221,30 @@ function InstallRow() {
           <Keyboard size={ICON} />
         </IconTile>
       }
-      title="Installer frappe"
+      title={t({ fr: "Installer frappe", en: "Install frappe" })}
       detail={
         state === "installed"
-          ? "Installée sur cet appareil."
+          ? t({
+              fr: "Installée sur cet appareil.",
+              en: "Installed on this device.",
+            })
           : state === "manual"
-            ? "Menu du navigateur, puis « Installer » ou « Sur l'écran d'accueil »."
-            : "Sa propre fenêtre, et fonctionne hors ligne."
+            ? t({
+                fr: "Menu du navigateur, puis « Installer » ou « Sur l'écran d'accueil ».",
+                en: "Browser menu, then “Install” or “Add to Home Screen”.",
+              })
+            : t({
+                fr: "Sa propre fenêtre, et fonctionne hors ligne.",
+                en: "Its own window, and works offline.",
+              })
       }
       control={
         state === "installed" ? (
-          <Check size={26} className="text-success" aria-label="Installée" />
+          <Check
+            size={26}
+            className="text-success"
+            aria-label={t({ fr: "Installée", en: "Installed" })}
+          />
         ) : state === "available" ? (
           <Button
             onClick={() => {
@@ -189,7 +252,7 @@ function InstallRow() {
             }}
             icon={<Download size={18} aria-hidden="true" />}
           >
-            Installer
+            {t({ fr: "Installer", en: "Install" })}
           </Button>
         ) : null
       }
@@ -207,6 +270,7 @@ function DangerRow({
   onConfirm: () => void;
 }) {
   // Deux clics pour effacer : la suppression est définitive.
+  const t = useT();
   const [armed, setArmed] = useState(false);
   return (
     <ListRow
@@ -217,7 +281,11 @@ function DangerRow({
       }
       title={title}
       detail={
-        disabled ? "Rien à effacer." : armed ? "Définitif. Sûr ?" : undefined
+        disabled
+          ? t({ fr: "Rien à effacer.", en: "Nothing to clear." })
+          : armed
+            ? t({ fr: "Définitif. Sûr ?", en: "Permanent. Sure?" })
+            : undefined
       }
       control={
         <Button
@@ -235,7 +303,9 @@ function DangerRow({
             setArmed(false);
           }}
         >
-          {armed ? "Confirmer" : "Effacer"}
+          {armed
+            ? t({ fr: "Confirmer", en: "Confirm" })
+            : t({ fr: "Effacer", en: "Clear" })}
         </Button>
       }
     />

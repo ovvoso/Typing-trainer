@@ -1,4 +1,5 @@
 import { Check, Zap } from "lucide-react";
+import { useT } from "../../shared/i18n";
 import { CoachTip } from "../coach/CoachTip";
 import type { Earned } from "../session/recordPlay";
 import { RARITY_NAMES } from "./badges";
@@ -9,6 +10,7 @@ import { Medal } from "./Medal";
  * conseil du coach Clac.
  */
 export function EarnedRewards({ earned }: { earned: Earned }) {
+  const t = useT();
   const { rewards, badges, tip } = earned;
   return (
     <div className="flex w-full flex-col items-center gap-3">
@@ -29,7 +31,8 @@ export function EarnedRewards({ earned }: { earned: Earned }) {
             aria-hidden="true"
             className="text-success"
           />
-          Quête terminée : {quest.label}
+          {t({ fr: "Quête terminée : ", en: "Quest complete: " })}
+          {t(quest.label)}
         </span>
       ))}
       {badges.length > 0 && (

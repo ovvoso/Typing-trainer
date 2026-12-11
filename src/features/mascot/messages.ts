@@ -1,3 +1,4 @@
+import type { Text } from "../../shared/i18n";
 import type { Mood } from "./Mascot";
 
 /** Nom de la mascotte. */
@@ -23,107 +24,180 @@ export type Moment =
 
 interface Line {
   mood: Mood;
-  texts: readonly string[];
+  texts: readonly Text[];
 }
 
 const LINES: Readonly<Record<Moment, Line>> = {
   welcome: {
     mood: "wave",
     texts: [
-      `Salut, moi c'est ${MASCOT_NAME} ! Je t'accompagne pour taper vite sans regarder.`,
+      {
+        fr: `Salut, moi c'est ${MASCOT_NAME} ! Je t'accompagne pour taper vite sans regarder.`,
+        en: `Hi, I'm ${MASCOT_NAME}! I'll help you type fast without looking.`,
+      },
     ],
   },
   lessonPerfect: {
     mood: "cheer",
     texts: [
-      "Trois étoiles ! Tes doigts volent !",
-      "Parfait, rien à redire !",
-      "Waouh, un sans-faute de champion !",
+      {
+        fr: "Trois étoiles ! Tes doigts volent !",
+        en: "Three stars! Your fingers are flying!",
+      },
+      { fr: "Parfait, rien à redire !", en: "Perfect, nothing to add!" },
+      {
+        fr: "Waouh, un sans-faute de champion !",
+        en: "Wow, a champion's flawless run!",
+      },
     ],
   },
   lessonPassed: {
     mood: "cheer",
     texts: [
-      "Bravo, leçon validée !",
-      "Bien joué, on continue ?",
-      "Encore une étape de franchie !",
+      { fr: "Bravo, leçon validée !", en: "Well done, lesson passed!" },
+      { fr: "Bien joué, on continue ?", en: "Nice one, shall we keep going?" },
+      { fr: "Encore une étape de franchie !", en: "One more step cleared!" },
     ],
   },
   testPassed: {
     mood: "cheer",
     texts: [
-      "Contrôle réussi ! Tu progresses à toute vitesse.",
-      "Chapitre en poche, bravo !",
+      {
+        fr: "Contrôle réussi ! Tu progresses à toute vitesse.",
+        en: "Test passed! You're improving fast.",
+      },
+      { fr: "Chapitre en poche, bravo !", en: "Chapter done, well done!" },
     ],
   },
   lessonFailed: {
     mood: "encourage",
     texts: [
-      "Pas grave, on réessaie ensemble !",
-      "Tu y es presque, respire et recommence.",
-      "Chaque essai rend tes doigts plus sûrs.",
+      {
+        fr: "Pas grave, on réessaie ensemble !",
+        en: "No worries, let's try again together!",
+      },
+      {
+        fr: "Tu y es presque, respire et recommence.",
+        en: "You're almost there, breathe and try again.",
+      },
+      {
+        fr: "Chaque essai rend tes doigts plus sûrs.",
+        en: "Every try makes your fingers surer.",
+      },
     ],
   },
   goalReached: {
     mood: "cheer",
     texts: [
-      "Objectif du jour atteint ! On se revoit demain ?",
-      "Ta série continue, bravo !",
+      {
+        fr: "Objectif du jour atteint ! On se revoit demain ?",
+        en: "Daily goal reached! See you tomorrow?",
+      },
+      {
+        fr: "Ta série continue, bravo !",
+        en: "Your streak goes on, well done!",
+      },
     ],
   },
   badge: {
     mood: "cheer",
     texts: [
-      "Nouveau badge ! Je suis fier de toi.",
-      "Un badge de plus, bravo !",
+      {
+        fr: "Nouveau badge ! Je suis fier de toi.",
+        en: "New badge! I'm proud of you.",
+      },
+      { fr: "Un badge de plus, bravo !", en: "One more badge, well done!" },
     ],
   },
   record: {
     mood: "cheer",
-    texts: ["Nouveau record ! Tu n'as jamais tapé aussi vite."],
+    texts: [
+      {
+        fr: "Nouveau record ! Tu n'as jamais tapé aussi vite.",
+        en: "New record! You've never typed this fast.",
+      },
+    ],
   },
   practice: {
     mood: "happy",
     texts: [
-      "Belle partie ! Une autre ?",
-      "Chaque partie compte, continue comme ça.",
-      "Tes doigts s'échauffent bien !",
+      { fr: "Belle partie ! Une autre ?", en: "Great game! Another one?" },
+      {
+        fr: "Chaque partie compte, continue comme ça.",
+        en: "Every game counts, keep it up.",
+      },
+      {
+        fr: "Tes doigts s'échauffent bien !",
+        en: "Your fingers are warming up nicely!",
+      },
     ],
   },
   ghostBeaten: {
     mood: "cheer",
     texts: [
-      "Fantôme battu ! Tu vas plus vite que ton ancien toi.",
-      "Ton fantôme n'a rien pu faire, bravo !",
+      {
+        fr: "Fantôme battu ! Tu vas plus vite que ton ancien toi.",
+        en: "Ghost beaten! You're faster than your old self.",
+      },
+      {
+        fr: "Ton fantôme n'a rien pu faire, bravo !",
+        en: "Your ghost didn't stand a chance, well done!",
+      },
     ],
   },
   ghostLost: {
     mood: "encourage",
     texts: [
-      "Ton fantôme t'a devancé. Revanche ?",
-      "Pas loin ! Encore une course et tu le rattrapes.",
+      {
+        fr: "Ton fantôme t'a devancé. Revanche ?",
+        en: "Your ghost got ahead. Rematch?",
+      },
+      {
+        fr: "Pas loin ! Encore une course et tu le rattrapes.",
+        en: "So close! One more race and you'll catch it.",
+      },
     ],
   },
   reviewMastered: {
     mood: "cheer",
-    texts: ["Ces touches ne te font plus peur !", "Révision réussie, bravo !"],
+    texts: [
+      {
+        fr: "Ces touches ne te font plus peur !",
+        en: "These keys don't scare you anymore!",
+      },
+      { fr: "Révision réussie, bravo !", en: "Review passed, well done!" },
+    ],
   },
   reviewPartial: {
     mood: "encourage",
     texts: [
-      "Ça progresse ! Encore une séance et ce sera réglé.",
-      "On y est presque, ces touches vont céder.",
+      {
+        fr: "Ça progresse ! Encore une séance et ce sera réglé.",
+        en: "Getting there! One more session and it's sorted.",
+      },
+      {
+        fr: "On y est presque, ces touches vont céder.",
+        en: "Almost there, these keys will give in.",
+      },
     ],
   },
   nothingToReview: {
     mood: "think",
     texts: [
-      "Je n'ai pas encore repéré de touche fragile. Joue quelques leçons et je te dirai.",
+      {
+        fr: "Je n'ai pas encore repéré de touche fragile. Joue quelques leçons et je te dirai.",
+        en: "I haven't spotted a weak key yet. Play a few lessons and I'll tell you.",
+      },
     ],
   },
   reviewDone: {
     mood: "cheer",
-    texts: ["Plus rien à réviser, toutes tes touches sont au niveau !"],
+    texts: [
+      {
+        fr: "Plus rien à réviser, toutes tes touches sont au niveau !",
+        en: "Nothing left to review, all your keys are up to speed!",
+      },
+    ],
   },
 };
 
@@ -131,12 +205,10 @@ const LINES: Readonly<Record<Moment, Line>> = {
 export function mascotLine(
   moment: Moment,
   random: () => number = Math.random,
-): { mood: Mood; text: string } {
+): { mood: Mood; text: Text } {
   const { mood, texts } = LINES[moment];
-  return {
-    mood,
-    text: texts[Math.floor(random() * texts.length)] ?? texts[0] ?? "",
-  };
+  const text = texts[Math.floor(random() * texts.length)] ?? texts[0];
+  return { mood, text: text ?? { fr: "", en: "" } };
 }
 
 /** Moment d'une fin de leçon : le plus marquant l'emporte. */

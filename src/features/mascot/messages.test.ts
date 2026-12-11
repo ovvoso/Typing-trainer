@@ -37,10 +37,13 @@ describe("mascotte", () => {
   it("tire une phrase et une humeur adaptées", () => {
     expect(mascotLine("lessonFailed", () => 0)).toEqual({
       mood: "encourage",
-      text: "Pas grave, on réessaie ensemble !",
+      text: {
+        fr: "Pas grave, on réessaie ensemble !",
+        en: "No worries, let's try again together!",
+      },
     });
     expect(mascotLine("welcome", () => 0.99).mood).toBe("wave");
-    expect(mascotLine("lessonPerfect", () => 0.99).text).not.toBe("");
+    expect(mascotLine("lessonPerfect", () => 0.99).text.en).not.toBe("");
   });
 });
 

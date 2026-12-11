@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Flame, Target } from "lucide-react";
+import { useT, type Locale } from "../../shared/i18n";
 import { Card } from "../../shared/ui/Card";
 import { Segmented } from "../../shared/ui/Segmented";
 import { usePopover } from "../../shared/usePopover";
@@ -16,8 +17,11 @@ function minutes(ms: number): number {
   return Math.floor(ms / 60_000);
 }
 
-function days(count: number): string {
-  return `${count} jour${count > 1 ? "s" : ""}`;
+function streakText(count: number, locale: Locale): string {
+  const s = count > 1 ? "s" : "";
+  return locale === "en"
+    ? `${String(count)}-day streak`
+    : `Série de ${String(count)} jour${s}`;
 }
 
 /** Anneau de progression de l'objectif du jour. */
@@ -77,9 +81,10 @@ export function GoalChoices({
   value: GoalMinutes;
   onChange: (minutes: GoalMinutes) => void;
 }) {
+  const t = useT();
   return (
     <Segmented
-      label="Minutes par jour"
+      label={t({ fr: "Minutes par jour", en: "Minutes per day" })}
       value={value}
       onChange={onChange}
       options={GOAL_CHOICES.map((choice) => ({
@@ -103,6 +108,7 @@ export function DailyGoalButton({
   /** Contenu ajouté sous l'objectif dans le menu (ex. quêtes). */
   children?: ReactNode;
 }) {
+  const t = useT();
   const { open, setOpen, ref } = usePopover<HTMLDivElement>();
   const done = Math.min(minutes(summary.todayMs), goalMinutes);
 
@@ -120,10 +126,15 @@ export function DailyGoalButton({
         {/* Nom accessible tiré du texte visible, complété pour les lecteurs
             d'écran (le nom contient ainsi tout ce qui est affiché). */}
         {badge}
-        <span className="sr-only">, série :</span>
+        <span className="sr-only">
+          {t({ fr: ", série :", en: ", streak:" })}
+        </span>
         <StreakBadge streak={summary.streak} />
         <span className="sr-only">
-          {summary.streak > 1 ? "jours" : "jour"}, objectif du jour :
+          {summary.streak > 1
+            ? t({ fr: "jours", en: "days" })
+            : t({ fr: "jour", en: "day" })}
+          {t({ fr: ", objectif du jour :", en: ", daily goal:" })}
         </span>
         <span className="flex items-center gap-1.5 font-black tabular-nums">
           <GoalRing ratio={summary.ratio} size={22} />
@@ -133,7 +144,9 @@ export function DailyGoalButton({
             {done}/{goalMinutes}
           </span>
           <span className="sr-only">
-            {summary.metToday ? "min, atteint" : "min"}
+            {summary.metToday
+              ? t({ fr: "min, atteint", en: "min, reached" })
+              : "min"}
           </span>
         </span>
       </button>
@@ -141,7 +154,7 @@ export function DailyGoalButton({
       {open && (
         <div
           role="dialog"
-          aria-label="Objectif du jour"
+          aria-label={t({ fr: "Objectif du jour", en: "Daily goal" })}
           className="absolute right-0 z-30 mt-2 max-h-[calc(100dvh-5rem)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-3xl border-2 border-border bg-surface p-5 shadow-2xl"
         >
           <GoalSummary summary={summary} goalMinutes={goalMinutes} />
@@ -159,6 +172,7 @@ function GoalSummary({
   summary,
   goalMinutes,
 }: Pick<Props, "summary" | "goalMinutes">) {
+  const t = useT();
   const done = Math.min(minutes(summary.todayMs), goalMinutes);
   return (
     <div className="flex items-center gap-4">
@@ -173,13 +187,19 @@ function GoalSummary({
       <div className="flex flex-col">
         <span className="text-lg font-black text-text">
           {summary.metToday
-            ? "Objectif atteint !"
+            ? t({ fr: "Objectif atteint !", en: "Goal reached!" })
             : `${done} / ${goalMinutes} min`}
         </span>
         <span className="flex items-center gap-1 text-sm font-semibold text-subtle">
           {summary.streak > 0
-            ? `Série de ${days(summary.streak)}`
-            : "Atteins l'objectif pour lancer ta série"}
+            ? t({
+                fr: streakText(summary.streak, "fr"),
+                en: streakText(summary.streak, "en"),
+              })
+            : t({
+                fr: "Atteins l'objectif pour lancer ta série",
+                en: "Reach the goal to start your streak",
+              })}
         </span>
       </div>
     </div>
@@ -188,9 +208,10 @@ function GoalSummary({
 
 /** Carte de la colonne de droite (grand écran). */
 export function DailyGoalCard({ summary, goalMinutes, onSetGoal }: Props) {
+  const t = useT();
   return (
     <Card
-      title="Objectif du jour"
+      title={t({ fr: "Objectif du jour", en: "Daily goal" })}
       aside={<StreakBadge streak={summary.streak} />}
     >
       <GoalSummary summary={summary} goalMinutes={goalMinutes} />
