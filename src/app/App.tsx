@@ -163,6 +163,14 @@ export default function App() {
   );
   const isPro =
     pro.view.status === "ready" && isProActive(pro.view.value, dailyNow);
+  // Gel de série (frappe Pro) : posé au retour sur les jours manqués.
+  useEffect(() => {
+    if (!isPro) return;
+    void import("../features/goals/freeze").then(({ protectStreak }) => {
+      const next = protectStreak(userData.get().daily, Date.now());
+      if (next) userData.set({ daily: next });
+    });
+  }, [isPro, daily, dailyNow]);
   useReminders(daily);
   usePrefetchPages();
   const signOut = useCallback(() => {
@@ -353,6 +361,7 @@ export default function App() {
                     progress={progress}
                     streak={dailySummary.streak}
                     heatmap={heatmap}
+                    pro={isPro}
                   />
                 )}
 

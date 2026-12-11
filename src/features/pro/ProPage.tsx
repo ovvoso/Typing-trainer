@@ -55,17 +55,18 @@ const FEATURES: readonly { Icon: LucideIcon; text: string; soon?: true }[] = [
   {
     Icon: BrainCircuit,
     text: "Révision ciblée : tes mots ratés et tes touches faibles",
-    soon: true,
+  },
+  {
+    Icon: Crown,
+    text: "Défis légendaires pour couronner chaque chapitre",
   },
   {
     Icon: ChartColumn,
-    text: "Statistiques avancées et progression détaillée",
-    soon: true,
+    text: "Statistiques avancées : mois par mois, chaque touche, export",
   },
   {
     Icon: Flame,
-    text: "Protection de série : un jour manqué ne casse rien",
-    soon: true,
+    text: "Gel de série : un jour manqué par semaine ne casse rien",
   },
   {
     Icon: Sparkles,

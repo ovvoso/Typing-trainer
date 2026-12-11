@@ -25,6 +25,11 @@ export interface DayEntry {
   ms: Record<string, number>;
   /** Objectif atteint ce jour-là (reste acquis si l'objectif change ensuite). */
   met: boolean;
+  /**
+   * Jour manqué couvert par un gel de série (frappe Pro) : il ne compte pas
+   * dans la série, mais ne la casse pas.
+   */
+  frozen?: boolean;
 }
 
 export interface DailyState {
@@ -52,7 +57,8 @@ function isDayEntry(value: unknown): value is DayEntry {
     isRecord(value) &&
     isRecord(value.ms) &&
     Object.values(value.ms).every((ms) => isFiniteNumber(ms) && ms >= 0) &&
-    typeof value.met === "boolean"
+    typeof value.met === "boolean" &&
+    (value.frozen === undefined || typeof value.frozen === "boolean")
   );
 }
 
@@ -134,7 +140,7 @@ export function addPractice(
     ...previous.ms,
     [device]: (previous.ms[device] ?? 0) + Math.round(ms),
   };
-  const entry: DayEntry = { ms: counters, met: previous.met };
+  const entry: DayEntry = { ...previous, ms: counters };
   entry.met ||= dayMs(entry) >= goalMs(state.goalMinutes);
   const next: DailyState = {
     ...state,
@@ -159,7 +165,7 @@ export function setGoal(
       ? {
           ...state.days,
           [key]: {
-            ms: today.ms,
+            ...today,
             met: today.met || dayMs(today) >= goalMs(goalMinutes),
           },
         }
@@ -177,8 +183,9 @@ export interface DailySummary {
   ratio: number;
   metToday: boolean;
   /**
-   * Jours consécutifs où l'objectif est atteint. Tant que la journée n'est
-   * pas finie, une série qui s'arrête hier est toujours en cours.
+   * Jours consécutifs où l'objectif est atteint (les jours gelés ne comptent
+   * pas mais ne la cassent pas). Tant que la journée n'est pas finie, une
+   * série qui s'arrête hier est toujours en cours.
    */
   streak: number;
 }
@@ -191,8 +198,12 @@ export function summarize(state: DailyState, now: number): DailySummary {
 
   let streak = 0;
   let cursor = metToday ? now : shiftDays(now, -1);
-  while (state.days[dayKey(cursor)]?.met) {
-    streak++;
+  for (
+    let day = state.days[dayKey(cursor)];
+    day?.met || day?.frozen;
+    day = state.days[dayKey(cursor)]
+  ) {
+    if (day.met) streak++;
     cursor = shiftDays(cursor, -1);
   }
 
@@ -232,7 +243,11 @@ export function mergeDaily(
     for (const [device, value] of Object.entries(entry.ms)) {
       ms[device] = Math.max(ms[device] ?? 0, value);
     }
-    days[key] = { ms, met: cur.met || entry.met };
+    days[key] = {
+      ms,
+      met: cur.met || entry.met,
+      ...(cur.frozen || entry.frozen ? { frozen: true } : {}),
+    };
   }
 
   return {

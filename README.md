@@ -215,6 +215,17 @@ l'appareil).
   nouvelle table.
 - Sans Pro, l'écran du défi présente les règles et mène vers `#/pro`.
 
+## Statistiques avancées et gel de série (frappe Pro)
+
+- Page Statistiques : calendrier de la série sur cinq semaines (pour tous),
+  puis, en Pro, les mois (temps, XP, parties, vitesse), la précision de
+  chaque touche, les mots les plus ratés et l'export CSV de l'historique
+  (`features/stats/advanced.ts`). Sans Pro, un aperçu mène vers `#/pro`.
+- Gel de série (`features/goals/freeze.ts`) : au retour d'un abonné Pro, les
+  jours manqués juste avant une série sont gelés (`frozen: true` dans les
+  jours synchronisés), un seul par semaine (lundi à dimanche). Un jour gelé
+  ne compte pas dans la série mais ne la casse pas. Aucun SQL à exécuter.
+
 ## Ligues de la semaine
 
 Onglet **Ligues** (`#/ligues`, compte connecté) : groupes de 30 joueurs au
