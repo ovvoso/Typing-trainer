@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LiveClac } from "../mascot/LiveClac";
 import type { Status } from "./engine";
 import { TypingArea } from "./TypingArea";
 
@@ -14,6 +15,8 @@ interface Props {
   live: ReactNode;
   target: string;
   input: string;
+  /** Clac réagit à côté du texte (pas pendant le test certifié). */
+  clac?: boolean;
 }
 
 /** Zone de frappe commune à l'entraînement libre et aux leçons. */
@@ -25,6 +28,7 @@ export function TypingView({
   live,
   target,
   input,
+  clac = false,
 }: Props) {
   return (
     <div className="flex flex-col items-center gap-6">
@@ -39,7 +43,20 @@ export function TypingView({
         {status === "running" && live}
       </div>
 
-      <TypingArea target={target} input={input} dimmed={status === "idle"} />
+      {clac ? (
+        <div className="flex w-full flex-col items-center gap-3 lg:flex-row lg:items-center lg:justify-center lg:gap-6">
+          <LiveClac status={status} target={target} input={input} />
+          <div className="w-full min-w-0 lg:flex-1">
+            <TypingArea
+              target={target}
+              input={input}
+              dimmed={status === "idle"}
+            />
+          </div>
+        </div>
+      ) : (
+        <TypingArea target={target} input={input} dimmed={status === "idle"} />
+      )}
 
       <p className="text-sm text-subtle">
         {status === "idle" ? "commence à taper pour démarrer" : " "}

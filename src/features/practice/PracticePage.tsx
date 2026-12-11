@@ -181,6 +181,7 @@ export function PracticePage({ history, heatmap, onType, onPlayed }: Props) {
   return (
     <>
       <TypingView
+        clac
         header={
           <Toolbar
             mode={config.mode}
