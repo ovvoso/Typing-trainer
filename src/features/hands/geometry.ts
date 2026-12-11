@@ -95,93 +95,170 @@ export function homeKeys(layout: Layout): Map<Finger, KeyDef> {
   return out;
 }
 
-/** Décalage de l'articulation de chaque doigt sous sa touche de repos. */
-const KNUCKLES: Readonly<Record<string, readonly [number, number]>> = {
-  pinky: [16, 78],
-  ring: [8, 96],
-  middle: [0, 104],
-  index: [-8, 96],
+/** Doigts d'une main, de l'auriculaire à l'index. */
+export type FingerName = "pinky" | "ring" | "middle" | "index";
+const NAMES: readonly FingerName[] = ["pinky", "ring", "middle", "index"];
+
+/** Largeur de chaque doigt (vu de dessus). */
+export const WIDTHS: Readonly<Record<FingerName | "thumb", number>> = {
+  pinky: 21,
+  ring: 24.5,
+  middle: 26,
+  index: 25.5,
+  thumb: 27,
+};
+
+/** Longueur de la dernière phalange (avec l'ongle), qui ne s'étire pas. */
+export const TIP = 30;
+
+/**
+ * Articulation de chaque doigt (jointure du dos de la main) par rapport à
+ * sa touche de repos : `x` vers le centre du clavier, `y` vers le bas.
+ */
+const KNUCKLES: Readonly<Record<FingerName, readonly [number, number]>> = {
+  pinky: [12, 66],
+  ring: [6, 77],
+  middle: [0, 81],
+  index: [-4, 77],
 };
 
 export interface FingerPose {
   finger: Finger;
-  /** Articulation (fixe, avec la paume). */
+  name: FingerName | "thumb";
+  /** Articulation (fixe, avec la main). */
   x: number;
   y: number;
-  /** Angle en degrés (0 : vers le haut) et longueur jusqu'au bout du doigt. */
+  /** Angle en degrés (0 : vers le haut, sens horaire). */
   angle: number;
+  /** Longueur jusqu'au centre du bout du doigt. */
   length: number;
+  /** Longueur au repos (le dessin est fait pour elle). */
+  rest: number;
+  width: number;
 }
 
-function pose(
-  finger: Finger,
-  knuckle: readonly [number, number],
+export interface HandPose {
+  side: "left" | "right";
+  fingers: FingerPose[];
+  thumb: FingerPose;
+  /** Contour du dos de la main et du poignet. */
+  back: string;
+  /** Jointures (reflets sur le dos de la main). */
+  knuckles: { x: number; y: number; width: number }[];
+}
+
+function aim(
+  from: readonly [number, number],
   target: { cx: number; cy: number },
-): FingerPose {
-  const [x, y] = knuckle;
-  const dx = target.cx - x;
-  const dy = target.cy - y;
+): { angle: number; length: number } {
+  const dx = target.cx - from[0];
+  const dy = target.cy - from[1];
   return {
-    finger,
-    x,
-    y,
     angle: (Math.atan2(dx, -dy) * 180) / Math.PI,
     length: Math.hypot(dx, dy),
   };
 }
 
-export interface HandsPose {
-  fingers: FingerPose[];
-  /** Paumes : rectangle arrondi sous les articulations de chaque main. */
-  palms: { x: number; y: number; width: number; height: number }[];
-}
+const r = (n: number) => Math.round(n * 10) / 10;
 
 /**
- * Doigts posés sur la rangée de repos, pouces sur l'espace. `reach` : un
- * doigt quitte sa touche pour en viser une autre (démonstration).
+ * Les deux mains posées sur la rangée de repos, pouces sur l'espace.
+ * `reach` : un doigt quitte sa touche pour en viser une autre.
  */
 export function handsPose(
   layout: Layout,
   reach?: { finger: Finger; char: string },
-): HandsPose {
+): HandPose[] {
   const board = boardFor(layout);
   const home = homeKeys(layout);
-  const fingers: FingerPose[] = [];
-  const knuckles = new Map<Finger, readonly [number, number]>();
-  for (const finger of FINGERS) {
-    const key = home.get(finger);
-    const box = key ? board.byChar.get(key.base) : undefined;
-    if (!box) continue;
-    const kind = finger.split("-")[1] ?? "middle";
-    const [ox, oy] = KNUCKLES[kind] ?? [0, 100];
-    const side = finger.startsWith("left") ? -1 : 1;
-    const knuckle = [box.cx + side * ox, box.cy + oy] as const;
-    knuckles.set(finger, knuckle);
-    const target =
-      reach?.finger === finger ? (board.byChar.get(reach.char) ?? box) : box;
-    fingers.push(pose(finger, knuckle, target));
-  }
-  const palms: HandsPose["palms"] = [];
-  for (const [from, to, thumbFinger] of [
-    ["left-pinky", "left-index", "left-thumb"],
-    ["right-index", "right-pinky", "right-thumb"],
-  ] as const) {
-    const a = knuckles.get(from);
-    const b = knuckles.get(to);
-    if (!a || !b) continue;
-    const left = Math.min(a[0], b[0]) - 18;
-    const right = Math.max(a[0], b[0]) + 18;
-    const top = Math.min(a[1], b[1]) - 4;
-    palms.push({ x: left, y: top, width: right - left, height: 78 });
-    // Pouce : de l'intérieur de la paume vers la barre d'espace.
-    const inner = from === "left-pinky" ? right - 10 : left + 10;
+  const hands: HandPose[] = [];
+  for (const side of ["left", "right"] as const) {
+    // Vers le centre du clavier : +1 pour la main gauche.
+    const inward = side === "left" ? 1 : -1;
+    const fingers: FingerPose[] = [];
+    const bases = new Map<FingerName, readonly [number, number]>();
+    for (const name of NAMES) {
+      const finger = `${side}-${name}` as Finger;
+      const key = home.get(finger);
+      const box = key ? board.byChar.get(key.base) : undefined;
+      if (!box) continue;
+      const [ox, oy] = KNUCKLES[name];
+      const base = [box.cx + inward * ox, box.cy + oy] as const;
+      bases.set(name, base);
+      const target =
+        reach?.finger === finger ? (board.byChar.get(reach.char) ?? box) : box;
+      const now = aim(base, target);
+      fingers.push({
+        finger,
+        name,
+        x: base[0],
+        y: base[1],
+        ...now,
+        rest: aim(base, box).length,
+        width: WIDTHS[name],
+      });
+    }
+    const pinky = bases.get("pinky");
+    const index = bases.get("index");
+    const ring = bases.get("ring");
+    const middle = bases.get("middle");
+    if (!pinky || !index || !ring || !middle) continue;
+
+    // Pouce : part du bas du dos de la main, côté index, vers l'espace.
+    const thumbBase = [
+      index[0] + inward * (WIDTHS.index / 2 + 2),
+      index[1] + 50,
+    ] as const;
     const thumbTarget = {
-      cx: board.space.cx + (thumbFinger === "left-thumb" ? -34 : 34),
-      cy: board.space.cy,
+      cx: thumbBase[0] + inward * 44,
+      cy: board.space.cy + 4,
     };
-    fingers.push({
-      ...pose("thumb", [inner, top + 40], thumbTarget),
+    const thumbAim = aim(thumbBase, thumbTarget);
+    const thumb: FingerPose = {
+      finger: "thumb",
+      name: "thumb",
+      x: thumbBase[0],
+      y: thumbBase[1],
+      ...thumbAim,
+      rest: thumbAim.length,
+      width: WIDTHS.thumb,
+    };
+
+    // Dos de la main : bord extérieur, jointures, creux du pouce, poignet.
+    const outer = -inward;
+    const wristY = middle[1] + 130;
+    const pw = WIDTHS.pinky / 2;
+    const iw = WIDTHS.index / 2;
+    const P = (x: number, y: number) => `${String(r(x))} ${String(r(y))}`;
+    const back = [
+      `M ${P(pinky[0] + outer * (pw - 2), wristY)}`,
+      // Bord extérieur : du poignet, il s'élargit puis remonte en pente
+      // douce jusqu'à la jointure de l'auriculaire.
+      `C ${P(pinky[0] + outer * (pw + 12), wristY - 60)} ${P(pinky[0] + outer * (pw + 12), pinky[1] + 52)} ${P(pinky[0] + outer * (pw + 6), pinky[1] + 24)}`,
+      `C ${P(pinky[0] + outer * (pw + 2), pinky[1] + 8)} ${P(pinky[0] + outer * pw * 0.6, pinky[1] - 5)} ${P(pinky[0], pinky[1] - 6)}`,
+      // Jointures : une bosse par doigt, un petit creux entre deux.
+      `C ${P(pinky[0] - outer * pw * 0.8, pinky[1] - 6)} ${P((pinky[0] + ring[0]) / 2 + outer * 2, (pinky[1] + ring[1]) / 2 - 4)} ${P((pinky[0] + ring[0]) / 2, (pinky[1] + ring[1]) / 2 - 2)}`,
+      `C ${P(ring[0] + outer * 8, ring[1] - 10)} ${P(ring[0] - outer * 8, ring[1] - 11)} ${P((ring[0] + middle[0]) / 2, (ring[1] + middle[1]) / 2 - 3)}`,
+      `C ${P(middle[0] + outer * 8, middle[1] - 12)} ${P(middle[0] - outer * 8, middle[1] - 12)} ${P((middle[0] + index[0]) / 2, (middle[1] + index[1]) / 2 - 3)}`,
+      `C ${P(index[0] + outer * 6, index[1] - 12)} ${P(index[0] - outer * iw, index[1] - 9)} ${P(index[0] - outer * (iw + 2), index[1] + 4)}`,
+      // Côté index, jusqu'à la naissance du pouce.
+      `C ${P(index[0] - outer * (iw + 4), index[1] + 18)} ${P(thumbBase[0] - outer * 2, thumbBase[1] - 22)} ${P(thumbBase[0] - outer * 6, thumbBase[1] - 4)}`,
+      // Éminence du pouce, puis le poignet, plus étroit que la main.
+      `C ${P(thumbBase[0] - outer * 14, thumbBase[1] + 24)} ${P(index[0] - outer * 2, wristY - 44)} ${P(index[0] + outer * 6, wristY)}`,
+      "Z",
+    ].join(" ");
+
+    hands.push({
+      side,
+      fingers,
+      thumb,
+      back,
+      knuckles: [pinky, ring, middle, index].map(([x, y], i) => ({
+        x,
+        y: y + 4,
+        width: WIDTHS[NAMES[i] ?? "middle"],
+      })),
     });
   }
-  return { fingers, palms };
+  return hands;
 }
