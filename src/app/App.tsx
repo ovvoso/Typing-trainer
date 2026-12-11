@@ -28,12 +28,6 @@ import {
 } from "../features/goals/daily";
 import { QuestList, QuestsCard, XpBadge } from "../features/rewards/Quests";
 import { questProgress, totalXp } from "../features/rewards/rewards";
-import {
-  findLesson,
-  LEGEND_PREFIX,
-  lessonIndex,
-} from "../features/lessons/catalog";
-import { isUnlocked } from "../features/lessons/progress";
 import { userData, useUserData } from "../features/sync/userData";
 import { useSync } from "../features/sync/useSync";
 import { useLeagueXp } from "../features/leagues/useLeagueXp";
@@ -127,7 +121,7 @@ function usePrefetchPages() {
 }
 
 export default function App() {
-  const { route, lessonId, notFound: unknownAddress } = useAppLocation();
+  const { route, lessonId, notFound } = useAppLocation();
 
   // Données de progression (locales, synchronisées si un compte est connecté).
   const {
@@ -197,23 +191,6 @@ export default function App() {
     }
   }, [welcomed, showWelcome, account.state.status]);
 
-  // Défi légendaire de l'adresse : identifiant du chapitre (vérifié par la
-  // page des leçons).
-  const legend = lessonId?.startsWith(LEGEND_PREFIX)
-    ? lessonId.slice(LEGEND_PREFIX.length)
-    : null;
-  // Leçon de l'adresse : `undefined` si elle n'existe pas.
-  const found = useMemo(
-    () =>
-      lessonId === null || legend !== null
-        ? null
-        : findLesson(lessonId, layout.id),
-    [lessonId, legend, layout.id],
-  );
-  // Leçon ouverte par l'adresse, seulement si elle est débloquée.
-  const lesson =
-    found && isUnlocked(lessonIndex(found), progress) ? found : null;
-  const notFound = unknownAddress || found === undefined;
   // Écran de frappe (ou de leçon, ou page introuvable) : toute la place,
   // sans colonne de droite.
   const focused =
@@ -221,7 +198,9 @@ export default function App() {
     route === "practice" ||
     route === "review" ||
     route === "certificate" ||
-    (route === "lessons" && (lesson !== null || legend !== null));
+    // Leçon ou défi (vérifiés par la page des leçons, qui revient à la
+    // carte ou affiche « introuvable » si besoin).
+    (route === "lessons" && lessonId !== null);
 
   const resetHeatmap = useCallback(() => {
     userData.set({ heatmap: clearHeatmap(Date.now()) });
@@ -318,8 +297,7 @@ export default function App() {
                 {!notFound && route === "lessons" && (
                   <LessonsPage
                     progress={progress}
-                    lesson={lesson}
-                    legend={legend}
+                    lessonId={lessonId}
                     heatmap={heatmap}
                     pro={isPro}
                     onType={sound.play}

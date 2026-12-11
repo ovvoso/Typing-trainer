@@ -1,72 +1,13 @@
-import { findLesson, lessons, starsFor, passes, type Lesson } from "./catalog";
-import {
-  createCollection,
-  isFiniteNumber,
-  isRecord,
-} from "../../shared/storage";
+import { lessons, starsFor, passes, type Lesson } from "./catalog";
+import { progressStore, type LessonProgress } from "./store";
 
-export interface LessonStat {
-  passed: boolean;
-  bestWpm: number;
-  bestAcc: number;
-  /** Meilleur nombre d'étoiles obtenu en une partie (0 à 3). */
-  stars: number;
-  /**
-   * Défi légendaire du chapitre réussi (frappe Pro). Porté par la dernière
-   * leçon du chapitre.
-   */
-  legend?: boolean;
-}
-export type LessonProgress = Record<string, LessonStat>;
-
-function isLessonStat(value: unknown): value is LessonStat {
-  return (
-    isRecord(value) &&
-    typeof value.passed === "boolean" &&
-    isFiniteNumber(value.bestWpm) &&
-    isFiniteNumber(value.bestAcc) &&
-    isFiniteNumber(value.stars) &&
-    (value.legend === undefined || typeof value.legend === "boolean")
-  );
-}
-
-/** Version 1 : pas d'étoiles. On les déduit des meilleurs scores. */
-function migrateV1(data: unknown): unknown {
-  if (!isRecord(data)) return data;
-  const out: Record<string, unknown> = {};
-  for (const [id, stat] of Object.entries(data)) {
-    if (!isRecord(stat)) continue;
-    const lesson = findLesson(id);
-    const wpm = isFiniteNumber(stat.bestWpm) ? stat.bestWpm : 0;
-    const acc = isFiniteNumber(stat.bestAcc) ? stat.bestAcc : 0;
-    const stars =
-      stat.passed === true
-        ? Math.max(1, lesson ? starsFor(lesson, wpm, acc) : 1)
-        : 0;
-    out[id] = { ...stat, stars };
-  }
-  return out;
-}
-
-export const progressStore = createCollection<LessonProgress>({
-  name: "lessons",
-  version: 2,
-  migrations: { 1: migrateV1 },
-  legacyKey: "frappe.lessons.v1",
-  defaultValue: () => ({}),
-  parse: (data) => {
-    if (!isRecord(data)) return null;
-    const out: LessonProgress = {};
-    for (const [id, stat] of Object.entries(data)) {
-      if (isLessonStat(stat)) out[id] = stat;
-    }
-    return out;
-  },
-});
-
-export function loadProgress(): LessonProgress {
-  return progressStore.load();
-}
+export {
+  loadProgress,
+  mergeProgress,
+  progressStore,
+  type LessonProgress,
+  type LessonStat,
+} from "./store";
 
 /**
  * Une leçon est ouverte si c'est la première, si la précédente est validée,
@@ -143,30 +84,4 @@ export function saveLessonResult(
 export function nextLesson(current: Lesson): Lesson | null {
   const i = lessons.findIndex((l) => l.id === current.id);
   return i >= 0 && i < lessons.length - 1 ? (lessons[i + 1] ?? null) : null;
-}
-
-/**
- * Fusion de deux progressions (ex. deux appareils) : une leçon validée le
- * reste, et on garde les meilleurs scores. Commutative et idempotente.
- */
-export function mergeProgress(
-  a: Readonly<LessonProgress>,
-  b: Readonly<LessonProgress>,
-): LessonProgress {
-  const out: LessonProgress = { ...a };
-  for (const [id, stat] of Object.entries(b)) {
-    const cur = out[id];
-    out[id] = cur
-      ? {
-          passed: cur.passed || stat.passed,
-          bestWpm: Math.max(cur.bestWpm, stat.bestWpm),
-          bestAcc: Math.max(cur.bestAcc, stat.bestAcc),
-          stars: Math.max(cur.stars, stat.stars),
-          ...(cur.legend === true || stat.legend === true
-            ? { legend: true }
-            : {}),
-        }
-      : stat;
-  }
-  return out;
 }

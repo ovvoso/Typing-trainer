@@ -18,6 +18,7 @@ import {
   progressStore,
   saveLessonResult,
 } from "./progress";
+import { V1_TARGETS } from "./store";
 import { lessonWordPool } from "../typing/generate";
 
 function lesson(id: string): Lesson {
@@ -27,6 +28,13 @@ function lesson(id: string): Lesson {
 }
 
 describe("catalogue", () => {
+  it("garde les seuils des leçons de la version 1 recopiés dans le stockage", () => {
+    for (const [id, targetWpm] of Object.entries(V1_TARGETS)) {
+      expect(lesson(id).targetWpm).toBe(targetWpm);
+      expect(lesson(id).minWpm).toBeUndefined();
+    }
+  });
+
   it("a des identifiants uniques et garde les anciens (l1 à l9)", () => {
     const ids = lessons.map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
