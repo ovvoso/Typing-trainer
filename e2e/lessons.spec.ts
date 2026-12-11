@@ -7,6 +7,18 @@ test.describe("première visite", () => {
     await page.goto("/");
     await expect(page.getByText("Salut, moi c'est Clac")).toBeVisible();
     await page.getByRole("button", { name: "Commencer", exact: true }).click();
+
+    // Des mains à son image : homme ou femme, couleur de peau.
+    await expect(
+      page.getByRole("heading", { name: "Des mains à ton image" }),
+    ).toBeVisible();
+    await page.getByRole("radio", { name: "Une femme" }).click();
+    await page.getByRole("radio", { name: "Clair" }).click();
+    await expect(page.getByRole("radio", { name: "Une femme" })).toBeChecked();
+    await page.getByRole("button", { name: "Continuer" }).click();
+    expect(
+      await page.evaluate(() => localStorage.getItem("frappe.hands-type")),
+    ).toBe("femme");
     await expect(
       page.getByRole("button", {
         name: /^Leçon 1 sur \d+ : .*à faire maintenant$/,
