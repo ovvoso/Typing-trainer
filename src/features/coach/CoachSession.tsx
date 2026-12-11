@@ -19,16 +19,12 @@ import { ProgressBar } from "../../shared/ui/ProgressBar";
 import { heatmapTotals, type Heatmap } from "../keyboard/heatmap";
 import { LAYOUTS } from "../keyboard/layout";
 import { layoutPreference } from "../keyboard/LayoutContext";
+import { learnedPool, usesOnly } from "../lessons/learned";
 import { MascotSays } from "../mascot/Mascot";
 import { markMastered, wordsToReview } from "../review/missedWords";
 import { recordPlay } from "../session/recordPlay";
 import { userData } from "../sync/userData";
 import { missedWords, selectStats } from "../typing/engine";
-import {
-  accentsPreference,
-  langPreference,
-  wordPool,
-} from "../typing/generate";
 import { TypingFooter } from "../typing/TypingFooter";
 import { TypingView } from "../typing/TypingView";
 import {
@@ -101,11 +97,15 @@ function makePlan(): Round[] | number {
     now: Date.now(),
   });
   if (!report.ready) return report.missing;
-  const pool = wordPool(
-    langPreference.load(),
-    accentsPreference.load() === "true",
+  // Seulement les touches déjà apprises dans le parcours.
+  const { keys, capitals, pool } = learnedPool(
+    data.lessons,
+    layoutPreference.load(),
   );
-  const missed = wordsToReview(data.words, 6).map((w) => w.word);
+  const missed = wordsToReview(data.words, 20)
+    .map((w) => w.word)
+    .filter((word) => usesOnly(word, keys, capitals))
+    .slice(0, 6);
   return dailyPlan(report, pool, missed);
 }
 

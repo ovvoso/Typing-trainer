@@ -34,8 +34,11 @@ export interface Lesson {
   words?: boolean;
   /** Majuscules et ponctuation. */
   punctuation?: boolean;
-  /** Majuscules seules (Maj). */
-  capitals?: boolean;
+  /**
+   * Majuscules (Maj) : `"all"` pour des mots entiers en capitales,
+   * `true` pour une majuscule en début de mot.
+   */
+  capitals?: boolean | "all";
   numbers?: boolean;
   /** Nombre de mots à taper. */
   length: number;
@@ -281,11 +284,34 @@ const PLANS: Readonly<Record<LayoutId, AlphabetPlan>> = {
 
 /** « Index : f et j », « Bas droit : g, h, f et w ». */
 function stepName([fingers, keys]: Step): string {
+  return `${fingers} : ${listOf(keys)}`;
+}
+
+/** Liste lisible : « f, g, h et j ». */
+function listOf(keys: string): string {
   const chars = Array.from(keys);
   const last = chars.pop() ?? "";
-  const list = chars.length > 0 ? `${chars.join(", ")} et ${last}` : last;
-  return `${fingers} : ${list}`;
+  return chars.length > 0 ? `${chars.join(", ")} et ${last}` : last;
 }
+
+/**
+ * Touche de repos de chaque doigt (f et j pour les index, etc.) : les
+ * nouvelles touches des autres rangées se travaillent d'abord depuis elle.
+ */
+function homeAnchors(layout: LayoutId): Map<string, string> {
+  const home = LAYOUTS[layout].rows[2] ?? [];
+  const anchors = new Map<string, string>();
+  for (const key of home) {
+    // Index droit : la touche la plus à droite (j) ; sinon la première.
+    if (key.finger === "right-index" || !anchors.has(key.finger)) {
+      anchors.set(key.finger, key.base);
+    }
+  }
+  return anchors;
+}
+
+/** Suffixe des leçons qui mêlent les nouvelles touches aux anciennes. */
+export const MIX_SUFFIX = "-mix";
 
 /** Les trois chapitres des rangées, pour une disposition. */
 function alphabetChapters(layout: LayoutId): Chapter[] {
@@ -293,37 +319,79 @@ function alphabetChapters(layout: LayoutId): Chapter[] {
   // Touches apprises, dans l'ordre du clavier (rangée de repos d'abord).
   const [, upper = [], middle = [], lower = []] = LAYOUTS[layout].rows;
   const order = [...middle, ...upper, ...lower].map((key) => key.base).join("");
-  let known = "";
-  const learn = (id: string, step: Step, targetWpm: number): Lesson => {
-    known = Array.from(known + step[1])
+  const sorted = (keys: string) =>
+    Array.from(new Set(keys))
       .sort((a, b) => order.indexOf(a) - order.indexOf(b))
       .join("");
-    return drill(id, stepName(step), known, step[1], targetWpm);
+  const anchors = homeAnchors(layout);
+  let known = "";
+  /**
+   * Une étape en deux temps : les nouvelles touches seules (depuis leur
+   * touche de repos hors de la rangée de repos), puis mêlées à toutes les
+   * touches déjà apprises.
+   */
+  const learn = (
+    id: string,
+    step: Step,
+    targetWpm: number,
+    fromHome = false,
+  ): Lesson[] => {
+    const before = known;
+    known = sorted(known + step[1]);
+    const anchorKeys = fromHome
+      ? Array.from(step[1])
+          .map((char) => {
+            const finger = LAYOUTS[layout].rows
+              .flat()
+              .find((k) => k.base === char)?.finger;
+            return finger ? (anchors.get(finger) ?? "") : "";
+          })
+          .join("")
+      : "";
+    const alone = drill(
+      id,
+      stepName(step),
+      sorted(step[1] + anchorKeys),
+      step[1],
+      targetWpm,
+    );
+    if (before === "") return [alone];
+    const name =
+      known.length <= 6
+        ? `Ensemble : ${listOf(known)}`
+        : `${listOf(step[1])} avec les touches apprises`;
+    return [
+      alone,
+      drill(`${id}${MIX_SUFFIX}`, name, known, step[1], targetWpm + 1),
+    ];
   };
   const [h1, h2, h3, h4, h5] = plan.home;
   const home = [
-    learn("l1", h1, 10),
-    learn("home-gh", h2, 10),
-    learn("l2", h3, 11),
-    learn("home-sl", h4, 11),
-    learn("l3", h5, 12),
+    ...learn("l1", h1, 10),
+    ...learn("home-gh", h2, 10),
+    ...learn("l2", h3, 11),
+    ...learn("home-sl", h4, 11),
+    ...learn("l3", h5, 12),
   ];
   const homeKeys = known;
   const [t1, t2, t3, t4, t5, t6] = plan.top;
   const topStart = [
-    learn("top-e", t1, 12),
-    learn("top-i", t2, 12),
-    learn("top-ru", t3, 13),
-    learn("top-ty", t4, 13),
+    ...learn("top-e", t1, 12, true),
+    ...learn("top-i", t2, 12, true),
+    ...learn("top-ru", t3, 13, true),
+    ...learn("top-ty", t4, 13, true),
   ];
   const firstWords = words("top-first-words", "Premiers mots", known, 14);
-  const topEnd = [learn("top-zo", t5, 14), learn("l4", t6, 14)];
+  const topEnd = [
+    ...learn("top-zo", t5, 14, true),
+    ...learn("l4", t6, 14, true),
+  ];
   const topKeys = known;
   const [b1, b2, b3] = plan.bottom;
   const bottom = [
-    learn("bottom-cv", b1, 14),
-    learn("l6", b2, 15),
-    learn("bottom-wx", b3, 15),
+    ...learn("bottom-cv", b1, 14, true),
+    ...learn("l6", b2, 15, true),
+    ...learn("bottom-wx", b3, 15, true),
   ];
   const allKeys = known;
 
@@ -487,7 +555,10 @@ const COMMON_CHAPTERS: Chapter[] = [
     goal: "Écrire de vraies phrases.",
     color: "purple",
     lessons: [
-      words("caps", "Majuscules (Maj)", FULL, 20, { capitals: true }),
+      words("caps-words", "Mots en capitales (Maj)", LETTERS, 16, {
+        capitals: "all",
+      }),
+      words("caps", "Majuscule en début de mot", FULL, 20, { capitals: true }),
       content("sentences-names", "Noms propres", "names", NAME_KEYS, 20),
       words("l8", "Points et virgules", FULL, 20, { punctuation: true }),
       content(

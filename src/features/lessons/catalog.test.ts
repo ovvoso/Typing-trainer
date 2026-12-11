@@ -42,6 +42,23 @@ describe("parcours selon la disposition", () => {
     expect(missing).toEqual([]);
   });
 
+  it.each(LAYOUT_LIST)(
+    "fait travailler les nouvelles touches seules, puis mêlées en %s",
+    (_, layout) => {
+      const gh = findLesson("home-gh", layout.id);
+      const mix = findLesson("home-gh-mix", layout.id);
+      expect(gh?.keys).toBe(gh?.newKeys);
+      expect(mix?.keys.length).toBe(4);
+      expect(mix?.newKeys).toBe(gh?.newKeys);
+      // Rangée du haut : la touche seule, depuis sa touche de repos.
+      const e = findLesson("top-e", layout.id);
+      expect(e?.keys.length).toBe(2);
+      expect(findLesson("top-e-mix", layout.id)?.keys.length).toBe(
+        (findLesson("home-test", layout.id)?.keys.length ?? 0) + 1,
+      );
+    },
+  );
+
   it("nomme les touches de chaque disposition", () => {
     expect(findLesson("l1", "azerty")?.name).toBe("Index : f et j");
     expect(findLesson("l1", "bepo")?.name).toBe("Index : e et t");

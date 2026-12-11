@@ -71,6 +71,41 @@ function migrateV1(data: unknown): unknown {
   return out;
 }
 
+/**
+ * Leçons ajoutées au parcours le 2026-12-11 (touches seules puis mêlées,
+ * capitales), et la leçon qui les suit. Qui a déjà validé la suivante n'est
+ * pas renvoyé en arrière : la leçon ajoutée compte comme validée (une
+ * étoile). Un test vérifie que chaque paire se suit bien dans le catalogue.
+ */
+export const INSERTED: Readonly<Record<string, string>> = {
+  "home-gh-mix": "l2",
+  "l2-mix": "home-sl",
+  "home-sl-mix": "l3",
+  "l3-mix": "home-review",
+  "top-e-mix": "top-i",
+  "top-i-mix": "top-ru",
+  "top-ru-mix": "top-ty",
+  "top-ty-mix": "top-first-words",
+  "top-zo-mix": "l4",
+  "l4-mix": "l5",
+  "bottom-cv-mix": "l6",
+  "l6-mix": "bottom-wx",
+  "bottom-wx-mix": "l7",
+  "caps-words": "caps",
+};
+
+/** Valide les leçons ajoutées que l'utilisateur a déjà dépassées. */
+export function creditInserted(progress: LessonProgress): LessonProgress {
+  let out = progress;
+  for (const [id, next] of Object.entries(INSERTED)) {
+    if (out[id] === undefined && out[next]?.passed === true) {
+      if (out === progress) out = { ...progress };
+      out[id] = { passed: true, bestWpm: 0, bestAcc: 0, stars: 1 };
+    }
+  }
+  return out;
+}
+
 export const progressStore = createCollection<LessonProgress>({
   name: "lessons",
   version: 2,
@@ -83,7 +118,7 @@ export const progressStore = createCollection<LessonProgress>({
     for (const [id, stat] of Object.entries(data)) {
       if (isLessonStat(stat)) out[id] = stat;
     }
-    return out;
+    return creditInserted(out);
   },
 });
 
@@ -114,5 +149,5 @@ export function mergeProgress(
         }
       : stat;
   }
-  return out;
+  return creditInserted(out);
 }
