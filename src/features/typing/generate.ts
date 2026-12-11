@@ -6,7 +6,8 @@ export type Lang = "fr" | "en";
 /** Option « accents » (français), activée par défaut et mémorisée. */
 export const accentsPreference = createPreference(
   "accents",
-  "true",
+  // Les accents s'apprennent dans leur chapitre : désactivés au départ.
+  "false",
   (value): value is "true" | "false" => value === "true" || value === "false",
 );
 
@@ -54,7 +55,7 @@ export interface LessonText {
   /** Vrais mots composés uniquement des touches autorisées. */
   words?: boolean;
   /** Une partie des mots commence par une majuscule (touche Maj). */
-  capitals?: boolean;
+  capitals?: boolean | "all";
   /** Mots imposés (thème, adresses, code…) à la place du dictionnaire. */
   list?: readonly string[];
   /**
@@ -180,6 +181,15 @@ function generateDrill(keys: string, newKeys: string, count: number): string[] {
   return out;
 }
 
+/** Groupes de lettres pour les touches données (révision, coach). */
+export function drillGroups(
+  keys: string,
+  newKeys: string,
+  count: number,
+): string[] {
+  return generateDrill(keys, newKeys, count);
+}
+
 /** Taille minimale d'une liste de mots pour éviter les répétitions. */
 const MIN_LESSON_POOL = 12;
 const lessonPools = new Map<string, readonly string[]>();
@@ -269,8 +279,12 @@ export function generateWords(
     last = w;
   }
 
-  const cased = opts.lesson?.capitals
-    ? out.map((w) => (Math.random() < CAPITALS_RATE ? cap(w) : w))
-    : out;
+  const capitals = opts.lesson?.capitals;
+  const cased =
+    capitals === "all"
+      ? out.map((w) => w.toUpperCase())
+      : capitals
+        ? out.map((w) => (Math.random() < CAPITALS_RATE ? cap(w) : w))
+        : out;
   return opts.punctuation ? punctuate(cased) : cased;
 }

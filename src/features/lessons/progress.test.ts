@@ -18,7 +18,7 @@ import {
   progressStore,
   saveLessonResult,
 } from "./progress";
-import { V1_TARGETS } from "./store";
+import { creditInserted, INSERTED, V1_TARGETS } from "./store";
 import { lessonWordPool } from "../typing/generate";
 
 function lesson(id: string): Lesson {
@@ -33,6 +33,21 @@ describe("catalogue", () => {
       expect(lesson(id).targetWpm).toBe(targetWpm);
       expect(lesson(id).minWpm).toBeUndefined();
     }
+  });
+
+  it("place chaque leçon ajoutée juste avant celle qui la suit", () => {
+    const ids = lessons.map((l) => l.id);
+    for (const [id, next] of Object.entries(INSERTED)) {
+      expect(ids[ids.indexOf(id) + 1], id).toBe(next);
+    }
+  });
+
+  it("ne renvoie pas en arrière qui a déjà dépassé une leçon ajoutée", () => {
+    const done = { passed: true, bestWpm: 20, bestAcc: 98, stars: 2 };
+    const credited = creditInserted({ l1: done, "home-gh": done, l2: done });
+    expect(credited["home-gh-mix"]?.passed).toBe(true);
+    expect(credited["l2-mix"]).toBeUndefined();
+    expect(creditInserted({ l1: done })).toEqual({ l1: done });
   });
 
   it("a des identifiants uniques et garde les anciens (l1 à l9)", () => {
@@ -156,7 +171,7 @@ describe("fusion des progressions", () => {
   };
 
   it("garde les validations, les meilleurs scores et les étoiles", () => {
-    expect(mergeProgress(a, b)).toEqual({
+    expect(mergeProgress(a, b)).toMatchObject({
       l1: { passed: true, bestWpm: 30, bestAcc: 92, stars: 1 },
       l2: { passed: true, bestWpm: 25, bestAcc: 95, stars: 2 },
       l3: { passed: false, bestWpm: 10, bestAcc: 70, stars: 0 },

@@ -8,11 +8,8 @@ import { Mascot } from "../mascot/Mascot";
 import { recordPlay, type Earned } from "../session/recordPlay";
 import { userData } from "../sync/userData";
 import { missedWords } from "../typing/engine";
-import {
-  accentsPreference,
-  langPreference,
-  wordPool,
-} from "../typing/generate";
+import { layoutPreference } from "../keyboard/LayoutContext";
+import { learnedPool, usesOnly } from "../lessons/learned";
 import { Kbd, TypingFooter } from "../typing/TypingFooter";
 import { TypingView } from "../typing/TypingView";
 import {
@@ -53,12 +50,18 @@ interface Plan {
 }
 
 function makePlan(heatmap: Heatmap, round: number, pro: boolean): Plan {
-  const weak = findWeakKeys(heatmap);
-  const pool = wordPool(
-    langPreference.load(),
-    accentsPreference.load() === "true",
+  // Seulement les touches déjà apprises dans le parcours.
+  const data = userData.get();
+  const { keys, capitals, pool } = learnedPool(
+    data.lessons,
+    layoutPreference.load(),
   );
-  const toReview = wordsToReview(userData.get().words, TARGETED_WORDS);
+  const weak = findWeakKeys(heatmap).filter((k) =>
+    usesOnly(k.key, keys, capitals),
+  );
+  const toReview = wordsToReview(data.words, TARGETED_WORDS * 2)
+    .filter((w) => usesOnly(w.word, keys, capitals))
+    .slice(0, TARGETED_WORDS);
   const waiting = toReview.length;
   if (pro && waiting > 0) {
     const missed = toReview.map((w) => w.word);
