@@ -166,6 +166,7 @@ export function LegendPlayer({
     return (
       <>
         <TypingView
+          clac
           header={
             <div className="flex w-full max-w-3xl items-center gap-4">
               <Button

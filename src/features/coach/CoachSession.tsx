@@ -369,6 +369,7 @@ function RoundPlayer({
   return (
     <>
       <TypingView
+        clac
         header={
           <div className="flex w-full max-w-3xl flex-col gap-3">
             <div className="flex items-center gap-4">
