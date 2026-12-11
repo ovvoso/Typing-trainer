@@ -20,7 +20,9 @@ export type LessonKind =
   /** Contrôle de fin de chapitre. */
   | "test"
   /** Objectif de vitesse. */
-  | "speed";
+  | "speed"
+  /** Guide sans chrono : placer ses mains sur le clavier. */
+  | "guide";
 
 export interface Lesson {
   id: string;
@@ -402,6 +404,15 @@ function alphabetChapters(layout: LayoutId): Chapter[] {
       goal: "Placer ses doigts et taper sans regarder.",
       color: "green",
       lessons: [
+        {
+          id: "hands",
+          name: "Placer ses mains",
+          kind: "guide",
+          keys: "",
+          newKeys: "",
+          length: 0,
+          targetWpm: 0,
+        },
         ...home,
         drill("home-review", "Révision de la rangée", homeKeys, "", 14),
         {

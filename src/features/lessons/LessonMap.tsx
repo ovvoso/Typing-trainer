@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from "react";
 import {
+  Hand,
   Check,
   Crown,
   Keyboard,
@@ -76,6 +77,7 @@ const KIND_ICONS: Readonly<Record<LessonKind, LucideIcon>> = {
   words: WholeWord,
   test: Trophy,
   speed: Zap,
+  guide: Hand,
 };
 
 /** Décalage horizontal des pastilles : le chemin serpente. */
@@ -505,9 +507,11 @@ function LessonCard({
       ? null
       : Array.from(new Set(lesson.keys));
   const rule =
-    lesson.minWpm !== undefined
-      ? `${PASS_ACCURACY} % de précision et ${lesson.minWpm} mots par minute.`
-      : `${PASS_ACCURACY} % de précision.`;
+    lesson.kind === "guide"
+      ? "Pas de chrono : suis les conseils de Clac."
+      : lesson.minWpm !== undefined
+        ? `${PASS_ACCURACY} % de précision et ${lesson.minWpm} mots par minute.`
+        : `${PASS_ACCURACY} % de précision.`;
 
   return (
     <div

@@ -1,7 +1,7 @@
 import { expect, open, test, typeShownText } from "./fixtures";
 
 test.describe("première visite", () => {
-  test.use({ welcomed: false });
+  test.use({ welcomed: false, handsDone: false });
 
   test("l'accueil mène à la carte des leçons", async ({ page }) => {
     await page.goto("/");
@@ -18,7 +18,7 @@ test.describe("première visite", () => {
 test("une leçon réussie débloque la suivante", async ({ page }) => {
   await open(page, "#/lecons");
   await page
-    .getByRole("button", { name: /^Leçon 1 sur \d+ : Index : f et j/ })
+    .getByRole("button", { name: /^Leçon 2 sur \d+ : Index : f et j/ })
     .click();
   await page.getByRole("button", { name: "Commencer", exact: true }).click();
   await page.getByRole("button", { name: "C'est parti" }).click();
@@ -37,12 +37,12 @@ test("une leçon réussie débloque la suivante", async ({ page }) => {
   await open(page, "#/lecons");
   await expect(
     page.getByRole("button", {
-      name: /^Leçon 1 sur \d+ : Index : f et j, validée/,
+      name: /^Leçon 2 sur \d+ : Index : f et j, validée/,
     }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
-      name: /^Leçon 2 sur \d+ : .*à faire maintenant$/,
+      name: /^Leçon 3 sur \d+ : .*à faire maintenant$/,
     }),
   ).toBeVisible();
 
@@ -50,7 +50,7 @@ test("une leçon réussie débloque la suivante", async ({ page }) => {
   await page.reload();
   await expect(
     page.getByRole("button", {
-      name: /^Leçon 1 sur \d+ : Index : f et j, validée/,
+      name: /^Leçon 2 sur \d+ : Index : f et j, validée/,
     }),
   ).toBeVisible();
 });

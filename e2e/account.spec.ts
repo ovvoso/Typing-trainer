@@ -11,7 +11,7 @@ const USER = {
   created_at: "2026-12-01T00:00:00Z",
 };
 
-test.use({ welcomed: false });
+test.use({ welcomed: false, handsDone: false });
 
 async function openSignIn(page: Page) {
   await page.goto("/");

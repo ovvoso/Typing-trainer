@@ -47,7 +47,7 @@ describe("catalogue", () => {
     const credited = creditInserted({ l1: done, "home-gh": done, l2: done });
     expect(credited["home-gh-mix"]?.passed).toBe(true);
     expect(credited["l2-mix"]).toBeUndefined();
-    expect(creditInserted({ l1: done })).toEqual({ l1: done });
+    expect(creditInserted({ hands: done })).toEqual({ hands: done });
   });
 
   it("a des identifiants uniques et garde les anciens (l1 à l9)", () => {
@@ -95,10 +95,11 @@ describe("progression des leçons", () => {
   it("débloque la première leçon, puis la suivante une fois validée", () => {
     expect(isUnlocked(0, {})).toBe(true);
     expect(isUnlocked(1, {})).toBe(false);
-    expect(currentLesson({})?.id).toBe("l1");
+    expect(currentLesson({})?.id).toBe("hands");
 
-    const progress = saveLessonResult({}, lesson("l1"), 20, 95);
-    expect(isUnlocked(1, progress)).toBe(true);
+    const hands = { passed: true, bestWpm: 0, bestAcc: 100, stars: 3 };
+    const progress = saveLessonResult({ hands }, lesson("l1"), 20, 95);
+    expect(isUnlocked(2, progress)).toBe(true);
     expect(currentLesson(progress)?.id).toBe("home-gh");
     expect(loadProgress()).toEqual(progress);
   });
@@ -145,6 +146,7 @@ describe("progression des leçons", () => {
       }),
     );
     expect(progressStore.load()).toEqual({
+      hands: { passed: true, bestWpm: 0, bestAcc: 0, stars: 1 },
       l1: { passed: true, bestWpm: 20, bestAcc: 96, stars: 2 },
       l2: { passed: false, bestWpm: 8, bestAcc: 70, stars: 0 },
     });

@@ -6,6 +6,8 @@ export const SUPABASE = "https://supabase.e2e.invalid";
 interface Options {
   /** L'écran d'accueil de la première visite est déjà passé. */
   welcomed: boolean;
+  /** La première leçon (« Placer ses mains ») est déjà faite. */
+  handsDone: boolean;
 }
 
 /**
@@ -15,7 +17,8 @@ interface Options {
  */
 export const test = base.extend<Options>({
   welcomed: [true, { option: true }],
-  page: async ({ page, welcomed }, run) => {
+  handsDone: [true, { option: true }],
+  page: async ({ page, welcomed, handsDone }, run) => {
     await page.route(`${SUPABASE}/**`, (route) => {
       const url = route.request().url();
       if (url.includes("/auth/v1/")) {
@@ -32,6 +35,20 @@ export const test = base.extend<Options>({
     if (welcomed) {
       await page.addInitScript(() => {
         localStorage.setItem("frappe.welcomed", "true");
+      });
+    }
+    if (handsDone) {
+      await page.addInitScript(() => {
+        if (localStorage.getItem("frappe.lessons") !== null) return;
+        localStorage.setItem(
+          "frappe.lessons",
+          JSON.stringify({
+            version: 2,
+            data: {
+              hands: { passed: true, bestWpm: 0, bestAcc: 100, stars: 3 },
+            },
+          }),
+        );
       });
     }
     await run(page);
