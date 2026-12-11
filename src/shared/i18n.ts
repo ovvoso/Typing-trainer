@@ -16,6 +16,12 @@ export const LOCALES: Readonly<Record<Locale, string>> = {
   en: "English",
 };
 
+/** Code de langue pour `Intl` (dates, nombres). */
+export const INTL_LOCALES: Readonly<Record<Locale, string>> = {
+  fr: "fr-FR",
+  en: "en-US",
+};
+
 /** Un texte dans chaque langue. */
 export type Text = Readonly<Record<Locale, string>>;
 

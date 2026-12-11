@@ -5,15 +5,16 @@
  */
 
 import { shuffleWords } from "../review/review";
+import type { Locale, Text } from "../../shared/i18n";
 import type { CoachReport } from "./analysis";
 
 export type RoundId = "warmup" | "duel" | "traps" | "sprint";
 
 export interface Round {
   id: RoundId;
-  title: string;
+  title: Text;
   /** Défi annoncé par Clac. */
-  goal: string;
+  goal: Text;
   words: string[];
   /** Objectif à atteindre pour gagner l'étoile de la manche. */
   target: { wpm?: number; acc?: number };
@@ -40,7 +41,10 @@ function pick(
   return shuffleWords(out, random);
 }
 
-const label = (key: string) => (key === " " ? "espace" : `« ${key} »`);
+const label = (key: string, locale: Locale = "fr") => {
+  if (locale === "en") return key === " " ? "space" : `“${key}”`;
+  return key === " " ? "espace" : `« ${key} »`;
+};
 
 /** Mots qui contiennent au moins un des caractères donnés. */
 function wordsWith(pool: readonly string[], chars: readonly string[]) {
@@ -62,8 +66,11 @@ export function dailyPlan(
   const rounds: Round[] = [
     {
       id: "warmup",
-      title: "Échauffement",
-      goal: "On délie les doigts : des mots courts, sans forcer. Objectif : 95 % de précision.",
+      title: { fr: "Échauffement", en: "Warm-up" },
+      goal: {
+        fr: "On délie les doigts : des mots courts, sans forcer. Objectif : 95 % de précision.",
+        en: "Let's loosen the fingers: short words, no strain. Goal: 95% accuracy.",
+      },
       words: pick(easy.length > 0 ? easy : pool, WARMUP_WORDS, random),
       target: { acc: 95 },
     },
@@ -83,10 +90,18 @@ export function dailyPlan(
     const first = pairs[0];
     rounds.push({
       id: "duel",
-      title: first ? "Le duel des touches" : "Touches lentes",
+      title: first
+        ? { fr: "Le duel des touches", en: "Key duel" }
+        : { fr: "Touches lentes", en: "Slow keys" },
       goal: first
-        ? `${label(first.expected)} contre ${label(first.typed)} : chaque touche à sa place ! Objectif : 93 % de précision.`
-        : `Tes touches les plus lentes au programme : ${duelChars.map(label).join(", ")}. Objectif : 93 % de précision.`,
+        ? {
+            fr: `${label(first.expected)} contre ${label(first.typed)} : chaque touche à sa place ! Objectif : 93 % de précision.`,
+            en: `${label(first.expected, "en")} versus ${label(first.typed, "en")}: every key in its place! Goal: 93% accuracy.`,
+          }
+        : {
+            fr: `Tes touches les plus lentes au programme : ${duelChars.map((c) => label(c)).join(", ")}. Objectif : 93 % de précision.`,
+            en: `Your slowest keys on the menu: ${duelChars.map((c) => label(c, "en")).join(", ")}. Goal: 93% accuracy.`,
+          },
       words: pick(duelPool, DUEL_WORDS, random),
       target: { acc: 93 },
     });
@@ -96,8 +111,11 @@ export function dailyPlan(
     const list = missed.slice(0, TRAP_WORDS / 2);
     rounds.push({
       id: "traps",
-      title: "Mots piégés",
-      goal: "Les mots qui t'ont piégé ces derniers jours. Revanche ! Objectif : 90 % de précision.",
+      title: { fr: "Mots piégés", en: "Tricky words" },
+      goal: {
+        fr: "Les mots qui t'ont piégé ces derniers jours. Revanche ! Objectif : 90 % de précision.",
+        en: "The words that tripped you up lately. Rematch! Goal: 90% accuracy.",
+      },
       words: shuffleWords([...list, ...list], random),
       target: { acc: 90 },
     });
@@ -106,8 +124,11 @@ export function dailyPlan(
   const sprint = Math.round(base + 3);
   rounds.push({
     id: "sprint",
-    title: "Sprint final",
-    goal: `Tout donner ! Dépasse ${String(sprint)} mots par minute avec 90 % de précision.`,
+    title: { fr: "Sprint final", en: "Final sprint" },
+    goal: {
+      fr: `Tout donner ! Dépasse ${String(sprint)} mots par minute avec 90 % de précision.`,
+      en: `Give it everything! Beat ${String(sprint)} words per minute with 90% accuracy.`,
+    },
     words: pick(easy.length > 0 ? easy : pool, SPRINT_WORDS, random),
     target: { wpm: sprint, acc: 90 },
   });

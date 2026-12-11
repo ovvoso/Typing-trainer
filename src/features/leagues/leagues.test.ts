@@ -45,6 +45,7 @@ describe("semaine des ligues", () => {
     expect(timeLeft(Date.UTC(2025, 11, 7, 18))).toBe("6 h");
     expect(timeLeft(Date.UTC(2025, 11, 7, 23, 50))).toBe("10 min");
     expect(timeLeft(Date.UTC(2025, 11, 6, 12))).toBe("1 jour");
+    expect(timeLeft(WEDNESDAY, "en")).toBe("4 days");
   });
 
   it("compte l'XP des jours de la semaine seulement", () => {
@@ -87,8 +88,9 @@ describe("règles des ligues", () => {
   });
 
   it("borne les divisions", () => {
-    expect(divisionOf(-1).name).toBe("Bronze");
-    expect(divisionOf(99).name).toBe("Diamant");
+    expect(divisionOf(-1).name.fr).toBe("Bronze");
+    expect(divisionOf(99).name.fr).toBe("Diamant");
+    expect(divisionOf(99).name.en).toBe("Diamond");
   });
 
   it("annonce le résultat de la semaine passée", () => {

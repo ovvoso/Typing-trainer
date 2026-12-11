@@ -46,10 +46,13 @@ export function EarnedRewards({ earned }: { earned: Earned }) {
               <Medal badge={badge} earned size={52} />
               <span className="flex flex-col">
                 <span className="text-xs font-extrabold tracking-wider text-subtle uppercase">
-                  Nouveau badge · {RARITY_NAMES[badge.rarity]}
+                  {t({ fr: "Nouveau badge", en: "New badge" })} ·{" "}
+                  {t(RARITY_NAMES[badge.rarity])}
                 </span>
-                <span className="font-black text-text">{badge.name}</span>
-                <span className="text-xs text-subtle">{badge.description}</span>
+                <span className="font-black text-text">{t(badge.name)}</span>
+                <span className="text-xs text-subtle">
+                  {t(badge.description)}
+                </span>
               </span>
             </li>
           ))}

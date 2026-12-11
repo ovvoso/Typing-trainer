@@ -166,7 +166,8 @@ describe("quickTip", () => {
       layout: AZERTY,
     });
     expect(tip.tone).toBe("bravo");
-    expect(tip.text).toContain("50");
+    expect(tip.text.fr).toContain("50");
+    expect(tip.text.en).toContain("50");
   });
 
   it("explique la confusion la plus fréquente de la partie", () => {
@@ -177,7 +178,8 @@ describe("quickTip", () => {
       layout: AZERTY,
     });
     expect(tip.keys).toEqual({ expected: "e", typed: "r" });
-    expect(tip.text).toContain("voisine");
+    expect(tip.text.fr).toContain("voisine");
+    expect(tip.text.en).toContain("next to");
   });
 });
 
@@ -190,7 +192,7 @@ describe("dailyPlan", () => {
       ready: true,
       missing: 0,
       form: 60,
-      headline: "",
+      headline: { fr: "", en: "" },
       aspects: [],
       confusions: [
         {
@@ -199,7 +201,7 @@ describe("dailyPlan", () => {
           count: 4,
           kind: "neighbor" as const,
           finger: null,
-          advice: "",
+          advice: { fr: "", en: "" },
         },
       ],
       fingers: [],

@@ -35,6 +35,7 @@ import {
 import { buildReport } from "./analysis";
 import { coachTotals } from "./journal";
 import { dailyPlan, roundWon, type Round, type RoundId } from "./plan";
+import { useT, type Text } from "../../shared/i18n";
 
 interface Props {
   /** La séance du jour est réservée à frappe Pro. */
@@ -71,14 +72,26 @@ const ROUND_COLORS: Readonly<Record<RoundId, string>> = {
   sprint: "bg-info",
 };
 
-const WON_LINES = [
-  "Défi relevé ! Je savais que tu pouvais le faire.",
-  "Étoile gagnée ! Tes doigts sont en feu.",
-  "Parfait ! On enchaîne ?",
+const WON_LINES: readonly Text[] = [
+  {
+    fr: "Défi relevé ! Je savais que tu pouvais le faire.",
+    en: "Challenge met! I knew you could do it.",
+  },
+  {
+    fr: "Étoile gagnée ! Tes doigts sont en feu.",
+    en: "Star earned! Your fingers are on fire.",
+  },
+  { fr: "Parfait ! On enchaîne ?", en: "Perfect! Shall we keep going?" },
 ];
-const LOST_LINES = [
-  "Pas cette fois, mais tu progresses. On continue !",
-  "Presque ! Respire, et attaque la suite avec calme.",
+const LOST_LINES: readonly Text[] = [
+  {
+    fr: "Pas cette fois, mais tu progresses. On continue !",
+    en: "Not this time, but you're improving. Let's go on!",
+  },
+  {
+    fr: "Presque ! Respire, et attaque la suite avec calme.",
+    en: "Almost! Breathe, and take on the next one calmly.",
+  },
 ];
 
 const close = () => {
@@ -111,12 +124,16 @@ function makePlan(): Round[] | number {
 
 /** Séance du jour (frappe Pro) : quatre manches, une étoile par défi. */
 export function CoachSession(props: Props) {
+  const t = useT();
   if (!props.pro) {
     return (
       <Locked
-        text="La séance du jour fait partie de frappe Pro."
+        text={t({
+          fr: "La séance du jour fait partie de frappe Pro.",
+          en: "Today's session is part of frappe Pro.",
+        })}
         href={hrefFor("pro")}
-        action="Découvrir frappe Pro"
+        action={t({ fr: "Découvrir frappe Pro", en: "Discover frappe Pro" })}
       />
     );
   }
@@ -151,6 +168,7 @@ function Locked({
 }
 
 function Session({ heatmap, onType, onPlayed }: Omit<Props, "pro">) {
+  const t = useT();
   const [attempt, setAttempt] = useState(0);
   const [plan, setPlan] = useState(makePlan);
   const [phase, setPhase] = useState<Phase>({ kind: "intro" });
@@ -159,9 +177,12 @@ function Session({ heatmap, onType, onPlayed }: Omit<Props, "pro">) {
   if (typeof plan === "number") {
     return (
       <Locked
-        text={`Joue encore ${String(plan)} partie${plan > 1 ? "s" : ""} : je dois d'abord observer ta frappe pour préparer ta séance.`}
+        text={t({
+          fr: `Joue encore ${String(plan)} partie${plan > 1 ? "s" : ""} : je dois d'abord observer ta frappe pour préparer ta séance.`,
+          en: `Play ${String(plan)} more game${plan > 1 ? "s" : ""}: I first need to watch your typing to prepare your session.`,
+        })}
         href={hrefFor("lessons")}
-        action="Jouer une leçon"
+        action={t({ fr: "Jouer une leçon", en: "Play a lesson" })}
       />
     );
   }
@@ -240,13 +261,18 @@ function RoundBadge({ id, size = 48 }: { id: RoundId; size?: number }) {
 }
 
 function Intro({ rounds, onStart }: { rounds: Round[]; onStart: () => void }) {
+  const t = useT();
   return (
     <section className="flex flex-col items-center gap-6">
       <MascotSays mood="wave" coach size={128}>
-        Coup de sifflet ! {rounds.length} manches t'attendent, préparées rien
-        que pour toi.
+        {t({
+          fr: `Coup de sifflet ! ${String(rounds.length)} manches t'attendent, préparées rien que pour toi.`,
+          en: `Whistle! ${String(rounds.length)} rounds await you, prepared just for you.`,
+        })}
       </MascotSays>
-      <h1 className="text-3xl font-black text-text">Séance du jour</h1>
+      <h1 className="text-3xl font-black text-text">
+        {t({ fr: "Séance du jour", en: "Today's session" })}
+      </h1>
       <ol className="flex w-full max-w-xl flex-col gap-3">
         {rounds.map((round, i) => (
           <li
@@ -257,10 +283,10 @@ function Intro({ rounds, onStart }: { rounds: Round[]; onStart: () => void }) {
             <RoundBadge id={round.id} />
             <span className="flex flex-col">
               <span className="font-black text-text">
-                Manche {i + 1} · {round.title}
+                {t({ fr: "Manche", en: "Round" })} {i + 1} · {t(round.title)}
               </span>
               <span className="text-sm font-semibold text-subtle">
-                {round.goal}
+                {t(round.goal)}
               </span>
             </span>
           </li>
@@ -273,7 +299,7 @@ function Intro({ rounds, onStart }: { rounds: Round[]; onStart: () => void }) {
           onClick={close}
           icon={<ArrowLeft size={20} aria-hidden="true" />}
         >
-          Plus tard
+          {t({ fr: "Plus tard", en: "Later" })}
         </Button>
         <Button
           size="lg"
@@ -281,7 +307,7 @@ function Intro({ rounds, onStart }: { rounds: Round[]; onStart: () => void }) {
           icon={<ArrowRight size={20} aria-hidden="true" />}
           autoFocus
         >
-          C'est parti
+          {t({ fr: "C'est parti", en: "Let's go" })}
         </Button>
       </div>
     </section>
@@ -305,6 +331,7 @@ function RoundPlayer({
   onFinish: (result: RoundResult) => void;
   onPlayed: (now: number) => void;
 }) {
+  const t = useT();
   const config: EngineConfig = {
     mode: "words",
     amount: round.words.length,
@@ -376,18 +403,27 @@ function RoundPlayer({
               <Button
                 variant="ghost"
                 onClick={close}
-                aria-label="Quitter la séance"
+                aria-label={t({
+                  fr: "Quitter la séance",
+                  en: "Quit the session",
+                })}
                 className="!px-2"
                 icon={
                   <ArrowLeft size={28} strokeWidth={2.5} aria-hidden="true" />
                 }
               />
               <ProgressBar
-                label="Avancement de la manche"
+                label={t({
+                  fr: "Avancement de la manche",
+                  en: "Round progress",
+                })}
                 value={target.length > 0 ? input.length / target.length : 0}
               />
             </div>
-            <ol className="flex justify-center gap-2" aria-label="Manches">
+            <ol
+              className="flex justify-center gap-2"
+              aria-label={t({ fr: "Manches", en: "Rounds" })}
+            >
               {rounds.map((r, i) => (
                 <li
                   key={r.id}
@@ -401,7 +437,10 @@ function RoundPlayer({
                   }`}
                 >
                   <span className="sr-only">
-                    Manche {i + 1} : {r.title}
+                    {t({
+                      fr: `Manche ${String(i + 1)} : ${r.title.fr}`,
+                      en: `Round ${String(i + 1)}: ${r.title.en}`,
+                    })}
                   </span>
                 </li>
               ))}
@@ -411,11 +450,14 @@ function RoundPlayer({
         note={
           <span className="flex items-center justify-center gap-2 font-bold">
             <RoundBadge id={round.id} size={28} />
-            Manche {index + 1} · {round.title} : {round.goal}
+            {t({
+              fr: `Manche ${String(index + 1)} · ${round.title.fr} : ${round.goal.fr}`,
+              en: `Round ${String(index + 1)} · ${round.title.en}: ${round.goal.en}`,
+            })}
           </span>
         }
         status={status}
-        live={`${String(stats.wpm)} mpm`}
+        live={`${String(stats.wpm)} ${t({ fr: "mpm", en: "wpm" })}`}
         target={target}
         input={input}
       />
@@ -455,9 +497,12 @@ function RoundDone({
   last: boolean;
   onNext: () => void;
 }) {
+  const t = useT();
   const [line] = useState(() => {
     const lines = result.won ? WON_LINES : LOST_LINES;
-    return lines[Math.floor(Math.random() * lines.length)] ?? "";
+    return (
+      lines[Math.floor(Math.random() * lines.length)] ?? { fr: "", en: "" }
+    );
   });
   return (
     <section className="flex flex-col items-center gap-6 text-center">
@@ -467,23 +512,36 @@ function RoundDone({
         className={`animate-pop ${result.won ? "fill-accent text-accent" : "fill-border text-border"}`}
       />
       <h1 className="text-3xl font-black text-text">
-        {round.title} : {result.won ? "étoile gagnée !" : "défi manqué"}
+        {t(
+          result.won
+            ? {
+                fr: `${round.title.fr} : étoile gagnée !`,
+                en: `${round.title.en}: star earned!`,
+              }
+            : {
+                fr: `${round.title.fr} : défi manqué`,
+                en: `${round.title.en}: challenge missed`,
+              },
+        )}
       </h1>
       <MascotSays mood={result.won ? "cheer" : "encourage"} coach>
-        {line}
+        {t(line)}
       </MascotSays>
       <div className="flex flex-wrap justify-center gap-3">
         <Tile
           icon={<Gauge size={22} aria-hidden="true" className="text-info" />}
-          label="mots / min"
+          label={t({ fr: "mots / min", en: "words / min" })}
           value={String(result.wpm)}
         />
         <Tile
           icon={
             <Crosshair size={22} aria-hidden="true" className="text-success" />
           }
-          label="précision"
-          value={`${String(result.acc)} %`}
+          label={t({ fr: "précision", en: "accuracy" })}
+          value={t({
+            fr: `${String(result.acc)} %`,
+            en: `${String(result.acc)}%`,
+          })}
         />
         {result.xp > 0 && (
           <Tile
@@ -499,7 +557,9 @@ function RoundDone({
         icon={<ArrowRight size={20} aria-hidden="true" />}
         autoFocus
       >
-        {last ? "Voir le bilan" : "Manche suivante"}
+        {last
+          ? t({ fr: "Voir le bilan", en: "See the results" })
+          : t({ fr: "Manche suivante", en: "Next round" })}
       </Button>
     </section>
   );
@@ -514,6 +574,7 @@ function Final({
   results: RoundResult[];
   onAgain: () => void;
 }) {
+  const t = useT();
   const stars = results.filter((r) => r.won).length;
   const xp = results.reduce((a, r) => a + r.xp, 0);
   const great = stars >= Math.ceil(rounds.length / 2);
@@ -523,7 +584,10 @@ function Final({
       <div
         className="flex gap-2"
         role="img"
-        aria-label={`${String(stars)} étoile${stars > 1 ? "s" : ""} sur ${String(rounds.length)}`}
+        aria-label={t({
+          fr: `${String(stars)} étoile${stars > 1 ? "s" : ""} sur ${String(rounds.length)}`,
+          en: `${String(stars)} star${stars > 1 ? "s" : ""} out of ${String(rounds.length)}`,
+        })}
       >
         {rounds.map((r, i) => (
           <Star
@@ -537,17 +601,26 @@ function Final({
       </div>
       <h1 className="text-3xl font-black text-text">
         {stars === rounds.length
-          ? "Séance parfaite !"
+          ? t({ fr: "Séance parfaite !", en: "Perfect session!" })
           : great
-            ? "Belle séance !"
-            : "Séance terminée"}
+            ? t({ fr: "Belle séance !", en: "Great session!" })
+            : t({ fr: "Séance terminée", en: "Session complete" })}
       </h1>
       <MascotSays mood={great ? "cheer" : "encourage"} coach>
         {stars === rounds.length
-          ? "Toutes les étoiles ! Tu es mon meilleur élève, reviens demain pour une nouvelle séance."
+          ? t({
+              fr: "Toutes les étoiles ! Tu es mon meilleur élève, reviens demain pour une nouvelle séance.",
+              en: "All the stars! You're my best student, come back tomorrow for a new session.",
+            })
           : great
-            ? "Du beau travail ! Demain, on va chercher les étoiles qui manquent."
-            : "Chaque séance te rend plus fort. Reviens demain, je t'en prépare une nouvelle."}
+            ? t({
+                fr: "Du beau travail ! Demain, on va chercher les étoiles qui manquent.",
+                en: "Great work! Tomorrow, we'll go get the missing stars.",
+              })
+            : t({
+                fr: "Chaque séance te rend plus fort. Reviens demain, je t'en prépare une nouvelle.",
+                en: "Every session makes you stronger. Come back tomorrow, I'll prepare a new one.",
+              })}
       </MascotSays>
       {xp > 0 && (
         <span className="flex animate-pop items-center gap-2 rounded-full bg-purple/15 px-4 py-1.5 text-lg font-black text-xp-ink">
@@ -561,7 +634,7 @@ function Final({
           onClick={onAgain}
           icon={<RotateCcw size={20} aria-hidden="true" />}
         >
-          Rejouer
+          {t({ fr: "Rejouer", en: "Play again" })}
         </Button>
         <Button
           size="lg"
@@ -571,7 +644,7 @@ function Final({
           icon={<ArrowRight size={20} aria-hidden="true" />}
           autoFocus
         >
-          Retour au coach
+          {t({ fr: "Retour au coach", en: "Back to the coach" })}
         </Button>
       </div>
     </section>

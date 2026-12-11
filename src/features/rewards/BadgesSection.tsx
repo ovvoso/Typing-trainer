@@ -10,6 +10,7 @@ import {
   type Rarity,
 } from "./badges";
 import { Medal } from "./Medal";
+import { useT } from "../../shared/i18n";
 
 const RARITY_CHIPS: Readonly<Record<Rarity, string>> = {
   bronze:
@@ -26,29 +27,33 @@ function useBadges(): BadgeProgress[] {
 }
 
 function BadgeCard({ badge, value, earned }: BadgeProgress) {
+  const t = useT();
   const percent = Math.round((value / badge.target) * 100);
   return (
     <li
       className={`flex flex-col items-center gap-2 rounded-3xl border-2 p-4 text-center ${earned ? "border-border bg-surface" : "border-dashed border-border"}`}
-      title={badge.description}
+      title={t(badge.description)}
     >
       <Medal badge={badge} earned={earned} size={84} />
       <span
         className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold tracking-wider uppercase ${RARITY_CHIPS[badge.rarity]}`}
       >
-        {RARITY_NAMES[badge.rarity]}
+        {t(RARITY_NAMES[badge.rarity])}
       </span>
       <span
         className={`leading-tight font-black ${earned ? "text-text" : "text-subtle"}`}
       >
-        {badge.name}
+        {t(badge.name)}
       </span>
-      <span className="text-xs text-subtle">{badge.description}</span>
+      <span className="text-xs text-subtle">{t(badge.description)}</span>
       {!earned && (
         <div className="mt-auto flex w-full items-center gap-2 pt-1">
           <div
             role="progressbar"
-            aria-label={`${badge.name} : ${badge.description}`}
+            aria-label={t({
+              fr: `${badge.name.fr} : ${badge.description.fr}`,
+              en: `${badge.name.en}: ${badge.description.en}`,
+            })}
             aria-valuemin={0}
             aria-valuemax={badge.target}
             aria-valuenow={value}
@@ -64,13 +69,16 @@ function BadgeCard({ badge, value, earned }: BadgeProgress) {
           </span>
         </div>
       )}
-      {earned && <span className="sr-only">Obtenu</span>}
+      {earned && (
+        <span className="sr-only">{t({ fr: "Obtenu", en: "Earned" })}</span>
+      )}
     </li>
   );
 }
 
 /** Collection complète des badges, classés par catégorie. */
 export function BadgesSection({ showTitle = true }: { showTitle?: boolean }) {
+  const t = useT();
   const badges = useBadges();
   const earned = badges.filter((b) => b.earned).length;
 
@@ -84,7 +92,10 @@ export function BadgesSection({ showTitle = true }: { showTitle?: boolean }) {
           Badges
         </h2>
         <span className="text-sm font-bold text-subtle tabular-nums">
-          {earned} / {badges.length} obtenus
+          {t({
+            fr: `${String(earned)} / ${String(badges.length)} obtenus`,
+            en: `${String(earned)} / ${String(badges.length)} earned`,
+          })}
         </span>
       </div>
       {CATEGORIES.map((category) => {
@@ -93,11 +104,11 @@ export function BadgesSection({ showTitle = true }: { showTitle?: boolean }) {
         return (
           <section
             key={category.id}
-            aria-label={category.title}
+            aria-label={t(category.title)}
             className="flex flex-col gap-3"
           >
             <h3 className="flex items-baseline justify-between px-1 text-sm font-extrabold tracking-wider text-subtle uppercase">
-              {category.title}
+              {t(category.title)}
               <span className="tabular-nums">
                 {done} / {items.length}
               </span>
@@ -116,6 +127,7 @@ export function BadgesSection({ showTitle = true }: { showTitle?: boolean }) {
 
 /** Aperçu pour le profil : badges obtenus et lien vers la collection. */
 export function BadgesPreview() {
+  const t = useT();
   const badges = useBadges();
   const earned = badges.filter((b) => b.earned);
   // Les plus rares d'abord.
@@ -129,7 +141,9 @@ export function BadgesPreview() {
   return (
     <section className="flex flex-col gap-3 rounded-3xl border-2 border-border bg-surface p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-lg font-black text-text">Mes badges</h2>
+        <h2 className="text-lg font-black text-text">
+          {t({ fr: "Mes badges", en: "My badges" })}
+        </h2>
         <a
           href={hrefFor("badges")}
           className="flex items-center gap-1 text-sm font-bold text-info-ink hover:underline"
@@ -141,15 +155,24 @@ export function BadgesPreview() {
       {shown.length > 0 ? (
         <ul className="flex flex-wrap gap-2">
           {shown.map(({ badge }) => (
-            <li key={badge.id} title={`${badge.name} : ${badge.description}`}>
+            <li
+              key={badge.id}
+              title={t({
+                fr: `${badge.name.fr} : ${badge.description.fr}`,
+                en: `${badge.name.en}: ${badge.description.en}`,
+              })}
+            >
               <Medal badge={badge} earned size={56} />
-              <span className="sr-only">{badge.name}</span>
+              <span className="sr-only">{t(badge.name)}</span>
             </li>
           ))}
         </ul>
       ) : (
         <p className="text-sm text-subtle">
-          Termine ta première leçon pour gagner ton premier badge.
+          {t({
+            fr: "Termine ta première leçon pour gagner ton premier badge.",
+            en: "Finish your first lesson to earn your first badge.",
+          })}
         </p>
       )}
     </section>

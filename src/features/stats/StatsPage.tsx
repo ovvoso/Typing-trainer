@@ -21,6 +21,7 @@ import type { RunResult } from "./history";
 import { lessons } from "../lessons/catalog";
 import type { LessonProgress } from "../lessons/progress";
 import { AdvancedStats } from "./AdvancedStats";
+import { useT } from "../../shared/i18n";
 
 interface Props {
   history: RunResult[];
@@ -37,6 +38,8 @@ const H = 220;
 const PAD = { top: 16, right: 16, bottom: 28, left: 36 };
 
 export function StatsPage({ history, progress, streak, heatmap, pro }: Props) {
+  const t = useT();
+  const wpm = t({ fr: "mpm", en: "wpm" });
   const count = history.length;
   const best = history.reduce((m, r) => Math.max(m, r.wpm), 0);
   const avgWpm = count
@@ -50,39 +53,39 @@ export function StatsPage({ history, progress, streak, heatmap, pro }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Statistiques" />
+      <PageHeader title={t({ fr: "Statistiques", en: "Stats" })} />
       <CertificateEntry />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Stat
           icon={<Trophy size={28} aria-hidden="true" className="text-streak" />}
-          label="record"
-          value={`${best} mpm`}
+          label={t({ fr: "record", en: "best" })}
+          value={`${String(best)} ${wpm}`}
         />
         <Stat
           icon={<Gauge size={28} aria-hidden="true" className="text-info" />}
-          label="vitesse moyenne"
-          value={`${avgWpm} mpm`}
+          label={t({ fr: "vitesse moyenne", en: "average speed" })}
+          value={`${String(avgWpm)} ${wpm}`}
         />
         <Stat
           icon={
             <Target size={28} aria-hidden="true" className="text-success" />
           }
-          label="précision moyenne"
-          value={`${avgAcc} %`}
+          label={t({ fr: "précision moyenne", en: "average accuracy" })}
+          value={t({ fr: `${String(avgAcc)} %`, en: `${String(avgAcc)}%` })}
         />
         <Stat
           icon={
             <Keyboard size={28} aria-hidden="true" className="text-purple" />
           }
-          label="parties"
+          label={t({ fr: "parties", en: "games" })}
           value={count}
         />
         <Stat
           icon={
             <BookCheck size={28} aria-hidden="true" className="text-pink" />
           }
-          label="leçons validées"
+          label={t({ fr: "leçons validées", en: "lessons passed" })}
           value={`${passed} / ${lessons.length}`}
         />
         <Stat
@@ -93,27 +96,33 @@ export function StatsPage({ history, progress, streak, heatmap, pro }: Props) {
               className={streak > 0 ? "fill-streak text-streak" : "text-subtle"}
             />
           }
-          label="jours de série"
+          label={t({ fr: "jours de série", en: "day streak" })}
           value={streak}
         />
       </div>
 
       <Card
-        title="Progression"
+        title={t({ fr: "Progression", en: "Progress" })}
         icon={<TrendingUp size={22} aria-hidden="true" className="text-info" />}
-        description="Vitesse de tes 50 dernières parties en entraînement libre."
+        description={t({
+          fr: "Vitesse de tes 50 dernières parties en entraînement libre.",
+          en: "Speed of your last 50 free practice games.",
+        })}
       >
         {count >= 2 ? (
           <HistoryChart history={history} />
         ) : (
           <p className="text-sm text-subtle">
-            Fais quelques parties en entraînement libre pour voir ta courbe ici.
+            {t({
+              fr: "Fais quelques parties en entraînement libre pour voir ta courbe ici.",
+              en: "Play a few free practice games to see your curve here.",
+            })}
           </p>
         )}
       </Card>
 
       <Card
-        title="Carte des erreurs"
+        title={t({ fr: "Carte des erreurs", en: "Error map" })}
         icon={<Crosshair size={22} aria-hidden="true" className="text-error" />}
         aside={
           weak.length > 0 && (
@@ -122,20 +131,26 @@ export function StatsPage({ history, progress, streak, heatmap, pro }: Props) {
               className="flex items-center gap-1.5 rounded-xl bg-purple px-3 py-1.5 text-sm font-extrabold text-on-bright hover:brightness-110"
             >
               <BrainCircuit size={18} aria-hidden="true" />
-              Réviser
+              {t({ fr: "Réviser", en: "Review" })}
             </a>
           )
         }
         description={
           weak.length > 0 ? (
             <>
-              Plus une touche est rouge, plus tu la rates. À travailler :{" "}
+              {t({
+                fr: "Plus une touche est rouge, plus tu la rates. À travailler :",
+                en: "The redder a key, the more you miss it. To work on:",
+              })}{" "}
               <span className="font-mono font-bold text-accent-ink">
                 {weak.join(" · ")}
               </span>
             </>
           ) : (
-            "Plus une touche est rouge, plus tu la rates. Joue quelques parties pour la remplir."
+            t({
+              fr: "Plus une touche est rouge, plus tu la rates. Joue quelques parties pour la remplir.",
+              en: "The redder a key, the more you miss it. Play a few games to fill it in.",
+            })
           )
         }
       >
@@ -148,6 +163,7 @@ export function StatsPage({ history, progress, streak, heatmap, pro }: Props) {
 }
 
 function HistoryChart({ history }: { history: RunResult[] }) {
+  const tr = useT();
   const data = history.slice(-50); // 50 dernières parties
   const n = data.length;
   const plotW = W - PAD.left - PAD.right;
@@ -169,7 +185,10 @@ function HistoryChart({ history }: { history: RunResult[] }) {
         viewBox={`0 0 ${W} ${H}`}
         className="w-full"
         role="img"
-        aria-label="Vitesse en mots par minute, partie après partie"
+        aria-label={tr({
+          fr: "Vitesse en mots par minute, partie après partie",
+          en: "Speed in words per minute, game by game",
+        })}
       >
         {yTicks.map((t) => (
           <g key={t}>
@@ -208,7 +227,7 @@ function HistoryChart({ history }: { history: RunResult[] }) {
           fontSize={11}
           fill="var(--color-subtle)"
         >
-          moy. {avg}
+          {tr({ fr: "moy.", en: "avg" })} {avg}
         </text>
 
         {/* Courbe WPM */}

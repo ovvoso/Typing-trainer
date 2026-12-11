@@ -16,6 +16,7 @@ import {
   type Finger,
   type Layout,
 } from "../keyboard/layout";
+import type { Locale, Text } from "../../shared/i18n";
 import type { ClassStat } from "../typing/habits";
 import type { CoachTotals, Session } from "./journal";
 
@@ -40,14 +41,14 @@ export type Level = "top" | "good" | "work";
 
 export interface Aspect {
   id: AspectId;
-  title: string;
+  title: Text;
   /** De 0 à 100. */
   score: number;
   level: Level;
   /** Valeur mesurée, affichée en gros (« 96 % », « 34 mpm »…). */
-  value: string;
+  value: Text;
   /** Conseil ou bravo de Clac, en une ou deux phrases. */
-  advice: string;
+  advice: Text;
 }
 
 export type ConfusionKind =
@@ -60,7 +61,7 @@ export interface Confusion {
   kind: ConfusionKind;
   /** Doigt qui doit taper la touche attendue, s'il est connu. */
   finger: Finger | null;
-  advice: string;
+  advice: Text;
 }
 
 export interface FingerStat {
@@ -86,7 +87,7 @@ export interface CoachReport {
   /** Forme du jour, de 0 à 100 (moyenne des aspects). */
   form: number;
   /** Phrase d'accueil de Clac. */
-  headline: string;
+  headline: Text;
   /** Du plus faible au plus fort. */
   aspects: Aspect[];
   confusions: Confusion[];
@@ -114,18 +115,33 @@ function levelOf(score: number): Level {
 
 function aspect(
   id: AspectId,
-  title: string,
+  title: Text,
   score: number,
-  value: string,
-  advice: Readonly<Record<Level, string>>,
+  value: Text,
+  advice: Readonly<Record<Level, Text>>,
 ): Aspect {
   const s = clamp(score);
   const level = levelOf(s);
   return { id, title, score: s, level, value, advice: advice[level] };
 }
 
-const pct = (n: number) => `${String(Math.round(n))} %`;
-const label = (key: string) => (key === " " ? "espace" : key);
+/** Texte construit de la même façon dans chaque langue. */
+const both = (make: (locale: Locale) => string): Text => ({
+  fr: make("fr"),
+  en: make("en"),
+});
+/** Texte identique dans les deux langues (symboles, nombres). */
+const same = (text: string): Text => ({ fr: text, en: text });
+const pct = (n: number): Text => ({
+  fr: `${String(Math.round(n))} %`,
+  en: `${String(Math.round(n))}%`,
+});
+const wpmText = (text: string): Text => ({
+  fr: `${text} mpm`,
+  en: `${text} wpm`,
+});
+const label = (key: string, locale: Locale = "fr") =>
+  key === " " ? (locale === "en" ? "space" : "espace") : key;
 
 // ---------------------------------------------------------------------------
 // Confusions
@@ -199,7 +215,35 @@ export function classifyConfusion(
   return { kind: "other", finger };
 }
 
-function confusionAdvice(c: Omit<Confusion, "advice">): string {
+function confusionAdvice(c: Omit<Confusion, "advice">): Text {
+  return both((locale) =>
+    locale === "en" ? confusionAdviceEn(c) : confusionAdviceFr(c),
+  );
+}
+
+function confusionAdviceEn(c: Omit<Confusion, "advice">): string {
+  const want = label(c.expected, "en");
+  const got = label(c.typed, "en");
+  const finger = c.finger ? FINGER_LABELS[c.finger].en : null;
+  switch (c.kind) {
+    case "accent":
+      return `You type “${got}” instead of “${want}”: check the accent before you press, then keep the right move.`;
+    case "capital":
+      return c.expected === c.expected.toUpperCase()
+        ? `The capital of “${want}” slips away: hold Shift with the other hand until the key is down.`
+        : `A capital sneaks in instead of “${want}”: release Shift right after the letter.`;
+    case "neighbor":
+      return `“${got}” is next to “${want}”: ${finger ? `your ${finger} aims` : "you aim"} slightly off. Slow down on this key and hit it in the center.`;
+    case "sameFinger":
+      return `${finger ? `Your ${finger}` : "The same finger"} types “${want}” and “${got}”: it slides onto the wrong key of its column. Bring it back to its home key after each press.`;
+    case "mirror":
+      return `“${got}” is the mirror of “${want}” on the other hand: your hands swap. Think “${c.finger?.startsWith("left") ? "left" : "right"} hand” before you press.`;
+    case "other":
+      return `You type “${got}” instead of “${want}”. Type the pair slowly a few times to lock in the right key.`;
+  }
+}
+
+function confusionAdviceFr(c: Omit<Confusion, "advice">): string {
   const want = label(c.expected);
   const got = label(c.typed);
   const finger = c.finger ? FINGER_LABELS[c.finger].fr : null;
@@ -316,24 +360,57 @@ function classAspect(
   const score = 100 - rate * 400 - Math.max(0, slow - 1.3) * 40;
   const value = pct((1 - rate) * 100);
   if (id === "capitals") {
-    return aspect(id, "Majuscules", score, value, {
-      top: "Tes majuscules sont nettes : Maj et la lettre partent ensemble.",
-      good: "Majuscules correctes. Pour gagner du temps, tiens Maj avec l'auriculaire de l'autre main.",
-      work: "Les majuscules te freinent : Maj avec la main opposée, appuie, frappe, relâche. Lentement d'abord.",
+    return aspect(id, { fr: "Majuscules", en: "Capitals" }, score, value, {
+      top: {
+        fr: "Tes majuscules sont nettes : Maj et la lettre partent ensemble.",
+        en: "Your capitals are clean: Shift and the letter go together.",
+      },
+      good: {
+        fr: "Majuscules correctes. Pour gagner du temps, tiens Maj avec l'auriculaire de l'autre main.",
+        en: "Capitals are fine. To save time, hold Shift with the pinky of the other hand.",
+      },
+      work: {
+        fr: "Les majuscules te freinent : Maj avec la main opposée, appuie, frappe, relâche. Lentement d'abord.",
+        en: "Capitals slow you down: Shift with the opposite hand, hold, press, release. Slowly at first.",
+      },
     });
   }
   if (id === "accents") {
-    return aspect(id, "Accents", score, value, {
-      top: "é, è, à, ç : tu les maîtrises comme un pro de la langue française.",
-      good: "Les accents passent bien. Garde l'œil sur é et è, les plus souvent confondus.",
-      work: "Les accents te coûtent des fautes : apprends leur place par cœur, ils reviennent dans presque chaque phrase.",
+    return aspect(id, { fr: "Accents", en: "Accents" }, score, value, {
+      top: {
+        fr: "é, è, à, ç : tu les maîtrises comme un pro de la langue française.",
+        en: "é, è, à, ç: you handle them like a pro.",
+      },
+      good: {
+        fr: "Les accents passent bien. Garde l'œil sur é et è, les plus souvent confondus.",
+        en: "Accents go well. Keep an eye on é and è, the most often confused.",
+      },
+      work: {
+        fr: "Les accents te coûtent des fautes : apprends leur place par cœur, ils reviennent dans presque chaque phrase.",
+        en: "Accents cost you mistakes: learn where they are by heart, they come back in almost every French sentence.",
+      },
     });
   }
-  return aspect(id, "Chiffres et symboles", score, value, {
-    top: "Chiffres et ponctuation : précision de comptable !",
-    good: "Chiffres et symboles corrects. Les leçons « Chiffres » et « Symboles » te rendront encore plus sûr.",
-    work: "Chiffres et symboles sont ton point faible : refais les chapitres qui leur sont consacrés.",
-  });
+  return aspect(
+    id,
+    { fr: "Chiffres et symboles", en: "Numbers and symbols" },
+    score,
+    value,
+    {
+      top: {
+        fr: "Chiffres et ponctuation : précision de comptable !",
+        en: "Numbers and punctuation: accountant-level accuracy!",
+      },
+      good: {
+        fr: "Chiffres et symboles corrects. Les leçons « Chiffres » et « Symboles » te rendront encore plus sûr.",
+        en: "Numbers and symbols are fine. The Numbers and Symbols lessons will make you even surer.",
+      },
+      work: {
+        fr: "Chiffres et symboles sont ton point faible : refais les chapitres qui leur sont consacrés.",
+        en: "Numbers and symbols are your weak spot: redo the chapters about them.",
+      },
+    },
+  );
 }
 
 function daysPracticed(daily: DailyState, now: number): number {
@@ -364,8 +441,10 @@ export function buildReport(input: {
       ready: false,
       missing: MIN_SESSIONS - sessions.length,
       form: 0,
-      headline:
-        "Joue encore quelques parties : j'observe ta frappe pour te préparer un vrai bilan.",
+      headline: {
+        fr: "Joue encore quelques parties : j'observe ta frappe pour te préparer un vrai bilan.",
+        en: "Play a few more games: I'm watching your typing to prepare a real report.",
+      },
       aspects: [],
       confusions,
       fingers,
@@ -377,33 +456,66 @@ export function buildReport(input: {
   const aspects: Aspect[] = [];
   const acc = average(recent.map((s) => s.acc));
   aspects.push(
-    aspect("accuracy", "Précision", ((acc - 85) / 14) * 100, pct(acc), {
-      top: "Précision de sniper ! Tu peux te permettre d'accélérer un peu.",
-      good: "Bonne précision. Vise 97 % : chaque faute coûte plus cher que la vitesse ne rapporte.",
-      work: "Trop de fautes : ralentis de 20 %, la vitesse reviendra toute seule avec la justesse.",
-    }),
+    aspect(
+      "accuracy",
+      { fr: "Précision", en: "Accuracy" },
+      ((acc - 85) / 14) * 100,
+      pct(acc),
+      {
+        top: {
+          fr: "Précision de sniper ! Tu peux te permettre d'accélérer un peu.",
+          en: "Sniper accuracy! You can afford to speed up a little.",
+        },
+        good: {
+          fr: "Bonne précision. Vise 97 % : chaque faute coûte plus cher que la vitesse ne rapporte.",
+          en: "Good accuracy. Aim for 97%: each mistake costs more than speed brings.",
+        },
+        work: {
+          fr: "Trop de fautes : ralentis de 20 %, la vitesse reviendra toute seule avec la justesse.",
+          en: "Too many mistakes: slow down by 20%, speed will come back on its own with accuracy.",
+        },
+      },
+    ),
   );
 
   aspects.push(
     aspect(
       "speed",
-      "Vitesse",
+      { fr: "Vitesse", en: "Speed" },
       (recentWpm / 60) * 100,
-      `${String(recentWpm)} mpm`,
+      wpmText(String(recentWpm)),
       {
-        top: "Tu tapes plus vite que la plupart des gens au bureau. Impressionnant !",
-        good: "Belle allure. Le cap des 40 mots par minute ouvre les portes des métiers de bureau.",
-        work: "La vitesse viendra : garde les yeux sur l'écran et laisse les doigts trouver les touches.",
+        top: {
+          fr: "Tu tapes plus vite que la plupart des gens au bureau. Impressionnant !",
+          en: "You type faster than most people at the office. Impressive!",
+        },
+        good: {
+          fr: "Belle allure. Le cap des 40 mots par minute ouvre les portes des métiers de bureau.",
+          en: "Nice pace. The 40 words per minute mark opens the doors of office jobs.",
+        },
+        work: {
+          fr: "La vitesse viendra : garde les yeux sur l'écran et laisse les doigts trouver les touches.",
+          en: "Speed will come: keep your eyes on the screen and let your fingers find the keys.",
+        },
       },
     ),
   );
 
   const steady = average(recent.map((s) => s.steady));
   aspects.push(
-    aspect("rhythm", "Rythme", steady, pct(steady), {
-      top: "Un rythme de métronome : régulier, fluide, efficace.",
-      good: "Rythme correct. Évite les accélérations suivies d'arrêts : la régularité paie.",
-      work: "Ton rythme fait des montagnes russes. Tape plus lentement mais sans t'arrêter, comme une musique.",
+    aspect("rhythm", { fr: "Rythme", en: "Rhythm" }, steady, pct(steady), {
+      top: {
+        fr: "Un rythme de métronome : régulier, fluide, efficace.",
+        en: "Metronome rhythm: steady, smooth, efficient.",
+      },
+      good: {
+        fr: "Rythme correct. Évite les accélérations suivies d'arrêts : la régularité paie.",
+        en: "Decent rhythm. Avoid bursts followed by stops: steadiness pays off.",
+      },
+      work: {
+        fr: "Ton rythme fait des montagnes russes. Tape plus lentement mais sans t'arrêter, comme une musique.",
+        en: "Your rhythm is a roller coaster. Type slower but without stopping, like music.",
+      },
     }),
   );
 
@@ -413,13 +525,25 @@ export function buildReport(input: {
     aspects.push(
       aspect(
         "endurance",
-        "Endurance",
+        { fr: "Endurance", en: "Endurance" },
         ((ratio - 0.8) / 0.25) * 100,
-        `${ratio >= 1 ? "+" : "−"}${String(Math.abs(Math.round((ratio - 1) * 100)))} %`,
+        both(
+          (l) =>
+            `${ratio >= 1 ? "+" : "−"}${String(Math.abs(Math.round((ratio - 1) * 100)))}${l === "en" ? "%" : " %"}`,
+        ),
         {
-          top: "Tu finis aussi fort que tu commences, voire plus : quelle endurance !",
-          good: "Tu ralentis un peu en fin de partie. Respire, relâche les épaules et garde le tempo.",
-          work: "Tu t'essouffles en fin de partie : fais des pauses entre les séances et des parties plus longues petit à petit.",
+          top: {
+            fr: "Tu finis aussi fort que tu commences, voire plus : quelle endurance !",
+            en: "You finish as strong as you start, or stronger: what stamina!",
+          },
+          good: {
+            fr: "Tu ralentis un peu en fin de partie. Respire, relâche les épaules et garde le tempo.",
+            en: "You slow down a bit at the end. Breathe, relax your shoulders and keep the tempo.",
+          },
+          work: {
+            fr: "Tu t'essouffles en fin de partie : fais des pauses entre les séances et des parties plus longues petit à petit.",
+            en: "You run out of steam at the end: take breaks between sessions and make games longer little by little.",
+          },
         },
       ),
     );
@@ -430,17 +554,28 @@ export function buildReport(input: {
     const mean =
       fingers.reduce((a, f) => a + f.errorRate * f.attempts, 0) /
       fingers.reduce((a, f) => a + f.attempts, 0);
-    const name = FINGER_LABELS[worst.finger].fr;
+    const name = FINGER_LABELS[worst.finger];
+    const capital = (text: string) =>
+      text.charAt(0).toUpperCase() + text.slice(1);
     aspects.push(
       aspect(
         "fingers",
-        "Doigts",
+        { fr: "Doigts", en: "Fingers" },
         100 - worst.errorRate * 600 - Math.max(0, worst.errorRate - mean) * 400,
-        name.charAt(0).toUpperCase() + name.slice(1),
+        { fr: capital(name.fr), en: capital(name.en) },
         {
-          top: "Tous tes doigts travaillent bien ensemble : belle équipe !",
-          good: `Ton ${name} est le moins précis de l'équipe. Un peu de révision ciblée et il rattrapera les autres.`,
-          work: `Ton ${name} rate souvent sa cible : vérifie qu'il revient sur sa touche de repos et qu'il tape bien ses touches à lui.`,
+          top: {
+            fr: "Tous tes doigts travaillent bien ensemble : belle équipe !",
+            en: "All your fingers work well together: great team!",
+          },
+          good: {
+            fr: `Ton ${name.fr} est le moins précis de l'équipe. Un peu de révision ciblée et il rattrapera les autres.`,
+            en: `Your ${name.en} is the least accurate of the team. A bit of targeted review and it will catch up.`,
+          },
+          work: {
+            fr: `Ton ${name.fr} rate souvent sa cible : vérifie qu'il revient sur sa touche de repos et qu'il tape bien ses touches à lui.`,
+            en: `Your ${name.en} often misses: check it comes back to its home key and only types its own keys.`,
+          },
         },
       ),
     );
@@ -453,17 +588,28 @@ export function buildReport(input: {
     aspects.push(
       aspect(
         "confusions",
-        "Confusions",
+        { fr: "Confusions", en: "Mix-ups" },
         100 - confused * 12,
-        top ? `${label(top.expected)} ↔ ${label(top.typed)}` : "Aucune",
+        top
+          ? both((l) => `${label(top.expected, l)} ↔ ${label(top.typed, l)}`)
+          : { fr: "Aucune", en: "None" },
         {
-          top: "Pas de confusion qui revient : tes doigts savent où aller.",
+          top: {
+            fr: "Pas de confusion qui revient : tes doigts savent où aller.",
+            en: "No recurring mix-up: your fingers know where to go.",
+          },
           good: top
-            ? `Tu confonds parfois « ${label(top.expected)} » et « ${label(top.typed)} ». ${top.advice}`
-            : "Peu de confusions.",
+            ? {
+                fr: `Tu confonds parfois « ${label(top.expected)} » et « ${label(top.typed)} ». ${top.advice.fr}`,
+                en: `You sometimes mix up “${label(top.expected, "en")}” and “${label(top.typed, "en")}”. ${top.advice.en}`,
+              }
+            : { fr: "Peu de confusions.", en: "Few mix-ups." },
           work: top
-            ? `« ${label(top.expected)} » et « ${label(top.typed)} » se mélangent souvent. ${top.advice}`
-            : "Beaucoup de confusions.",
+            ? {
+                fr: `« ${label(top.expected)} » et « ${label(top.typed)} » se mélangent souvent. ${top.advice.fr}`,
+                en: `“${label(top.expected, "en")}” and “${label(top.typed, "en")}” often get mixed up. ${top.advice.en}`,
+              }
+            : { fr: "Beaucoup de confusions.", en: "Lots of mix-ups." },
         },
       ),
     );
@@ -476,16 +622,27 @@ export function buildReport(input: {
     aspects.push(
       aspect(
         "slowKeys",
-        "Touches lentes",
+        { fr: "Touches lentes", en: "Slow keys" },
         100 - (ratio - 1.2) * 90,
-        slow
-          .slice(0, 3)
-          .map((k) => label(k.key))
-          .join(" · "),
+        same(
+          slow
+            .slice(0, 3)
+            .map((k) => label(k.key))
+            .join(" · "),
+        ),
         {
-          top: "Aucune touche ne te fait hésiter : tout est automatique.",
-          good: `Tu hésites un peu sur « ${label(slowest.key)} ». Quelques répétitions et ce sera un réflexe.`,
-          work: `« ${label(slowest.key)} » te demande ${String(slowest.ms)} ms, bien plus que les autres touches : entraîne-la jusqu'à ne plus la chercher.`,
+          top: {
+            fr: "Aucune touche ne te fait hésiter : tout est automatique.",
+            en: "No key makes you hesitate: it's all automatic.",
+          },
+          good: {
+            fr: `Tu hésites un peu sur « ${label(slowest.key)} ». Quelques répétitions et ce sera un réflexe.`,
+            en: `You hesitate a little on “${label(slowest.key)}”. A few repetitions and it'll be a reflex.`,
+          },
+          work: {
+            fr: `« ${label(slowest.key)} » te demande ${String(slowest.ms)} ms, bien plus que les autres touches : entraîne-la jusqu'à ne plus la chercher.`,
+            en: `“${label(slowest.key)}” takes you ${String(slowest.ms)} ms, much more than other keys: practice it until you stop searching for it.`,
+          },
         },
       ),
     );
@@ -508,19 +665,34 @@ export function buildReport(input: {
     aspects.push(
       aspect(
         "corrections",
-        "Corrections",
+        { fr: "Corrections", en: "Corrections" },
         100 - Math.abs(Math.log(Math.max(ratio, 0.05))) * 70,
-        `${String(Math.round(ratio * 100))} %`,
+        pct(ratio * 100),
         {
-          top: "Tu corriges tes fautes au bon moment, sans t'acharner. Parfait.",
+          top: {
+            fr: "Tu corriges tes fautes au bon moment, sans t'acharner. Parfait.",
+            en: "You fix your mistakes at the right time, without overdoing it. Perfect.",
+          },
           good:
             ratio < 1
-              ? "Tu laisses passer quelques fautes : un petit retour arrière dès que tu sens l'erreur."
-              : "Tu effaces parfois plus que nécessaire : corrige juste la lettre fausse et repars.",
+              ? {
+                  fr: "Tu laisses passer quelques fautes : un petit retour arrière dès que tu sens l'erreur.",
+                  en: "You let a few mistakes through: a quick backspace as soon as you feel the error.",
+                }
+              : {
+                  fr: "Tu effaces parfois plus que nécessaire : corrige juste la lettre fausse et repars.",
+                  en: "You sometimes delete more than needed: fix just the wrong letter and move on.",
+                },
           work:
             ratio < 1
-              ? "Beaucoup de fautes restent dans le texte : au travail, chaque coquille compte. Corrige dès que tu la vois."
-              : "Tu effaces beaucoup : c'est le signe d'hésitations. Ralentis pour taper juste du premier coup.",
+              ? {
+                  fr: "Beaucoup de fautes restent dans le texte : au travail, chaque coquille compte. Corrige dès que tu la vois.",
+                  en: "Many mistakes stay in the text: at work, every typo counts. Fix it as soon as you see it.",
+                }
+              : {
+                  fr: "Tu effaces beaucoup : c'est le signe d'hésitations. Ralentis pour taper juste du premier coup.",
+                  en: "You delete a lot: a sign of hesitation. Slow down to type right the first time.",
+                },
         },
       ),
     );
@@ -532,13 +704,25 @@ export function buildReport(input: {
     aspects.push(
       aspect(
         "focus",
-        "Concentration",
+        { fr: "Concentration", en: "Focus" },
         100 - perMinute * 30,
-        `${perMinute.toFixed(1).replace(".", ",")} pause/min`,
         {
-          top: "Aucune pause pendant la frappe : concentration maximale !",
-          good: "Quelques arrêts pendant la frappe. Lis le mot suivant pendant que tu tapes le mot en cours.",
-          work: "Tu t'arrêtes souvent : coupe les notifications et lis un mot d'avance pour garder le fil.",
+          fr: `${perMinute.toFixed(1).replace(".", ",")} pause/min`,
+          en: `${perMinute.toFixed(1)} pauses/min`,
+        },
+        {
+          top: {
+            fr: "Aucune pause pendant la frappe : concentration maximale !",
+            en: "No pauses while typing: maximum focus!",
+          },
+          good: {
+            fr: "Quelques arrêts pendant la frappe. Lis le mot suivant pendant que tu tapes le mot en cours.",
+            en: "A few stops while typing. Read the next word while you type the current one.",
+          },
+          work: {
+            fr: "Tu t'arrêtes souvent : coupe les notifications et lis un mot d'avance pour garder le fil.",
+            en: "You stop often: turn off notifications and read one word ahead to keep the flow.",
+          },
         },
       ),
     );
@@ -546,11 +730,26 @@ export function buildReport(input: {
 
   const days = daysPracticed(daily, now);
   aspects.push(
-    aspect("habit", "Assiduité", (days / 5) * 100, `${String(days)} j / 7`, {
-      top: "Tu t'entraînes presque tous les jours : c'est le vrai secret des champions.",
-      good: "Bon rythme d'entraînement. Dix minutes chaque jour valent mieux qu'une heure le dimanche.",
-      work: "Reviens un peu chaque jour : la mémoire des doigts se construit par petites touches régulières.",
-    }),
+    aspect(
+      "habit",
+      { fr: "Assiduité", en: "Consistency" },
+      (days / 5) * 100,
+      { fr: `${String(days)} j / 7`, en: `${String(days)} d / 7` },
+      {
+        top: {
+          fr: "Tu t'entraînes presque tous les jours : c'est le vrai secret des champions.",
+          en: "You practice almost every day: that's the real secret of champions.",
+        },
+        good: {
+          fr: "Bon rythme d'entraînement. Dix minutes chaque jour valent mieux qu'une heure le dimanche.",
+          en: "Good practice routine. Ten minutes every day beat an hour on Sunday.",
+        },
+        work: {
+          fr: "Reviens un peu chaque jour : la mémoire des doigts se construit par petites touches régulières.",
+          en: "Come back a little every day: finger memory is built in small, regular touches.",
+        },
+      },
+    ),
   );
 
   if (sessions.length >= 6) {
@@ -561,13 +760,24 @@ export function buildReport(input: {
     aspects.push(
       aspect(
         "progress",
-        "Progression",
+        { fr: "Progression", en: "Progress" },
         55 + delta * 9,
-        `${delta >= 0 ? "+" : "−"}${String(Math.abs(Math.round(delta)))} mpm`,
+        wpmText(
+          `${delta >= 0 ? "+" : "−"}${String(Math.abs(Math.round(delta)))}`,
+        ),
         {
-          top: "Tu progresses à vue d'œil : tes dernières parties sont nettement plus rapides !",
-          good: "Tu tiens ton niveau. Pour passer un cap, essaie un défi légendaire ou le test certifié.",
-          work: "Petit coup de mou ces derniers temps : une séance du jour bien ciblée va te relancer.",
+          top: {
+            fr: "Tu progresses à vue d'œil : tes dernières parties sont nettement plus rapides !",
+            en: "You're improving fast: your latest games are clearly quicker!",
+          },
+          good: {
+            fr: "Tu tiens ton niveau. Pour passer un cap, essaie un défi légendaire ou le test certifié.",
+            en: "You're holding your level. To level up, try a legendary challenge or the certified test.",
+          },
+          work: {
+            fr: "Petit coup de mou ces derniers temps : une séance du jour bien ciblée va te relancer.",
+            en: "A bit of a slump lately: a well-targeted daily session will get you going again.",
+          },
         },
       ),
     );
@@ -577,12 +787,21 @@ export function buildReport(input: {
   const form = clamp(average(aspects.map((a) => a.score)));
   const weakest = aspects[0];
   const best = aspects[aspects.length - 1];
-  const headline =
+  const headline: Text =
     form >= 80
-      ? `En pleine forme ! Ton point fort : ${best?.title.toLowerCase() ?? "tout"}. On vise encore plus haut ?`
+      ? {
+          fr: `En pleine forme ! Ton point fort : ${best?.title.fr.toLowerCase() ?? "tout"}. On vise encore plus haut ?`,
+          en: `In great shape! Your strong point: ${best?.title.en.toLowerCase() ?? "everything"}. Shall we aim even higher?`,
+        }
       : form >= 55
-        ? `Belle forme ! Aujourd'hui, on travaille ${weakest ? `ton point faible : ${weakest.title.toLowerCase()}` : "ensemble"}.`
-        : `On a du pain sur la planche, et c'est tant mieux : chaque séance va compter. Priorité : ${weakest?.title.toLowerCase() ?? "la régularité"}.`;
+        ? {
+            fr: `Belle forme ! Aujourd'hui, on travaille ${weakest ? `ton point faible : ${weakest.title.fr.toLowerCase()}` : "ensemble"}.`,
+            en: `Good shape! Today we work on ${weakest ? `your weak point: ${weakest.title.en.toLowerCase()}` : "it together"}.`,
+          }
+        : {
+            fr: `On a du pain sur la planche, et c'est tant mieux : chaque séance va compter. Priorité : ${weakest?.title.fr.toLowerCase() ?? "la régularité"}.`,
+            en: `We have work to do, and that's good news: every session will count. Priority: ${weakest?.title.en.toLowerCase() ?? "consistency"}.`,
+          };
 
   return {
     ready: true,
@@ -605,7 +824,7 @@ export type TipTone = "bravo" | "tip";
 
 export interface CoachTip {
   tone: TipTone;
-  text: string;
+  text: Text;
   /** Paire de touches à montrer (attendue, tapée), si le conseil en parle. */
   keys?: { expected: string; typed: string };
 }
@@ -630,7 +849,10 @@ export function quickTip(input: {
   if (previous.length >= 3 && session.wpm > best && session.acc >= 90) {
     return {
       tone: "bravo",
-      text: `Nouveau record : ${String(session.wpm)} mots par minute ! Tes doigts s'envolent.`,
+      text: {
+        fr: `Nouveau record : ${String(session.wpm)} mots par minute ! Tes doigts s'envolent.`,
+        en: `New record: ${String(session.wpm)} words per minute! Your fingers are flying.`,
+      },
     };
   }
 
@@ -654,7 +876,10 @@ export function quickTip(input: {
   ) {
     return {
       tone: "tip",
-      text: "Tu as accéléré, mais la précision a plongé. Ralentis un peu : la justesse d'abord, la vitesse suivra.",
+      text: {
+        fr: "Tu as accéléré, mais la précision a plongé. Ralentis un peu : la justesse d'abord, la vitesse suivra.",
+        en: "You sped up, but accuracy dropped. Slow down a little: accuracy first, speed will follow.",
+      },
     };
   }
   if (
@@ -664,41 +889,62 @@ export function quickTip(input: {
   ) {
     return {
       tone: "tip",
-      text: "Tu as ralenti en fin de partie. Relâche les épaules, respire, et garde le même tempo jusqu'au bout.",
+      text: {
+        fr: "Tu as ralenti en fin de partie. Relâche les épaules, respire, et garde le même tempo jusqu'au bout.",
+        en: "You slowed down at the end. Relax your shoulders, breathe, and keep the same tempo to the end.",
+      },
     };
   }
   if (session.pauses >= 3) {
     return {
       tone: "tip",
-      text: "Quelques arrêts pendant la frappe : lis le mot suivant pendant que tu tapes celui-ci.",
+      text: {
+        fr: "Quelques arrêts pendant la frappe : lis le mot suivant pendant que tu tapes celui-ci.",
+        en: "A few stops while typing: read the next word while you type this one.",
+      },
     };
   }
   if (session.errors >= 4 && session.backspaces < session.errors / 2) {
     return {
       tone: "tip",
-      text: "Des fautes sont restées dans le texte : un petit retour arrière dès que tu sens l'erreur.",
+      text: {
+        fr: "Des fautes sont restées dans le texte : un petit retour arrière dès que tu sens l'erreur.",
+        en: "Some mistakes stayed in the text: a quick backspace as soon as you feel the error.",
+      },
     };
   }
   if (session.steady < 50 && session.ms >= 15_000) {
     return {
       tone: "tip",
-      text: "Ton rythme a fait des montagnes russes. Tape comme une musique : régulier, sans t'arrêter.",
+      text: {
+        fr: "Ton rythme a fait des montagnes russes. Tape comme une musique : régulier, sans t'arrêter.",
+        en: "Your rhythm was a roller coaster. Type like music: steady, without stopping.",
+      },
     };
   }
   if (session.acc >= 98) {
     return {
       tone: "bravo",
-      text: `${String(session.acc)} % de précision : du travail d'orfèvre ! Tu peux accélérer un peu.`,
+      text: {
+        fr: `${String(session.acc)} % de précision : du travail d'orfèvre ! Tu peux accélérer un peu.`,
+        en: `${String(session.acc)}% accuracy: craftsmanship! You can speed up a little.`,
+      },
     };
   }
   if (previous.length >= 3 && session.wpm >= avgWpm + 2) {
     return {
       tone: "bravo",
-      text: `Plus rapide que ta moyenne (${String(Math.round(avgWpm))} mpm) : continue comme ça !`,
+      text: {
+        fr: `Plus rapide que ta moyenne (${String(Math.round(avgWpm))} mpm) : continue comme ça !`,
+        en: `Faster than your average (${String(Math.round(avgWpm))} wpm): keep it up!`,
+      },
     };
   }
   return {
     tone: "tip",
-    text: "Garde les yeux sur l'écran, pas sur le clavier : c'est comme ça qu'on devient vraiment rapide.",
+    text: {
+      fr: "Garde les yeux sur l'écran, pas sur le clavier : c'est comme ça qu'on devient vraiment rapide.",
+      en: "Keep your eyes on the screen, not the keyboard: that's how you get really fast.",
+    },
   };
 }

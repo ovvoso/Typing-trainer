@@ -8,6 +8,7 @@ import { dayMs, type DailyState } from "../goals/daily";
 import type { Heatmap } from "../keyboard/heatmap";
 import { dayTotals, type RewardsState } from "../rewards/rewards";
 import type { RunResult } from "./history";
+import { INTL_LOCALES, type Locale } from "../../shared/i18n";
 
 export interface MonthStats {
   /** `AAAA-MM`. */
@@ -24,10 +25,16 @@ export interface MonthStats {
   bestWpm: number | null;
 }
 
-const MONTH_LABEL = new Intl.DateTimeFormat("fr-FR", {
-  month: "short",
-  year: "numeric",
-});
+const MONTH_LABELS: Readonly<Record<Locale, Intl.DateTimeFormat>> = {
+  fr: new Intl.DateTimeFormat(INTL_LOCALES.fr, {
+    month: "short",
+    year: "numeric",
+  }),
+  en: new Intl.DateTimeFormat(INTL_LOCALES.en, {
+    month: "short",
+    year: "numeric",
+  }),
+};
 
 /** Les `count` derniers mois, du plus ancien au plus récent. */
 export function monthlyStats(
@@ -36,6 +43,7 @@ export function monthlyStats(
   runs: readonly RunResult[],
   now: number,
   count = 6,
+  locale: Locale = "fr",
 ): MonthStats[] {
   const current = new Date(now);
   const months: MonthStats[] = [];
@@ -45,7 +53,7 @@ export function monthlyStats(
     const key = dayKey(first.getTime()).slice(0, 7);
     const month: MonthStats = {
       key,
-      label: MONTH_LABEL.format(first),
+      label: MONTH_LABELS[locale].format(first),
       minutes: 0,
       xp: 0,
       plays: 0,
@@ -150,17 +158,14 @@ export function streakCalendar(
 }
 
 /** Champ CSV : entre guillemets s'il contient un séparateur. */
-function field(value: string | number): string {
+function field(value: string | number, separator: string): string {
   const text = String(value);
-  return /[;"\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  const quote = text.includes(separator) || /["\n]/.test(text);
+  return quote ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-/**
- * Historique des parties au format CSV (séparateur « ; », comme l'attend
- * Excel en français).
- */
-export function historyCsv(runs: readonly RunResult[]): string {
-  const header = [
+const CSV_HEADERS: Readonly<Record<Locale, readonly string[]>> = {
+  fr: [
     "date",
     "mode",
     "durée ou mots",
@@ -169,10 +174,31 @@ export function historyCsv(runs: readonly RunResult[]): string {
     "précision (%)",
     "caractères",
     "erreurs",
-  ];
+  ],
+  en: [
+    "date",
+    "mode",
+    "seconds or words",
+    "words per minute",
+    "raw speed",
+    "accuracy (%)",
+    "characters",
+    "errors",
+  ],
+};
+
+/**
+ * Historique des parties au format CSV. Séparateur « ; » en français, comme
+ * l'attend Excel en France, et « , » en anglais.
+ */
+export function historyCsv(
+  runs: readonly RunResult[],
+  locale: Locale = "fr",
+): string {
+  const en = locale === "en";
   const rows = runs.map((run) => [
     new Date(run.date).toISOString(),
-    run.mode === "time" ? "temps" : "mots",
+    run.mode === "time" ? (en ? "time" : "temps") : en ? "words" : "mots",
     run.amount,
     run.wpm,
     run.raw,
@@ -180,5 +206,8 @@ export function historyCsv(runs: readonly RunResult[]): string {
     run.chars,
     run.errors,
   ]);
-  return [header, ...rows].map((row) => row.map(field).join(";")).join("\n");
+  const separator = en ? "," : ";";
+  return [CSV_HEADERS[locale], ...rows]
+    .map((row) => row.map((value) => field(value, separator)).join(separator))
+    .join("\n");
 }
