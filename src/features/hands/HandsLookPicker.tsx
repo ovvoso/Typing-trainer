@@ -1,3 +1,4 @@
+import { useT } from "../../shared/i18n";
 import {
   HAND_TYPE_IDS,
   HAND_TYPES,
@@ -15,13 +16,14 @@ interface Props {
 
 /** Choix des mains dessinées : homme ou femme, et couleur de peau. */
 export function HandsLookPicker({ value, onChange, large = false }: Props) {
+  const t = useT();
   return (
     <div
       className={`flex flex-wrap items-center justify-center ${large ? "gap-5" : "gap-4"}`}
     >
       <div
         role="radiogroup"
-        aria-label="Je suis"
+        aria-label={t({ fr: "Je suis", en: "I am" })}
         className="flex rounded-2xl border-2 border-border bg-surface p-1"
       >
         {HAND_TYPE_IDS.map((id) => (
@@ -41,13 +43,13 @@ export function HandsLookPicker({ value, onChange, large = false }: Props) {
                 : "text-subtle hover:text-text"
             }`}
           >
-            {HAND_TYPES[id].label}
+            {t(HAND_TYPES[id].label)}
           </button>
         ))}
       </div>
       <div
         role="radiogroup"
-        aria-label="Couleur des mains"
+        aria-label={t({ fr: "Couleur des mains", en: "Hand color" })}
         className="flex items-center gap-2"
       >
         {SKIN_IDS.map((id) => (
@@ -56,8 +58,8 @@ export function HandsLookPicker({ value, onChange, large = false }: Props) {
             type="button"
             role="radio"
             aria-checked={id === value.skin}
-            aria-label={SKINS[id].label}
-            title={SKINS[id].label}
+            aria-label={t(SKINS[id].label)}
+            title={t(SKINS[id].label)}
             onClick={() => {
               onChange({ ...value, skin: id });
             }}

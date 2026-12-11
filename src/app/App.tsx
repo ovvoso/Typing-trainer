@@ -13,6 +13,7 @@ import { useAccount } from "../features/account/useAccount";
 import { hrefFor, navigate, useAppLocation } from "./routes";
 import { clearHistory } from "../features/stats/history";
 import { useTheme } from "../features/settings/useTheme";
+import { useT } from "../shared/i18n";
 import { clearHeatmap, heatmapTotals } from "../features/keyboard/heatmap";
 import { useSound } from "../features/settings/useSound";
 import {
@@ -136,6 +137,7 @@ function usePrefetchPages() {
 }
 
 export default function App() {
+  const t = useT();
   const { route, lessonId, notFound } = useAppLocation();
 
   // Données de progression (locales, synchronisées si un compte est connecté).
@@ -307,7 +309,7 @@ export default function App() {
               <DailyGoalButton {...goalProps} badge={<XpBadge xp={xp} />}>
                 <div className="mt-5 flex flex-col gap-4 border-t-2 border-border pt-5">
                   <h2 className="text-lg font-extrabold text-text">
-                    Quêtes du jour
+                    {t({ fr: "Quêtes du jour", en: "Daily quests" })}
                   </h2>
                   <QuestList quests={quests} />
                 </div>

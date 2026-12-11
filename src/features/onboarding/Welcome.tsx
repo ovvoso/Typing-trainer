@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { ArrowLeft, Cloud, Flame, Map as MapIcon } from "lucide-react";
+import {
+  LOCALES,
+  localeStore,
+  useLocale,
+  useT,
+  type Locale,
+  type Text,
+} from "../../shared/i18n";
 import { Button } from "../../shared/ui/Button";
+import { Segmented } from "../../shared/ui/Segmented";
 import { AUTH_TEXTS, type AuthMode } from "../account/auth";
 import { AuthForm } from "../account/AuthForm";
 import type { useAccount } from "../account/useAccount";
@@ -15,29 +24,44 @@ interface Props {
   onStart: () => void;
 }
 
-const FEATURES = [
+const FEATURES: readonly {
+  Icon: typeof MapIcon;
+  color: string;
+  text: Text;
+}[] = [
   {
     Icon: MapIcon,
     color: "text-success",
-    text: "Plus de 100 leçons, pas à pas, de la première touche aux textes complets.",
+    text: {
+      fr: "Plus de 100 leçons, pas à pas, de la première touche aux textes complets.",
+      en: "Over 100 step-by-step lessons, from your first key to full texts.",
+    },
   },
   {
     Icon: Flame,
     color: "text-streak",
-    text: "Un objectif du jour et une série pour garder le rythme.",
+    text: {
+      fr: "Un objectif du jour et une série pour garder le rythme.",
+      en: "A daily goal and a streak to keep the pace.",
+    },
   },
   {
     Icon: Cloud,
     color: "text-info",
-    text: "Tes progrès sur tous tes appareils, avec un compte gratuit.",
+    text: {
+      fr: "Tes progrès sur tous tes appareils, avec un compte gratuit.",
+      en: "Your progress on all your devices, with a free account.",
+    },
   },
-] as const;
+];
 
 /**
  * Accueil de la première visite : commencer tout de suite, ou retrouver son
  * compte (ses données se synchronisent dès la connexion).
  */
 export function Welcome({ account, onStart }: Props) {
+  const t = useT();
+  const locale = useLocale();
   const [step, setStep] = useState<"intro" | "hands" | "signin">("intro");
   const [look, setLook] = useState(loadLook);
   const [mode, setMode] = useState<AuthMode>("signin");
@@ -48,21 +72,42 @@ export function Welcome({ account, onStart }: Props) {
       <main
         className={`flex w-full flex-col items-center gap-8 text-center ${step === "hands" ? "max-w-2xl" : "max-w-md"}`}
       >
+        {step === "intro" && (
+          <Segmented
+            label={t({ fr: "Langue", en: "Language" })}
+            value={locale}
+            onChange={(value: Locale) => {
+              localeStore.set(value);
+            }}
+            options={(Object.keys(LOCALES) as Locale[]).map((id) => ({
+              value: id,
+              label: LOCALES[id],
+            }))}
+          />
+        )}
         {step === "hands" ? (
           <>
             <Mascot mood="wave" size={96} />
             <div className="flex flex-col gap-3">
               <h1 className="text-3xl font-black text-text">
-                Des mains à ton image
+                {t({
+                  fr: "Des mains à ton image",
+                  en: "Hands that look like yours",
+                })}
               </h1>
               <p className="text-lg text-subtle">
-                Dans les leçons, des mains te montrent où poser chaque doigt.
-                Dis-moi qui tu es pour qu'elles te ressemblent.
+                {t({
+                  fr: "Dans les leçons, des mains te montrent où poser chaque doigt. Dis-moi qui tu es pour qu'elles te ressemblent.",
+                  en: "In lessons, hands show you where to put each finger. Tell me who you are so they look like you.",
+                })}
               </p>
             </div>
             <KeyboardHands
               look={look}
-              label="Aperçu des mains posées sur le clavier"
+              label={t({
+                fr: "Aperçu des mains posées sur le clavier",
+                en: "Preview of the hands on the keyboard",
+              })}
             />
             <HandsLookPicker value={look} onChange={setLook} large />
             <Button
@@ -74,7 +119,7 @@ export function Welcome({ account, onStart }: Props) {
                 onStart();
               }}
             >
-              Continuer
+              {t({ fr: "Continuer", en: "Continue" })}
             </Button>
           </>
         ) : step === "intro" ? (
@@ -90,14 +135,17 @@ export function Welcome({ account, onStart }: Props) {
                 frappe
               </h1>
               <p className="text-xl font-extrabold text-text">
-                Apprends à taper vite, sans regarder le clavier.
+                {t({
+                  fr: "Apprends à taper vite, sans regarder le clavier.",
+                  en: "Learn to type fast without looking at the keyboard.",
+                })}
               </p>
             </div>
 
             <ul className="flex w-full flex-col gap-3 text-left">
               {FEATURES.map(({ Icon, color, text }) => (
                 <li
-                  key={text}
+                  key={text.fr}
                   className="flex items-center gap-4 rounded-2xl border-2 border-border bg-surface p-4"
                 >
                   <Icon
@@ -105,7 +153,7 @@ export function Welcome({ account, onStart }: Props) {
                     aria-hidden="true"
                     className={`shrink-0 ${color}`}
                   />
-                  <span className="font-semibold text-text">{text}</span>
+                  <span className="font-semibold text-text">{t(text)}</span>
                 </li>
               ))}
             </ul>
@@ -119,7 +167,7 @@ export function Welcome({ account, onStart }: Props) {
                   setStep("hands");
                 }}
               >
-                Commencer
+                {t({ fr: "Commencer", en: "Get started" })}
               </Button>
               {canSignIn && (
                 <Button
@@ -130,7 +178,10 @@ export function Welcome({ account, onStart }: Props) {
                     setStep("signin");
                   }}
                 >
-                  J'ai déjà un compte
+                  {t({
+                    fr: "J'ai déjà un compte",
+                    en: "I already have an account",
+                  })}
                 </Button>
               )}
             </div>
@@ -138,7 +189,10 @@ export function Welcome({ account, onStart }: Props) {
               href="/decouvrir/"
               className="text-sm font-bold text-info-ink underline-offset-4 hover:underline"
             >
-              En savoir plus sur frappe
+              {t({
+                fr: "En savoir plus sur frappe",
+                en: "Learn more about frappe",
+              })}
             </a>
           </>
         ) : step === "signin" ? (
@@ -164,7 +218,7 @@ export function Welcome({ account, onStart }: Props) {
               }}
               icon={<ArrowLeft size={18} aria-hidden="true" />}
             >
-              Retour
+              {t({ fr: "Retour", en: "Back" })}
             </Button>
           </>
         ) : null}

@@ -4,6 +4,7 @@ import {
   isRecord,
 } from "../../shared/storage";
 import { deviceId } from "../../shared/id";
+import type { Text } from "../../shared/i18n";
 import { dayKey } from "../goals/daily";
 
 // ---------------------------------------------------------------------------
@@ -166,7 +167,7 @@ export interface Quest {
   target: number;
   /** XP offerte une fois la quête terminée. */
   reward: number;
-  label: string;
+  label: Text;
 }
 
 /** Objectifs possibles par type, du plus facile au plus dur. */
@@ -181,23 +182,37 @@ const QUEST_TARGETS: Readonly<Record<QuestKind, readonly number[]>> = {
 
 const REWARDS = [10, 15, 20] as const;
 
-function questLabel(kind: QuestKind, target: number): string {
-  const plural = target > 1 ? "s" : "";
+function questLabel(kind: QuestKind, target: number): Text {
+  const n = String(target);
+  const many = target > 1;
+  const s = many ? "s" : "";
   switch (kind) {
     case "xp":
-      return `Gagne ${String(target)} XP`;
+      return { fr: `Gagne ${n} XP`, en: `Earn ${n} XP` };
     case "plays":
-      return `Termine ${String(target)} partie${plural}`;
+      return { fr: `Termine ${n} partie${s}`, en: `Finish ${n} game${s}` };
     case "lessons":
-      return `Valide ${String(target)} leçon${plural}`;
+      return { fr: `Valide ${n} leçon${s}`, en: `Pass ${n} lesson${s}` };
     case "perfect":
-      return target > 1
-        ? `Obtiens 3 étoiles dans ${String(target)} leçons`
-        : "Obtiens 3 étoiles dans une leçon";
+      return many
+        ? {
+            fr: `Obtiens 3 étoiles dans ${n} leçons`,
+            en: `Get 3 stars in ${n} lessons`,
+          }
+        : {
+            fr: "Obtiens 3 étoiles dans une leçon",
+            en: "Get 3 stars in a lesson",
+          };
     case "accurate":
-      return `Fais ${String(target)} partie${plural} à ${String(ACCURATE)} % de précision`;
+      return {
+        fr: `Fais ${n} partie${s} à ${String(ACCURATE)} % de précision`,
+        en: `Play ${n} game${s} at ${String(ACCURATE)}% accuracy`,
+      };
     case "minutes":
-      return `Tape pendant ${String(target)} minutes`;
+      return {
+        fr: `Tape pendant ${n} minutes`,
+        en: `Type for ${n} minutes`,
+      };
   }
 }
 

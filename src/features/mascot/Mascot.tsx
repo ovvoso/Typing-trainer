@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
+import { useT } from "../../shared/i18n";
 import { MASCOT_NAME, mascotLine, type Moment } from "./messages";
 import { useOutfit, type Outfit } from "./outfit";
 import { OutfitPiece } from "./Outfit";
@@ -469,10 +470,11 @@ export function MascotMoment({
   moment: Moment;
   size?: number;
 }) {
+  const t = useT();
   const [line] = useState(() => mascotLine(moment));
   return (
     <MascotSays mood={line.mood} size={size}>
-      {line.text}
+      {t(line.text)}
     </MascotSays>
   );
 }

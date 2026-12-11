@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Sparkles, WifiOff } from "lucide-react";
+import { useT } from "../../shared/i18n";
 import { Button } from "../../shared/ui/Button";
 import { useRegisterSW } from "virtual:pwa-register/react";
 
@@ -16,6 +17,7 @@ export const OFFLINE_TOAST_MS = 10_000;
  * Le premier message se ferme seul ; le second attend une réponse.
  */
 export function UpdateToast() {
+  const t = useT();
   const {
     offlineReady: [offlineReady, setOfflineReady],
     needRefresh: [needRefresh, setNeedRefresh],
@@ -66,12 +68,18 @@ export function UpdateToast() {
           />
         )}
         {needRefresh
-          ? "Nouvelle version disponible."
-          : "Prête à fonctionner hors ligne."}
+          ? t({
+              fr: "Nouvelle version disponible.",
+              en: "New version available.",
+            })
+          : t({
+              fr: "Prête à fonctionner hors ligne.",
+              en: "Ready to work offline.",
+            })}
       </span>
       <div className="flex shrink-0 gap-2">
         <Button variant="ghost" onClick={close}>
-          {needRefresh ? "Plus tard" : "OK"}
+          {needRefresh ? t({ fr: "Plus tard", en: "Later" }) : "OK"}
         </Button>
         {needRefresh && (
           <Button
@@ -79,7 +87,7 @@ export function UpdateToast() {
               void updateServiceWorker();
             }}
           >
-            Mettre à jour
+            {t({ fr: "Mettre à jour", en: "Update" })}
           </Button>
         )}
       </div>

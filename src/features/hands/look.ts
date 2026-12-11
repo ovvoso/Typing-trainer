@@ -4,21 +4,21 @@ import type { HandType } from "./geometry";
 /** Couleurs de peau des mains dessinées (au choix de l'utilisateur). */
 export const SKINS = {
   ebony: {
-    label: "Ébène",
+    label: { fr: "Ébène", en: "Ebony" },
     base: "#8d5a3b",
     light: "#a2704f",
     dark: "#734529",
     line: "#3f2313",
   },
   brown: {
-    label: "Brun",
+    label: { fr: "Brun", en: "Brown" },
     base: "#c98f63",
     light: "#dba77d",
     dark: "#ad744a",
     line: "#5e3519",
   },
   light: {
-    label: "Clair",
+    label: { fr: "Clair", en: "Light" },
     base: "#f6d2b4",
     light: "#fde3cd",
     dark: "#e4b38f",
@@ -33,7 +33,7 @@ export const SKIN_IDS = Object.keys(SKINS) as SkinId[];
 /** Manche et poignet de chaque type de mains. */
 export const HAND_TYPES = {
   homme: {
-    label: "Un homme",
+    label: { fr: "Un homme", en: "A man" },
     sleeve: "#2f5597",
     sleeveDark: "#23427a",
     cuff: "#f4f6fa",
@@ -41,7 +41,7 @@ export const HAND_TYPES = {
     bracelet: null,
   },
   femme: {
-    label: "Une femme",
+    label: { fr: "Une femme", en: "A woman" },
     sleeve: "#c2477e",
     sleeveDark: "#9f3565",
     cuff: "#f3a7c4",
