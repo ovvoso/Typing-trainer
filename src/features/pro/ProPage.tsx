@@ -15,6 +15,7 @@ import { Button } from "../../shared/ui/Button";
 import { Card } from "../../shared/ui/Card";
 import { PageHeader } from "../../shared/ui/PageHeader";
 import type { AccountState } from "../account/useAccount";
+import { LegalLinks } from "../legal/LegalLinks";
 import { MascotSays } from "../mascot/Mascot";
 import { canPay } from "./api";
 import { Checkout } from "./Checkout";
@@ -235,6 +236,8 @@ export function ProPage({
           <PromoForm certificate={null} onRedeemed={refresh} />
         </Card>
       )}
+
+      <LegalLinks />
     </div>
   );
 }

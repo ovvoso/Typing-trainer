@@ -12,6 +12,9 @@ export const ROUTES = [
   "badges",
   "leagues",
   "pro",
+  "terms",
+  "sales",
+  "privacy",
 ] as const;
 export type Route = (typeof ROUTES)[number];
 
@@ -53,6 +56,9 @@ const HASHES: Readonly<Record<Route, string>> = {
   badges: "#/badges",
   leagues: "#/ligues",
   pro: "#/pro",
+  terms: "#/cgu",
+  sales: "#/cgv",
+  privacy: "#/confidentialite",
 };
 
 export const DEFAULT_ROUTE: Route = "lessons";

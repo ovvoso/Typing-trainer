@@ -81,7 +81,11 @@ test("Pro : paiement simulé en francs guinéens", async ({ page }) => {
   );
 
   await page.getByRole("button", { name: "Choisir (Pro mensuel)" }).click();
-  await page.getByRole("button", { name: /^Payer 30.000 GNF$/ }).click();
+  const pay = page.getByRole("button", { name: /^Payer 30.000 GNF$/ });
+  // Accord exprès aux conditions de vente avant de payer.
+  await expect(pay).toBeDisabled();
+  await page.getByLabel(/J'accepte les conditions de vente/).check();
+  await pay.click();
   await expect(page.getByText("Mode test :")).toBeVisible();
   await page
     .getByRole("button", { name: "Simuler un paiement réussi" })
@@ -121,6 +125,7 @@ test("Pro : un paiement échoué ne donne rien", async ({ page }) => {
   await open(page, "#/pro");
   await page.getByLabel("Prix pour").selectOption("SN");
   await page.getByRole("button", { name: "Choisir (Pro annuel)" }).click();
+  await page.getByLabel(/J'accepte les conditions de vente/).check();
   await page.getByRole("button", { name: /^Payer 15.000 FCFA$/ }).click();
   await page.getByRole("button", { name: "Simuler un échec" }).click();
   await expect(
@@ -148,6 +153,7 @@ test("certificat : paiement simulé puis téléchargement", async ({ page }) => 
   });
   await passCertificateTest(page, { signedIn: true });
   await page.getByRole("button", { name: /^Payer 1.500 FCFA$/ }).click();
+  await page.getByLabel(/J'accepte les conditions de vente/).check();
   await page.getByRole("button", { name: /^Payer 1.500 FCFA$/ }).click();
   await page
     .getByRole("button", { name: "Simuler un paiement réussi" })
