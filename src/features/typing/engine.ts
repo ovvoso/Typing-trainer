@@ -8,6 +8,7 @@
  */
 
 import type { KeyStat } from "../keyboard/heatmap";
+import { NO_HABITS, recordBackspace, recordKey, type Habits } from "./habits";
 
 export type Mode = "time" | "words";
 export type Status = "idle" | "running" | "finished";
@@ -62,6 +63,8 @@ export interface EngineState {
    * corrigée ensuite, dans l'ordre. Sert à la révision des mots ratés.
    */
   readonly missedWordStarts: readonly number[];
+  /** Habitudes de frappe (confusions, temps, pauses…) pour le coach. */
+  readonly habits: Habits;
 }
 
 export type EngineAction =
@@ -97,6 +100,7 @@ export function createEngineState(
     samples: [],
     errorsAtLastSample: 0,
     missedWordStarts: [],
+    habits: NO_HABITS,
   };
 }
 
@@ -216,6 +220,7 @@ function typeKey(state: EngineState, key: string, now: number): EngineState {
     missedWordStarts: correct
       ? state.missedWordStarts
       : addMissedWord(state.missedWordStarts, state.target, pos),
+    habits: recordKey(state.habits, expected, key, statKey, now),
   };
 
   if (next.mode === "words" && next.input.length >= next.target.length) {
@@ -232,6 +237,7 @@ function backspace(state: EngineState): EngineState {
     ...state,
     input: state.input.slice(0, pos),
     correctInInput: state.correctInInput - (wasCorrect ? 1 : 0),
+    habits: recordBackspace(state.habits),
   };
 }
 

@@ -22,6 +22,7 @@ function data(patch: Partial<UserData> = {}): UserData {
     heatmap: {} as UserData["heatmap"],
     rewards: { days: {} },
     words: { devices: {}, mastered: {}, clearedAt: 0 },
+    coach: { devices: {}, clearedAt: 0 },
     ...patch,
   };
 }

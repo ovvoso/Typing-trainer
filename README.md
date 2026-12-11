@@ -226,6 +226,30 @@ l'appareil).
   jours synchronisés), un seul par semaine (lundi à dimanche). Un jour gelé
   ne compte pas dans la série mais ne la casse pas. Aucun SQL à exécuter.
 
+## Coach Clac
+
+Un coach à base de règles, calculé dans le navigateur : aucune IA, aucun
+serveur, aucun coût.
+
+- Pendant chaque partie, le moteur note les habitudes de frappe en O(1) par
+  touche (`features/typing/habits.ts`) : touches confondues, temps avant
+  chaque frappe juste, familles de caractères (majuscules, accents, chiffres,
+  ponctuation), pauses et retours arrière.
+- Le journal (`features/coach/journal.ts`) cumule ces mesures par appareil
+  et garde les 40 dernières parties (vitesse, précision, endurance, rythme).
+  Il est synchronisé dans la colonne `coach` :
+  [`supabase/migrations/20261214000000_coach.sql`](supabase/migrations/20261214000000_coach.sql).
+  Tant qu'elle n'existe pas, la synchro continue sans elle.
+- L'analyse (`features/coach/analysis.ts`) note 14 aspects (précision,
+  vitesse, rythme, endurance, doigts, confusions, touches lentes,
+  majuscules, accents, symboles, corrections, concentration, assiduité,
+  progression) et explique chaque confusion (accent, majuscule, touche
+  voisine, même doigt, main inversée).
+- Après chaque partie, Clac en tenue de coach donne un conseil animé
+  (gratuit). La page `#/coach` montre la forme du jour et un bilan express ;
+  en Pro, le bilan complet, les confusions, les doigts et la séance du jour
+  (`#/coach/seance`, quatre manches avec une étoile par défi).
+
 ## Ligues de la semaine
 
 Onglet **Ligues** (`#/ligues`, compte connecté) : groupes de 30 joueurs au

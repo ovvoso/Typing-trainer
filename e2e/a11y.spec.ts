@@ -15,15 +15,23 @@ import {
  */
 async function audit(page: Page) {
   // Fin des animations d'entrée (pas des boucles infinies) : axe mesure
-  // alors les contrastes finaux.
-  await page.evaluate(() =>
-    Promise.all(
+  // alors les contrastes finaux. Un écran qui change encore (session lue,
+  // accès Pro reçu) relance des animations : on attend qu'il soit stable.
+  await page.evaluate(async () => {
+    const running = () =>
       document
         .getAnimations()
-        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => undefined)),
-    ),
-  );
+        .filter(
+          (a) =>
+            a.playState === "running" &&
+            a.effect?.getTiming().iterations !== Infinity,
+        );
+    for (let round = 0; round < 5; round++) {
+      await Promise.all(running().map((a) => a.finished.catch(() => null)));
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      if (running().length === 0) return;
+    }
+  });
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     // Taille des cibles : axe compte comme « cachée » la partie d'un bouton
@@ -41,6 +49,7 @@ const PAGES = [
   ["carte des leçons", "#/lecons"],
   ["entraînement", "#/entrainement"],
   ["ligues", "#/ligues"],
+  ["coach", "#/coach"],
   ["révision", "#/revision"],
   ["défi légendaire", "#/lecons/legende-home"],
   ["test certifié", "#/certificat"],

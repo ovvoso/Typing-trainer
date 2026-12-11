@@ -4,6 +4,7 @@ import {
   BrainCircuit,
   ChartColumn,
   Crown,
+  Dumbbell,
   Ellipsis,
   Keyboard,
   Map as MapIcon,
@@ -27,6 +28,7 @@ type NavRoute = (typeof NAV_ROUTES)[number];
 const ITEMS: Readonly<Record<NavRoute, { label: string; Icon: LucideIcon }>> = {
   lessons: { label: "Leçons", Icon: MapIcon },
   practice: { label: "Entraînement", Icon: Keyboard },
+  coach: { label: "Coach", Icon: Dumbbell },
   leagues: { label: "Ligues", Icon: Trophy },
   review: { label: "Révision", Icon: BrainCircuit },
   certificate: { label: "Test certifié", Icon: Award },

@@ -4,6 +4,8 @@ import { useMemo, useSyncExternalStore } from "react";
 export const ROUTES = [
   "lessons",
   "practice",
+  "coach",
+  "coachSession",
   "stats",
   "settings",
   "profile",
@@ -22,6 +24,7 @@ export type Route = (typeof ROUTES)[number];
 export const NAV_ROUTES = [
   "lessons",
   "practice",
+  "coach",
   "leagues",
   "review",
   "certificate",
@@ -48,6 +51,8 @@ export const MORE_ROUTES = NAV_ROUTES.filter(
 const HASHES: Readonly<Record<Route, string>> = {
   practice: "#/entrainement",
   lessons: "#/lecons",
+  coach: "#/coach",
+  coachSession: "#/coach/seance",
   stats: "#/statistiques",
   settings: "#/reglages",
   profile: "#/profil",

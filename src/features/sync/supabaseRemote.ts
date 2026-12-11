@@ -9,7 +9,7 @@ const TABLE = "user_data";
  * Colonnes ajoutées après la création de la table (migrations suivantes).
  * Tant que le projet Supabase ne les a pas, la synchro continue sans elles.
  */
-const LATER_COLUMNS: readonly UserDataKey[] = ["rewards", "words"];
+const LATER_COLUMNS: readonly UserDataKey[] = ["rewards", "words", "coach"];
 /** Code PostgreSQL « clé déjà existante ». */
 const UNIQUE_VIOLATION = "23505";
 /** Colonne inconnue (PostgreSQL à la lecture, PostgREST à l'écriture). */

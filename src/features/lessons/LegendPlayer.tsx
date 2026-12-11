@@ -21,7 +21,7 @@ import { Kbd, TypingFooter } from "../typing/TypingFooter";
 import { TypingView } from "../typing/TypingView";
 import { useTypingEngine, type EngineState } from "../typing/useTypingEngine";
 import type { Chapter, Lesson } from "./catalog";
-import { Confetti } from "./LessonComplete";
+import { Confetti } from "../../shared/ui/Confetti";
 import { chapterComplete, isLegend, legendSeconds, saveLegend } from "./legend";
 import { lessonConfig } from "./lessonConfig";
 
@@ -92,7 +92,7 @@ export function LegendPlayer({
     }
     const at = Date.now();
     const first = !isLegend(chapter, userData.get().lessons);
-    const { rewards, badges } = recordPlay(
+    const { rewards, badges, tip } = recordPlay(
       state,
       at,
       { passed: true, stars: 3, firstPass: first, test: true },
@@ -102,7 +102,7 @@ export function LegendPlayer({
       kind: "won",
       wpm,
       seconds: Math.round(elapsed / 1000),
-      earned: { rewards, badges },
+      earned: { rewards, badges, tip },
     });
     onPlayed(at);
   };

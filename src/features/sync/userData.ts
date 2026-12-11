@@ -21,6 +21,7 @@ import {
   missedWordsStore,
   type MissedWordsState,
 } from "../review/missedWords";
+import { coachStore, mergeCoach, type CoachState } from "../coach/journal";
 import {
   mergeRewards,
   rewardsStore,
@@ -37,6 +38,8 @@ export interface UserData {
   rewards: RewardsState;
   /** Mots ratés (révision ciblée). */
   words: MissedWordsState;
+  /** Journal du coach (habitudes de frappe, dernières parties). */
+  coach: CoachState;
 }
 
 export type UserDataKey = keyof UserData;
@@ -48,6 +51,7 @@ export const USER_DATA_KEYS = [
   "heatmap",
   "rewards",
   "words",
+  "coach",
 ] as const satisfies readonly UserDataKey[];
 
 /** Stockage local et fusion de chaque partie des données. */
@@ -63,6 +67,7 @@ export const userDataParts: {
   heatmap: { store: heatmapStore, merge: mergeHeatmaps },
   rewards: { store: rewardsStore, merge: mergeRewards },
   words: { store: missedWordsStore, merge: mergeMissedWords },
+  coach: { store: coachStore, merge: mergeCoach },
 };
 
 function loadAll(): UserData {
@@ -73,6 +78,7 @@ function loadAll(): UserData {
     heatmap: heatmapStore.load(),
     rewards: rewardsStore.load(),
     words: missedWordsStore.load(),
+    coach: coachStore.load(),
   };
 }
 
@@ -171,6 +177,9 @@ export const userData = {
       words: remote.words
         ? mergePart("words", local.words, remote.words)
         : local.words,
+      coach: remote.coach
+        ? mergePart("coach", local.coach, remote.coach)
+        : local.coach,
     });
   },
 
@@ -186,6 +195,7 @@ export const userData = {
       heatmap: replacePart("heatmap", remote.heatmap),
       rewards: replacePart("rewards", remote.rewards),
       words: replacePart("words", remote.words),
+      coach: replacePart("coach", remote.coach),
     });
   },
 
