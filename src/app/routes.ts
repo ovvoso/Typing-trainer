@@ -15,6 +15,7 @@ export const ROUTES = [
   "leagues",
   "pro",
   "wardrobe",
+  "classes",
   "terms",
   "sales",
   "privacy",
@@ -27,6 +28,7 @@ export const NAV_ROUTES = [
   "practice",
   "coach",
   "leagues",
+  "classes",
   "review",
   "certificate",
   "badges",
@@ -63,6 +65,7 @@ const HASHES: Readonly<Record<Route, string>> = {
   leagues: "#/ligues",
   pro: "#/pro",
   wardrobe: "#/clac",
+  classes: "#/classes",
   terms: "#/cgu",
   sales: "#/cgv",
   privacy: "#/confidentialite",
@@ -79,6 +82,8 @@ export interface AppLocation {
   route: Route;
   lessonId: string | null;
   notFound: boolean;
+  /** Plan Classe : `#/classes/<id>` ou `#/classes/rejoindre/<code>`. */
+  sub?: string;
 }
 
 /** Chemins de l'app : elle vit à la racine, les pages sont dans le `#`. */
@@ -95,6 +100,14 @@ export function parseHash(hash: string, pathname = "/"): AppLocation {
       lessonId: decodeURIComponent(hash.slice(lessons.length)),
       notFound: false,
     };
+  }
+  const classes = `${HASHES.classes}/`;
+  if (hash.startsWith(classes) && hash.length > classes.length) {
+    const sub = decodeURIComponent(hash.slice(classes.length)).replace(
+      /\/$/,
+      "",
+    );
+    return { route: "classes", lessonId: null, notFound: false, sub };
   }
   // Barre finale tolérée (`#/lecons/`).
   const path = hash.endsWith("/") ? hash.slice(0, -1) : hash;
@@ -113,6 +126,11 @@ export function hrefFor(route: Route, lessonId?: string): string {
   return lessonId === undefined
     ? HASHES[route]
     : `${HASHES.lessons}/${encodeURIComponent(lessonId)}`;
+}
+
+/** Page d'une classe, ou lien d'invitation (`rejoindre/<code>`). */
+export function classHref(sub: string): string {
+  return `${HASHES.classes}/${sub.split("/").map(encodeURIComponent).join("/")}`;
 }
 
 /** Marque les entrées d'historique ajoutées par l'app (retour possible). */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_ROUTE,
+  classHref,
   hrefFor,
   MORE_ROUTES,
   NAV_ROUTES,
@@ -38,6 +39,17 @@ describe("routes", () => {
     expect(parseHash("#error=access_denied").notFound).toBe(false);
   });
 
+  it("ouvre une classe ou un lien d'invitation", () => {
+    expect(parseHash(classHref("abc-123"))).toMatchObject({
+      route: "classes",
+      sub: "abc-123",
+    });
+    expect(parseHash(classHref("rejoindre/ABCDEFGH")).sub).toBe(
+      "rejoindre/ABCDEFGH",
+    );
+    expect(parseHash("#/classes").sub).toBeUndefined();
+  });
+
   it("donne une adresse à chaque leçon", () => {
     expect(parseHash(hrefFor("lessons", "l4"))).toEqual({
       route: "lessons",
@@ -64,6 +76,7 @@ describe("navigation", () => {
     );
     expect(MORE_ROUTES).toEqual([
       "coach",
+      "classes",
       "review",
       "certificate",
       "stats",
