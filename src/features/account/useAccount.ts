@@ -8,7 +8,7 @@ import {
   readAuthCallback,
 } from "./client";
 import type { Text } from "../../shared/i18n";
-import { explainAuthError, type AuthResult } from "./auth";
+import type { AuthResult } from "./auth";
 import { cleanName, profileFromUser, type Profile } from "./profile";
 
 export type AccountState =
@@ -41,8 +41,17 @@ function redirectUrl(): string {
   return `${window.location.origin}/`;
 }
 
-function failure(error: unknown): AuthResult {
-  return { status: "error", ...explainAuthError(error) };
+/**
+ * Messages d'erreur chargés seulement en cas d'échec : ils ne pèsent pas sur
+ * le démarrage de l'app.
+ */
+async function explain(error: unknown) {
+  const { explainAuthError } = await import("./auth");
+  return explainAuthError(error);
+}
+
+async function failure(error: unknown): Promise<AuthResult> {
+  return { status: "error", ...(await explain(error)) };
 }
 
 /**
@@ -121,10 +130,8 @@ export function useAccount() {
       if (!current.session) {
         setRecovery(false);
         if (problem) {
-          setState({
-            status: "signedOut",
-            error: explainAuthError(new Error(problem)).message,
-          });
+          const { message } = await explain(new Error(problem));
+          if (isAlive()) setState({ status: "signedOut", error: message });
         }
       }
     });
@@ -152,15 +159,15 @@ export function useAccount() {
             emailRedirectTo: redirectUrl(),
           },
         });
-        if (error) return failure(error);
+        if (error) return await failure(error);
         // Adresse déjà inscrite : Supabase ne le dit pas directement (pour
         // ne pas révéler les comptes), mais l'utilisateur n'a aucune identité.
         if (data.user?.identities?.length === 0) {
-          return failure(new Error("User already registered"));
+          return await failure(new Error("User already registered"));
         }
         return data.session ? { status: "signedIn" } : { status: "checkEmail" };
       } catch (error) {
-        return failure(error);
+        return await failure(error);
       }
     },
     [],
@@ -175,9 +182,9 @@ export function useAccount() {
           email: email.trim(),
           password,
         });
-        return error ? failure(error) : { status: "signedIn" };
+        return error ? await failure(error) : { status: "signedIn" };
       } catch (error) {
-        return failure(error);
+        return await failure(error);
       }
     },
     [],
@@ -193,9 +200,9 @@ export function useAccount() {
           email: email.trim(),
           options: { emailRedirectTo: redirectUrl() },
         });
-        return error ? failure(error) : { status: "checkEmail" };
+        return error ? await failure(error) : { status: "checkEmail" };
       } catch (error) {
-        return failure(error);
+        return await failure(error);
       }
     },
     [],
@@ -211,9 +218,9 @@ export function useAccount() {
           email.trim(),
           { redirectTo: redirectUrl() },
         );
-        return error ? failure(error) : { status: "checkEmail" };
+        return error ? await failure(error) : { status: "checkEmail" };
       } catch (error) {
-        return failure(error);
+        return await failure(error);
       }
     },
     [],
@@ -230,7 +237,7 @@ export function useAccount() {
         if (current !== undefined) {
           const { data } = await client.auth.getSession();
           const email = data.session?.user.email;
-          if (!email) return failure(new Error("no session"));
+          if (!email) return await failure(new Error("no session"));
           const { error } = await client.auth.signInWithPassword({
             email,
             password: current,
@@ -244,15 +251,15 @@ export function useAccount() {
                     en: "Current password is wrong.",
                   },
                 }
-              : failure(error);
+              : await failure(error);
           }
         }
         const { error } = await client.auth.updateUser({ password });
-        if (error) return failure(error);
+        if (error) return await failure(error);
         setRecovery(false);
         return { status: "signedIn" };
       } catch (error) {
-        return failure(error);
+        return await failure(error);
       }
     },
     [],

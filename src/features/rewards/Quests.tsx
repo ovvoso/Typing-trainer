@@ -9,7 +9,6 @@ import {
   Zap,
 } from "lucide-react";
 import { useT } from "../../shared/i18n";
-import { Card } from "../../shared/ui/Card";
 import type { QuestKind, QuestProgress } from "./rewards";
 
 const QUEST_ICONS: Readonly<
@@ -94,24 +93,5 @@ export function QuestList({ quests }: { quests: readonly QuestProgress[] }) {
         );
       })}
     </ul>
-  );
-}
-
-/** Carte de la colonne de droite (grand écran). */
-export function QuestsCard({
-  quests,
-  xp,
-}: {
-  quests: readonly QuestProgress[];
-  xp: number;
-}) {
-  const t = useT();
-  return (
-    <Card
-      title={t({ fr: "Quêtes du jour", en: "Daily quests" })}
-      aside={<XpBadge xp={xp} />}
-    >
-      <QuestList quests={quests} />
-    </Card>
   );
 }
