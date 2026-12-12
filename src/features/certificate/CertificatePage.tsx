@@ -35,6 +35,7 @@ import {
 import { CertificateCard } from "./CertificateCard";
 import { CertificateShare } from "./CertificateShare";
 import { CertificateUnlock } from "./CertificateUnlock";
+import { useT, type Text } from "../../shared/i18n";
 
 interface Props {
   heatmap: Heatmap;
@@ -72,6 +73,7 @@ export function CertificatePage({
   onType,
   onPlayed,
 }: Props) {
+  const t = useT();
   const accountName = account.status === "signedIn" ? account.name : null;
   const userId = account.status === "signedIn" ? account.userId : null;
   const payment = usePaymentConfig(userId);
@@ -132,27 +134,37 @@ export function CertificatePage({
   return (
     <section className="mx-auto flex w-full max-w-xl flex-col items-center gap-6 text-center">
       <MascotSays mood="wave">
-        Prêt pour ton certificat ? Une minute, et je note tout !
+        {t({
+          fr: "Prêt pour ton certificat ? Une minute, et je note tout !",
+          en: "Ready for your certificate? One minute, and I note everything!",
+        })}
       </MascotSays>
       <h1 className="text-3xl font-black text-text">
-        Test de vitesse certifié
+        {t({ fr: "Test de vitesse certifié", en: "Certified speed test" })}
       </h1>
       <ul className="flex w-full flex-col gap-2 text-left text-base font-semibold text-text">
         <Rule icon={<Timer size={22} aria-hidden="true" />}>
-          Une minute sur un texte suivi, avec accents et ponctuation.
+          {t({
+            fr: "Une minute sur un texte suivi, avec accents et ponctuation.",
+            en: "One minute on a French text, with accents and punctuation.",
+          })}
         </Rule>
         <Rule icon={<Award size={22} aria-hidden="true" />}>
-          {MIN_ACCURACY} % de précision au moins pour obtenir le certificat. Tu
-          peux corriger tes fautes.
+          {t({
+            fr: `${String(MIN_ACCURACY)} % de précision au moins pour obtenir le certificat. Tu peux corriger tes fautes.`,
+            en: `At least ${String(MIN_ACCURACY)}% accuracy to earn the certificate. You can fix your mistakes.`,
+          })}
         </Rule>
       </ul>
 
       <p className="text-sm text-subtle">
-        Niveaux :{" "}
+        {t({ fr: "Niveaux :", en: "Levels:" })}{" "}
         {[...LEVELS]
           .reverse()
           .map((l) =>
-            l.minWpm === 0 ? l.name : `${l.name} (${String(l.minWpm)} mpm)`,
+            l.minWpm === 0
+              ? t(l.name)
+              : `${t(l.name)} (${String(l.minWpm)} ${t({ fr: "mpm", en: "wpm" })})`,
           )
           .join(" · ")}
       </p>
@@ -160,7 +172,10 @@ export function CertificatePage({
       {!accountName && (
         <div className="flex w-full flex-col gap-1.5 text-left">
           <label htmlFor="certificate-name" className={LABEL}>
-            Nom inscrit sur le certificat
+            {t({
+              fr: "Nom inscrit sur le certificat",
+              en: "Name written on the certificate",
+            })}
           </label>
           <input
             id="certificate-name"
@@ -183,7 +198,7 @@ export function CertificatePage({
           onClick={close}
           icon={<ArrowLeft size={20} aria-hidden="true" />}
         >
-          Retour
+          {t({ fr: "Retour", en: "Back" })}
         </Button>
         <Button
           size="lg"
@@ -192,15 +207,17 @@ export function CertificatePage({
           disabled={name.trim() === ""}
           icon={<Timer size={20} aria-hidden="true" />}
         >
-          Commencer le test
+          {t({ fr: "Commencer le test", en: "Start the test" })}
         </Button>
       </div>
 
       {best && (
         <div className="flex flex-col items-center gap-2">
           <p className="text-sm font-bold text-subtle">
-            Ton meilleur certificat : {best.wpm} mpm, {best.accuracy} % (
-            {levelOf(best.wpm).name})
+            {t({
+              fr: `Ton meilleur certificat : ${String(best.wpm)} mpm, ${String(best.accuracy)} % (${levelOf(best.wpm).name.fr})`,
+              en: `Your best certificate: ${String(best.wpm)} wpm, ${String(best.accuracy)}% (${levelOf(best.wpm).name.en})`,
+            })}
           </p>
           <Button
             variant="ghost"
@@ -209,7 +226,10 @@ export function CertificatePage({
             }}
             icon={<Award size={20} aria-hidden="true" />}
           >
-            Voir mon meilleur certificat
+            {t({
+              fr: "Voir mon meilleur certificat",
+              en: "See my best certificate",
+            })}
           </Button>
         </div>
       )}
@@ -238,6 +258,7 @@ function TestRun({
   onType: (correct: boolean) => void;
   onFinish: (wpm: number, accuracy: number, now: number) => void;
 }) {
+  const t = useT();
   const config: EngineConfig = {
     mode: "time",
     amount: TEST_SECONDS,
@@ -287,14 +308,17 @@ function TestRun({
             <Button
               variant="ghost"
               onClick={close}
-              aria-label="Abandonner le test"
+              aria-label={t({ fr: "Abandonner le test", en: "Quit the test" })}
               className="!px-2"
               icon={
                 <ArrowLeft size={28} strokeWidth={2.5} aria-hidden="true" />
               }
             />
             <span className="flex-1 text-center text-lg font-black text-text">
-              Test de vitesse certifié
+              {t({
+                fr: "Test de vitesse certifié",
+                en: "Certified speed test",
+              })}
             </span>
             <span className="w-10" />
           </div>
@@ -332,15 +356,20 @@ function Result({
   onRetry: () => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const card = useRef<HTMLDivElement>(null);
   if (!result.valid) {
     return (
       <section className="flex flex-col items-center gap-6 text-center">
         <MascotSays mood="encourage">
-          Précision de {result.accuracy} % : il en faut {MIN_ACCURACY} pour le
-          certificat. Va moins vite, tu y es presque !
+          {t({
+            fr: `Précision de ${String(result.accuracy)} % : il en faut ${String(MIN_ACCURACY)} pour le certificat. Va moins vite, tu y es presque !`,
+            en: `Accuracy ${String(result.accuracy)}%: you need ${String(MIN_ACCURACY)} for the certificate. Slow down, you are almost there!`,
+          })}
         </MascotSays>
-        <h1 className="text-3xl font-black text-text">Test non validé</h1>
+        <h1 className="text-3xl font-black text-text">
+          {t({ fr: "Test non validé", en: "Test not passed" })}
+        </h1>
         <Actions onRetry={onRetry} onClose={onClose} />
       </section>
     );
@@ -351,12 +380,24 @@ function Result({
   const unlocked =
     pro.status === "ready" &&
     isCertificateUnlocked(pro.value, certificate.code);
-  let message = "Certificat obtenu, bravo !";
-  if (review) message = "Voici ton meilleur certificat.";
-  else if (isBest) message = "Certificat obtenu ! C'est ton meilleur résultat.";
+  let message: Text = {
+    fr: "Certificat obtenu, bravo !",
+    en: "Certificate earned, well done!",
+  };
+  if (review) {
+    message = {
+      fr: "Voici ton meilleur certificat.",
+      en: "Here is your best certificate.",
+    };
+  } else if (isBest) {
+    message = {
+      fr: "Certificat obtenu ! C'est ton meilleur résultat.",
+      en: "Certificate earned! It is your best result.",
+    };
+  }
   return (
     <section className="flex flex-col items-center gap-6 text-center">
-      <MascotSays mood="cheer">{message}</MascotSays>
+      <MascotSays mood="cheer">{t(message)}</MascotSays>
       <div ref={card} className="flex w-full justify-center">
         <CertificateCard certificate={certificate} preview={!unlocked} />
       </div>
@@ -385,6 +426,7 @@ function Actions({
   onRetry: () => void;
   onClose: () => void;
 }) {
+  const t = useT();
   return (
     <div className="flex w-full max-w-lg flex-col-reverse gap-3 sm:flex-row">
       <Button
@@ -394,7 +436,7 @@ function Actions({
         onClick={onClose}
         icon={<ArrowLeft size={20} aria-hidden="true" />}
       >
-        Terminer
+        {t({ fr: "Terminer", en: "Finish" })}
       </Button>
       <Button
         variant="secondary"
@@ -403,7 +445,7 @@ function Actions({
         onClick={onRetry}
         icon={<RotateCcw size={20} aria-hidden="true" />}
       >
-        Repasser le test
+        {t({ fr: "Repasser le test", en: "Retake the test" })}
       </Button>
     </div>
   );

@@ -109,4 +109,29 @@ test.describe("en anglais", () => {
       page.getByRole("heading", { level: 1, name: "Nothing to review" }),
     ).toBeVisible();
   });
+
+  test("compte, Pro, certificat, garde-robe et 404 sont en anglais", async ({
+    page,
+  }) => {
+    await open(page, "#/profil");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Create your profile" }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Email address")).toBeVisible();
+    await open(page, "#/pro");
+    await expect(page.getByRole("heading", { name: "Plans" })).toBeVisible();
+    await expect(page.getByText("Always free")).toBeVisible();
+    await open(page, "#/certificat");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Certified speed test" }),
+    ).toBeVisible();
+    await open(page, "#/clac");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Clac's wardrobe" }),
+    ).toBeVisible();
+    await open(page, "#/introuvable");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "This page has flown away" }),
+    ).toBeVisible();
+  });
 });

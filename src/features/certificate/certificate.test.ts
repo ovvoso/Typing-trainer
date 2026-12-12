@@ -10,18 +10,18 @@ import {
 
 describe("certificat", () => {
   it("écrit la durée du test en toutes lettres", () => {
-    expect(durationLabel(60)).toBe("une minute");
-    expect(durationLabel(120)).toBe("2 minutes");
-    expect(durationLabel(30)).toBe("30 secondes");
+    expect(durationLabel(60).fr).toBe("une minute");
+    expect(durationLabel(120).en).toBe("2 minutes");
+    expect(durationLabel(30).fr).toBe("30 secondes");
   });
 
   it("donne le niveau d'après la vitesse", () => {
-    expect(levelOf(0).name).toBe("Débutant");
-    expect(levelOf(19).name).toBe("Débutant");
-    expect(levelOf(20).name).toBe("Intermédiaire");
-    expect(levelOf(35).name).toBe("Confirmé");
-    expect(levelOf(50).name).toBe("Avancé");
-    expect(levelOf(120).name).toBe("Expert");
+    expect(levelOf(0).name.fr).toBe("Débutant");
+    expect(levelOf(19).name.en).toBe("Beginner");
+    expect(levelOf(20).name.fr).toBe("Intermédiaire");
+    expect(levelOf(35).name.fr).toBe("Confirmé");
+    expect(levelOf(50).name.fr).toBe("Avancé");
+    expect(levelOf(120).name.fr).toBe("Expert");
   });
 
   it("calcule un code stable, qui change avec le contenu", () => {

@@ -187,7 +187,7 @@ export function SettingsPage({
         />
       </List>
 
-      <List label="Application">
+      <List label={t({ fr: "Application", en: "App" })}>
         <InstallRow />
       </List>
 

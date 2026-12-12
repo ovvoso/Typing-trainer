@@ -15,22 +15,29 @@ import {
   useReminderSettings,
 } from "./reminderSettings";
 import { formatTime, isTime } from "./time";
+import { useT, type Text } from "../../shared/i18n";
 
 const ICON = 22;
 
-const BLOCKED: Partial<Record<NotificationSupport, string>> = {
-  unsupported:
-    "Ce navigateur n'affiche pas de notifications. Sur iPhone, ajoute d'abord frappe à l'écran d'accueil.",
-  denied:
-    "Notifications bloquées : autorise-les pour ce site dans les réglages du navigateur.",
+const BLOCKED: Partial<Record<NotificationSupport, Text>> = {
+  unsupported: {
+    fr: "Ce navigateur n'affiche pas de notifications. Sur iPhone, ajoute d'abord frappe à l'écran d'accueil.",
+    en: "This browser does not show notifications. On iPhone, first add frappe to the home screen.",
+  },
+  denied: {
+    fr: "Notifications bloquées : autorise-les pour ce site dans les réglages du navigateur.",
+    en: "Notifications blocked: allow them for this site in the browser settings.",
+  },
 };
 
 /** Réglage « Rappel quotidien » : interrupteur, heure et essai. */
 export function ReminderRow() {
   const settings = useReminderSettings();
+  const t = useT();
   const [support, setSupport] = useState(notificationSupport);
   const timeId = useId();
   const on = settings.enabled && support === "granted";
+  const blocked = BLOCKED[support];
 
   const toggle = async () => {
     if (on) {
@@ -50,13 +57,19 @@ export function ReminderRow() {
           {BLOCKED[support] ? <BellOff size={ICON} /> : <Bell size={ICON} />}
         </IconTile>
       }
-      title="Rappel quotidien"
-      detail={
-        BLOCKED[support] ??
-        (on
-          ? `Chaque jour à ${formatTime(settings.time)}, si ton objectif n'est pas encore atteint.`
-          : "Une notification quand ta série risque de s'arrêter.")
-      }
+      title={t({ fr: "Rappel quotidien", en: "Daily reminder" })}
+      detail={t(
+        blocked ??
+          (on
+            ? {
+                fr: `Chaque jour à ${formatTime(settings.time)}, si ton objectif n'est pas encore atteint.`,
+                en: `Every day at ${formatTime(settings.time, "en")}, if your goal is not reached yet.`,
+              }
+            : {
+                fr: "Une notification quand ta série risque de s'arrêter.",
+                en: "A notification when your streak is about to end.",
+              }),
+      )}
       control={
         BLOCKED[support] ? null : (
           <Switch
@@ -64,7 +77,7 @@ export function ReminderRow() {
             onChange={() => {
               void toggle();
             }}
-            label="Rappel quotidien"
+            label={t({ fr: "Rappel quotidien", en: "Daily reminder" })}
           />
         )
       }
@@ -72,7 +85,7 @@ export function ReminderRow() {
       {on && (
         <div className="flex flex-wrap items-center gap-3">
           <label htmlFor={timeId} className="text-sm font-extrabold text-text">
-            Heure
+            {t({ fr: "Heure", en: "Time" })}
           </label>
           <input
             id={timeId}
@@ -91,16 +104,24 @@ export function ReminderRow() {
             variant="secondary"
             onClick={() => {
               void showReminder({
-                title: "C'est l'heure de taper !",
-                body: "Voici à quoi ressemblera ton rappel.",
+                title: t({
+                  fr: "C'est l'heure de taper !",
+                  en: "Time to type!",
+                }),
+                body: t({
+                  fr: "Voici à quoi ressemblera ton rappel.",
+                  en: "This is what your reminder will look like.",
+                }),
               });
             }}
           >
-            Essayer
+            {t({ fr: "Essayer", en: "Try it" })}
           </Button>
           <p className="w-full text-sm text-subtle">
-            Le rappel arrive quand frappe est ouverte en arrière-plan, ou
-            installée sur Chrome, Edge ou Android.
+            {t({
+              fr: "Le rappel arrive quand frappe est ouverte en arrière-plan, ou installée sur Chrome, Edge ou Android.",
+              en: "The reminder arrives when frappe is open in the background, or installed on Chrome, Edge or Android.",
+            })}
           </p>
         </div>
       )}

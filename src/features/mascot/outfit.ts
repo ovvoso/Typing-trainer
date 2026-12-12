@@ -7,37 +7,103 @@
 
 import { useSyncExternalStore } from "react";
 import { createPreference } from "../../shared/storage";
+import type { Text } from "../../shared/i18n";
 
 export type Slot = "head" | "eyes" | "neck";
 
-export const SLOTS: readonly { slot: Slot; label: string }[] = [
-  { slot: "head", label: "Sur la tête" },
-  { slot: "eyes", label: "Sur les yeux" },
-  { slot: "neck", label: "Autour du cou" },
+export const SLOTS: readonly { slot: Slot; label: Text }[] = [
+  { slot: "head", label: { fr: "Sur la tête", en: "On the head" } },
+  { slot: "eyes", label: { fr: "Sur les yeux", en: "On the eyes" } },
+  { slot: "neck", label: { fr: "Autour du cou", en: "Around the neck" } },
 ];
 
 export interface OutfitItem {
   id: string;
   slot: Slot;
-  name: string;
+  name: Text;
   /** Niveau à atteindre, ou frappe Pro. */
   unlock: { level: number } | "pro";
 }
 
 export const OUTFIT_ITEMS = [
-  { id: "party", slot: "head", name: "Chapeau de fête", unlock: { level: 2 } },
-  { id: "grad", slot: "head", name: "Toque de diplômé", unlock: { level: 6 } },
-  { id: "crown", slot: "head", name: "Couronne", unlock: "pro" },
-  { id: "beanie", slot: "head", name: "Bonnet", unlock: "pro" },
-  { id: "headphones", slot: "head", name: "Casque audio", unlock: "pro" },
-  { id: "straw", slot: "head", name: "Chapeau de paille", unlock: "pro" },
-  { id: "round", slot: "eyes", name: "Lunettes rondes", unlock: { level: 3 } },
-  { id: "sun", slot: "eyes", name: "Lunettes de soleil", unlock: "pro" },
-  { id: "stars", slot: "eyes", name: "Lunettes étoiles", unlock: "pro" },
-  { id: "bow", slot: "neck", name: "Nœud papillon", unlock: { level: 4 } },
-  { id: "medal", slot: "neck", name: "Médaille d'or", unlock: { level: 8 } },
-  { id: "scarf", slot: "neck", name: "Écharpe", unlock: "pro" },
-  { id: "wax", slot: "neck", name: "Foulard en wax", unlock: "pro" },
+  {
+    id: "party",
+    slot: "head",
+    name: { fr: "Chapeau de fête", en: "Party hat" },
+    unlock: { level: 2 },
+  },
+  {
+    id: "grad",
+    slot: "head",
+    name: { fr: "Toque de diplômé", en: "Graduation cap" },
+    unlock: { level: 6 },
+  },
+  {
+    id: "crown",
+    slot: "head",
+    name: { fr: "Couronne", en: "Crown" },
+    unlock: "pro",
+  },
+  {
+    id: "beanie",
+    slot: "head",
+    name: { fr: "Bonnet", en: "Beanie" },
+    unlock: "pro",
+  },
+  {
+    id: "headphones",
+    slot: "head",
+    name: { fr: "Casque audio", en: "Headphones" },
+    unlock: "pro",
+  },
+  {
+    id: "straw",
+    slot: "head",
+    name: { fr: "Chapeau de paille", en: "Straw hat" },
+    unlock: "pro",
+  },
+  {
+    id: "round",
+    slot: "eyes",
+    name: { fr: "Lunettes rondes", en: "Round glasses" },
+    unlock: { level: 3 },
+  },
+  {
+    id: "sun",
+    slot: "eyes",
+    name: { fr: "Lunettes de soleil", en: "Sunglasses" },
+    unlock: "pro",
+  },
+  {
+    id: "stars",
+    slot: "eyes",
+    name: { fr: "Lunettes étoiles", en: "Star glasses" },
+    unlock: "pro",
+  },
+  {
+    id: "bow",
+    slot: "neck",
+    name: { fr: "Nœud papillon", en: "Bow tie" },
+    unlock: { level: 4 },
+  },
+  {
+    id: "medal",
+    slot: "neck",
+    name: { fr: "Médaille d'or", en: "Gold medal" },
+    unlock: { level: 8 },
+  },
+  {
+    id: "scarf",
+    slot: "neck",
+    name: { fr: "Écharpe", en: "Scarf" },
+    unlock: "pro",
+  },
+  {
+    id: "wax",
+    slot: "neck",
+    name: { fr: "Foulard en wax", en: "Wax scarf" },
+    unlock: "pro",
+  },
 ] as const satisfies readonly OutfitItem[];
 
 export type ItemId = (typeof OUTFIT_ITEMS)[number]["id"];

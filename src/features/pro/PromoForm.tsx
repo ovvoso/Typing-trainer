@@ -6,19 +6,29 @@ import { loadClient } from "../account/client";
 import type { Certificate } from "../certificate/certificate";
 import { explainProError, redeemPromo } from "./api";
 import { isPromoCode, normalizePromoCode, type RedeemResult } from "./pro";
+import { useT, type Text } from "../../shared/i18n";
 
 type Status =
-  { kind: "idle" } | { kind: "working" } | { kind: "error"; message: string };
+  { kind: "idle" } | { kind: "working" } | { kind: "error"; message: Text };
 
 /** Message pour un code refusé par le serveur. */
-function refusal(result: Exclude<RedeemResult, { status: "ok" }>): string {
+function refusal(result: Exclude<RedeemResult, { status: "ok" }>): Text {
   switch (result.status) {
     case "invalid":
-      return "Ce code n'est pas valide ou a expiré.";
+      return {
+        fr: "Ce code n'est pas valide ou a expiré.",
+        en: "This code is not valid or has expired.",
+      };
     case "already_used":
-      return "Tu as déjà utilisé ce code.";
+      return {
+        fr: "Tu as déjà utilisé ce code.",
+        en: "You already used this code.",
+      };
     case "needs_certificate":
-      return "Ce code débloque un certificat : passe le test certifié, puis saisis-le sous ton certificat.";
+      return {
+        fr: "Ce code débloque un certificat : passe le test certifié, puis saisis-le sous ton certificat.",
+        en: "This code unlocks a certificate: take the certified test, then enter it under your certificate.",
+      };
   }
 }
 
@@ -34,6 +44,7 @@ export function PromoForm({
   onRedeemed: (result: Extract<RedeemResult, { status: "ok" }>) => void;
 }) {
   const id = useId();
+  const t = useT();
   const [code, setCode] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const normalized = normalizePromoCode(code);
@@ -63,7 +74,7 @@ export function PromoForm({
       className="flex w-full flex-col gap-2 text-left"
     >
       <label htmlFor={`${id}-code`} className={LABEL}>
-        Code promo
+        {t({ fr: "Code promo", en: "Promo code" })}
       </label>
       <div className="flex flex-col gap-3 sm:flex-row">
         <input
@@ -73,7 +84,7 @@ export function PromoForm({
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
-          placeholder="EX. AMIS2026"
+          placeholder={t({ fr: "EX. AMIS2026", en: "E.G. FRIENDS2026" })}
           aria-invalid={status.kind === "error"}
           aria-describedby={status.kind === "error" ? `${id}-error` : undefined}
           onChange={(e) => {
@@ -90,7 +101,9 @@ export function PromoForm({
           icon={<Ticket size={20} aria-hidden="true" />}
           className="shrink-0"
         >
-          {status.kind === "working" ? "Vérification…" : "Utiliser"}
+          {status.kind === "working"
+            ? t({ fr: "Vérification…", en: "Checking…" })
+            : t({ fr: "Utiliser", en: "Apply" })}
         </Button>
       </div>
       {status.kind === "error" && (
@@ -99,7 +112,7 @@ export function PromoForm({
           role="alert"
           className="text-sm font-semibold text-error"
         >
-          {status.message}
+          {t(status.message)}
         </p>
       )}
     </form>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { PASSWORD_MAX_LENGTH } from "./auth";
 import { INPUT, LABEL } from "./fields";
+import { useT } from "../../shared/i18n";
 
 interface Props {
   id: string;
@@ -22,6 +23,7 @@ export function PasswordInput({
   autoComplete,
   hint,
 }: Props) {
+  const t = useT();
   const [visible, setVisible] = useState(false);
   return (
     <div className="flex flex-col gap-1.5">
@@ -47,7 +49,9 @@ export function PasswordInput({
             setVisible((v) => !v);
           }}
           aria-label={
-            visible ? "Masquer le mot de passe" : "Afficher le mot de passe"
+            visible
+              ? t({ fr: "Masquer le mot de passe", en: "Hide password" })
+              : t({ fr: "Afficher le mot de passe", en: "Show password" })
           }
           aria-pressed={visible}
           className="absolute top-1/2 right-2 flex size-10 -translate-y-1/2 items-center justify-center rounded-xl text-subtle hover:text-text"

@@ -3,6 +3,7 @@ import { Download, Printer, Share2 } from "lucide-react";
 import { Button } from "../../shared/ui/Button";
 import type { Certificate } from "./certificate";
 import { canShareImage, downloadFile, shareImage, shareMessage } from "./share";
+import { useLocale, useT } from "../../shared/i18n";
 
 type Status = "idle" | "working" | "error";
 
@@ -24,6 +25,8 @@ export function CertificateShare({
   /** Contient le certificat affiché (`#certificate`). */
   card: RefObject<HTMLElement | null>;
 }) {
+  const t = useT();
+  const locale = useLocale();
   const [status, setStatus] = useState<Status>("idle");
   const [canShare] = useState(canShareImage);
 
@@ -38,7 +41,10 @@ export function CertificateShare({
       const name = imageFileName(certificate.code);
       if (action === "share") {
         const file = new File([blob], name, { type: "image/png" });
-        await shareImage(file, shareMessage(certificate, landingLink()));
+        await shareImage(
+          file,
+          shareMessage(certificate, landingLink(), locale),
+        );
       } else {
         downloadFile(blob, name);
       }
@@ -57,7 +63,7 @@ export function CertificateShare({
       onClick={() => void run("share")}
       icon={<Share2 size={20} aria-hidden="true" />}
     >
-      Partager mon certificat
+      {t({ fr: "Partager mon certificat", en: "Share my certificate" })}
     </Button>
   );
   const download = (
@@ -69,7 +75,7 @@ export function CertificateShare({
       onClick={() => void run("download")}
       icon={<Download size={20} aria-hidden="true" />}
     >
-      Télécharger l'image
+      {t({ fr: "Télécharger l'image", en: "Download the image" })}
     </Button>
   );
   const print = (
@@ -82,7 +88,7 @@ export function CertificateShare({
       }}
       icon={<Printer size={20} aria-hidden="true" />}
     >
-      Imprimer ou PDF
+      {t({ fr: "Imprimer ou PDF", en: "Print or PDF" })}
     </Button>
   );
 
@@ -94,9 +100,13 @@ export function CertificateShare({
         {print}
       </Row>
       <p role="status" className="min-h-5 text-sm font-semibold text-subtle">
-        {working && "Préparation de l'image…"}
+        {working &&
+          t({ fr: "Préparation de l'image…", en: "Preparing the image…" })}
         {status === "error" &&
-          "L'image n'a pas pu être créée. Réessaie, ou imprime le certificat en PDF."}
+          t({
+            fr: "L'image n'a pas pu être créée. Réessaie, ou imprime le certificat en PDF.",
+            en: "The image could not be created. Try again, or print the certificate as PDF.",
+          })}
       </p>
     </div>
   );

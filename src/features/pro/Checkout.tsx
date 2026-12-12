@@ -13,6 +13,7 @@ import {
 } from "./api";
 import {
   COUNTRIES,
+  countryName,
   countryOf,
   countryPreference,
   formatPrice,
@@ -20,6 +21,7 @@ import {
   PRICES,
 } from "./pricing";
 import { OFFERS, type OfferId } from "./pro";
+import { useLocale, useT, type Text } from "../../shared/i18n";
 
 type Step =
   | { kind: "choose" }
@@ -48,14 +50,20 @@ export function Checkout({
   onCancel: () => void;
 }) {
   const id = useId();
+  const locale = useLocale();
+  const t = useT();
   const [countryCode, setCountryCode] = useState(loadCountry);
   const [step, setStep] = useState<Step>({ kind: "choose" });
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Text | null>(null);
   // Accord exprès : conditions de vente et accès immédiat (fin du droit de
   // rétractation pour un contenu numérique).
   const [agreed, setAgreed] = useState(false);
   const country = countryOf(countryCode);
-  const price = formatPrice(PRICES[country.currency][offer], country.currency);
+  const price = formatPrice(
+    PRICES[country.currency][offer],
+    country.currency,
+    locale,
+  );
 
   const pay = async () => {
     setStep({ kind: "working" });
@@ -103,7 +111,7 @@ export function Checkout({
         <>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${id}-country`} className={LABEL}>
-              Pays
+              {t({ fr: "Pays", en: "Country" })}
             </label>
             <select
               id={`${id}-country`}
@@ -117,19 +125,22 @@ export function Checkout({
             >
               {COUNTRIES.map((c) => (
                 <option key={c.code} value={c.code}>
-                  {c.name}
+                  {countryName(c, locale)}
                 </option>
               ))}
             </select>
           </div>
           <p className="flex items-baseline justify-between gap-3 text-base text-text">
             <span>
-              {OFFERS[offer].name} ({OFFERS[offer].period})
+              {t(OFFERS[offer].name)} ({t(OFFERS[offer].period)})
             </span>
             <strong className="text-xl font-black">{price}</strong>
           </p>
           <p className="text-sm text-subtle">
-            Mobile money (Wave, Orange Money, MTN, Moov…) ou carte bancaire.
+            {t({
+              fr: "Mobile money (Wave, Orange Money, MTN, Moov…) ou carte bancaire.",
+              en: "Mobile money (Wave, Orange Money, MTN, Moov…) or bank card.",
+            })}
           </p>
           <label className="flex items-start gap-3 text-sm text-text">
             <input
@@ -142,17 +153,19 @@ export function Checkout({
               className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]"
             />
             <span>
-              J'accepte les{" "}
+              {t({ fr: "J'accepte les", en: "I accept the" })}{" "}
               <a
                 href={hrefFor("sales")}
                 target="_blank"
                 rel="noopener"
                 className={LINK}
               >
-                conditions de vente
+                {t({ fr: "conditions de vente", en: "terms of sale" })}
               </a>{" "}
-              et je demande l'accès immédiat, ce qui met fin à mon droit de
-              rétractation.
+              {t({
+                fr: "et je demande l'accès immédiat, ce qui met fin à mon droit de rétractation.",
+                en: "and I ask for immediate access, which ends my right of withdrawal.",
+              })}
             </span>
           </label>
           <div className="flex flex-col-reverse gap-3 sm:flex-row">
@@ -163,7 +176,7 @@ export function Checkout({
               disabled={step.kind === "working"}
               onClick={onCancel}
             >
-              Annuler
+              {t({ fr: "Annuler", en: "Cancel" })}
             </Button>
             <Button
               size="lg"
@@ -172,7 +185,7 @@ export function Checkout({
               onClick={() => void pay()}
               icon={<CreditCard size={20} aria-hidden="true" />}
             >
-              Payer {price}
+              {t({ fr: "Payer", en: "Pay" })} {price}
             </Button>
           </div>
         </>
@@ -188,9 +201,12 @@ export function Checkout({
               className="shrink-0 text-info-ink"
             />
             <span>
-              <strong>Mode test :</strong> aucun argent n'est prélevé. Choisis
-              l'issue du paiement de{" "}
-              {formatPrice(step.payment.amount, step.payment.currency)}.
+              <strong>{t({ fr: "Mode test :", en: "Test mode:" })}</strong>{" "}
+              {t({
+                fr: "aucun argent n'est prélevé. Choisis l'issue du paiement de",
+                en: "no money is taken. Choose the outcome of the payment of",
+              })}{" "}
+              {formatPrice(step.payment.amount, step.payment.currency, locale)}.
             </span>
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -200,14 +216,17 @@ export function Checkout({
               block
               onClick={() => void simulate(step.payment, false)}
             >
-              Simuler un échec
+              {t({ fr: "Simuler un échec", en: "Simulate a failure" })}
             </Button>
             <Button
               size="lg"
               block
               onClick={() => void simulate(step.payment, true)}
             >
-              Simuler un paiement réussi
+              {t({
+                fr: "Simuler un paiement réussi",
+                en: "Simulate a successful payment",
+              })}
             </Button>
           </div>
         </>
@@ -216,7 +235,10 @@ export function Checkout({
     case "live":
       body = (
         <p className="text-base text-subtle">
-          Le paiement en ligne arrive bientôt. Aucun montant n'a été prélevé.
+          {t({
+            fr: "Le paiement en ligne arrive bientôt. Aucun montant n'a été prélevé.",
+            en: "Online payment is coming soon. No money was taken.",
+          })}
         </p>
       );
       break;
@@ -233,11 +255,17 @@ export function Checkout({
               className="shrink-0 text-success"
             />
             {offer === "certificate"
-              ? "Paiement reçu : ton certificat est débloqué."
-              : "Paiement reçu : bienvenue dans frappe Pro !"}
+              ? t({
+                  fr: "Paiement reçu : ton certificat est débloqué.",
+                  en: "Payment received: your certificate is unlocked.",
+                })
+              : t({
+                  fr: "Paiement reçu : bienvenue dans frappe Pro !",
+                  en: "Payment received: welcome to frappe Pro!",
+                })}
           </p>
           <Button size="lg" block onClick={onPaid}>
-            Continuer
+            {t({ fr: "Continuer", en: "Continue" })}
           </Button>
         </>
       );
@@ -254,11 +282,14 @@ export function Checkout({
               aria-hidden="true"
               className="shrink-0 text-error"
             />
-            Le paiement n'a pas abouti. Aucun montant n'a été prélevé.
+            {t({
+              fr: "Le paiement n'a pas abouti. Aucun montant n'a été prélevé.",
+              en: "The payment did not go through. No money was taken.",
+            })}
           </p>
           <div className="flex flex-col-reverse gap-3 sm:flex-row">
             <Button variant="secondary" size="lg" block onClick={onCancel}>
-              Fermer
+              {t({ fr: "Fermer", en: "Close" })}
             </Button>
             <Button
               size="lg"
@@ -267,7 +298,7 @@ export function Checkout({
                 setStep({ kind: "choose" });
               }}
             >
-              Réessayer
+              {t({ fr: "Réessayer", en: "Try again" })}
             </Button>
           </div>
         </>
@@ -281,12 +312,12 @@ export function Checkout({
       className="flex w-full flex-col gap-4 rounded-3xl border-2 border-accent bg-surface p-5 text-left sm:p-6"
     >
       <h2 id={`${id}-title`} className="text-xl font-black text-text">
-        Paiement
+        {t({ fr: "Paiement", en: "Payment" })}
       </h2>
       {body}
       {error && (
         <p role="alert" className="text-sm font-semibold text-error">
-          {error}
+          {t(error)}
         </p>
       )}
     </section>

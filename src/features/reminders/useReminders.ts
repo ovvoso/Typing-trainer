@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { DailyState } from "../goals/daily";
 import { useReminderSettings } from "./reminderSettings";
 import { reminderAt } from "./time";
+import { useLocale } from "../../shared/i18n";
 
 /** Vérification tant que l'app reste ouverte en arrière-plan. */
 const CHECK_MS = 5 * 60_000;
@@ -19,12 +20,13 @@ function ignore() {
  */
 export function useReminders(daily: DailyState): void {
   const settings = useReminderSettings();
+  const locale = useLocale();
 
   useEffect(() => {
     runtime()
-      .then((r) => r.saveSnapshot(settings, daily))
+      .then((r) => r.saveSnapshot(settings, daily, locale))
       .catch(ignore);
-  }, [settings, daily]);
+  }, [settings, daily, locale]);
 
   useEffect(() => {
     runtime()

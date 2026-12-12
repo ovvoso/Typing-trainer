@@ -12,6 +12,7 @@ import {
   type ServerError,
 } from "./errors";
 import { type OfferId, parseRedeemResult, type RedeemResult } from "./pro";
+import type { Text } from "../../shared/i18n";
 
 export {
   AlreadyProError,
@@ -179,21 +180,39 @@ export async function simulatePayment(
 }
 
 /** Message à montrer pour une erreur de ces fonctions. */
-export function explainProError(error: unknown): string {
+export function explainProError(error: unknown): Text {
   if (error instanceof TooManyAttemptsError) {
-    return "Trop d'essais. Réessaie dans une heure.";
+    return {
+      fr: "Trop d'essais. Réessaie dans une heure.",
+      en: "Too many attempts. Try again in an hour.",
+    };
   }
   if (error instanceof ProUnavailableError) {
-    return "Cette fonction n'est pas encore activée sur le serveur.";
+    return {
+      fr: "Cette fonction n'est pas encore activée sur le serveur.",
+      en: "This feature is not enabled on the server yet.",
+    };
   }
   if (error instanceof ProRequiredError) {
-    return "Ton abonnement Pro n'est plus actif.";
+    return {
+      fr: "Ton abonnement Pro n'est plus actif.",
+      en: "Your Pro subscription is no longer active.",
+    };
   }
   if (error instanceof AlreadyProError) {
-    return "Tu es déjà Pro : tu pourras renouveler 7 jours avant la fin.";
+    return {
+      fr: "Tu es déjà Pro : tu pourras renouveler 7 jours avant la fin.",
+      en: "You are already Pro: you can renew 7 days before the end.",
+    };
   }
   if (error instanceof PaymentClosedError) {
-    return "Le paiement n'est pas encore ouvert.";
+    return {
+      fr: "Le paiement n'est pas encore ouvert.",
+      en: "Payment is not open yet.",
+    };
   }
-  return "Impossible de joindre le serveur. Vérifie ta connexion et réessaie.";
+  return {
+    fr: "Impossible de joindre le serveur. Vérifie ta connexion et réessaie.",
+    en: "Could not reach the server. Check your connection and try again.",
+  };
 }

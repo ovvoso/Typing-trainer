@@ -4,6 +4,7 @@ import { hrefFor, navigate } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { isChunkLoadError } from "./errors";
+import { useT } from "../../shared/i18n";
 
 /*
  * La mascotte est chargée à la demande (elle n'alourdit pas le premier
@@ -23,6 +24,7 @@ export function CrashScreen({
   error: Error;
   onReset: () => void;
 }) {
+  const t = useT();
   const offline = isChunkLoadError(error);
   return (
     <main className="flex min-h-full flex-col items-center justify-center gap-6 px-4 py-10 text-center">
@@ -35,13 +37,25 @@ export function CrashScreen({
       </div>
       <h1 className="text-3xl font-black text-text sm:text-4xl">
         {offline
-          ? "Clac n'arrive pas à charger la suite"
-          : "Oups, Clac s'est emmêlé les touches"}
+          ? t({
+              fr: "Clac n'arrive pas à charger la suite",
+              en: "Clac cannot load what comes next",
+            })
+          : t({
+              fr: "Oups, Clac s'est emmêlé les touches",
+              en: "Oops, Clac got his keys tangled",
+            })}
       </h1>
       <p className="max-w-md text-lg text-subtle">
         {offline
-          ? "Vérifie ta connexion, puis recharge la page : une nouvelle version de frappe est peut-être en ligne."
-          : "Une erreur inattendue a interrompu l'app. Tes progrès sont bien enregistrés : recharge la page pour reprendre."}
+          ? t({
+              fr: "Vérifie ta connexion, puis recharge la page : une nouvelle version de frappe est peut-être en ligne.",
+              en: "Check your connection, then reload the page: a new version of frappe may be online.",
+            })
+          : t({
+              fr: "Une erreur inattendue a interrompu l'app. Tes progrès sont bien enregistrés : recharge la page pour reprendre.",
+              en: "An unexpected error stopped the app. Your progress is saved: reload the page to continue.",
+            })}
       </p>
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button
@@ -51,7 +65,7 @@ export function CrashScreen({
             window.location.reload();
           }}
         >
-          Recharger la page
+          {t({ fr: "Recharger la page", en: "Reload the page" })}
         </Button>
         <Button
           size="lg"
@@ -62,12 +76,12 @@ export function CrashScreen({
             onReset();
           }}
         >
-          Retour aux leçons
+          {t({ fr: "Retour aux leçons", en: "Back to lessons" })}
         </Button>
       </div>
       <details className="max-w-md text-sm text-subtle">
         <summary className="cursor-pointer font-bold">
-          Détails techniques
+          {t({ fr: "Détails techniques", en: "Technical details" })}
         </summary>
         <p className="mt-2 font-mono break-words">{error.message}</p>
       </details>

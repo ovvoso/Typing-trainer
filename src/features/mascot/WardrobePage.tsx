@@ -15,6 +15,7 @@ import {
   type OutfitItem,
   type Slot,
 } from "./outfit";
+import { useT } from "../../shared/i18n";
 
 interface Props {
   xp: number;
@@ -29,6 +30,7 @@ const GOLD = "bg-[#ffc21a] text-[#5c3d00]";
  * gardés.
  */
 export function WardrobePage({ xp, pro }: Props) {
+  const t = useT();
   const level = levelFor(xp).level;
   const worn = useOutfit();
   // Essayage d'un accessoire pas encore disponible.
@@ -49,8 +51,11 @@ export function WardrobePage({ xp, pro }: Props) {
   return (
     <section className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <PageHeader
-        title="La garde-robe de Clac"
-        description="Habille Clac à ton goût : il porte sa tenue dans toute l'app."
+        title={t({ fr: "La garde-robe de Clac", en: "Clac's wardrobe" })}
+        description={t({
+          fr: "Habille Clac à ton goût : il porte sa tenue dans toute l'app.",
+          en: "Dress Clac your way: he wears his outfit everywhere in the app.",
+        })}
       />
 
       <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-border bg-surface p-6 sm:flex-row sm:gap-8">
@@ -68,12 +73,21 @@ export function WardrobePage({ xp, pro }: Props) {
           {trying ? (
             <>
               <p className="text-lg font-black text-text">
-                {trying.name} : essayage
+                {t({
+                  fr: `${trying.name.fr} : essayage`,
+                  en: `${trying.name.en}: trying on`,
+                })}
               </p>
               <p className="font-semibold text-subtle">
                 {trying.unlock === "pro"
-                  ? "Avec frappe Pro, Clac garde cet accessoire."
-                  : `Disponible au niveau ${String(trying.unlock.level)}. Tu es niveau ${String(level)} : continue tes leçons !`}
+                  ? t({
+                      fr: "Avec frappe Pro, Clac garde cet accessoire.",
+                      en: "With frappe Pro, Clac keeps this accessory.",
+                    })
+                  : t({
+                      fr: `Disponible au niveau ${String(trying.unlock.level)}. Tu es niveau ${String(level)} : continue tes leçons !`,
+                      en: `Available at level ${String(trying.unlock.level)}. You are level ${String(level)}: keep up your lessons!`,
+                    })}
               </p>
               {trying.unlock === "pro" && (
                 <a
@@ -81,7 +95,7 @@ export function WardrobePage({ xp, pro }: Props) {
                   className={`press flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 font-extrabold tracking-wide uppercase [--press:#b98500] ${GOLD}`}
                 >
                   <Crown size={20} aria-hidden="true" fill="currentColor" />
-                  Découvrir frappe Pro
+                  {t({ fr: "Découvrir frappe Pro", en: "Discover frappe Pro" })}
                 </a>
               )}
             </>
@@ -89,12 +103,17 @@ export function WardrobePage({ xp, pro }: Props) {
             <>
               <p className="text-lg font-black text-text">
                 {dressed
-                  ? "Trop classe, merci !"
-                  : "Choisis-moi un accessoire !"}
+                  ? t({ fr: "Trop classe, merci !", en: "So stylish, thanks!" })
+                  : t({
+                      fr: "Choisis-moi un accessoire !",
+                      en: "Pick an accessory for me!",
+                    })}
               </p>
               <p className="font-semibold text-subtle">
-                Niveau {level} : de nouveaux accessoires se débloquent en
-                progressant.
+                {t({
+                  fr: `Niveau ${String(level)} : de nouveaux accessoires se débloquent en progressant.`,
+                  en: `Level ${String(level)}: new accessories unlock as you progress.`,
+                })}
               </p>
               {dressed && (
                 <button
@@ -104,7 +123,7 @@ export function WardrobePage({ xp, pro }: Props) {
                   }}
                   className="text-sm font-bold text-info-ink underline-offset-4 hover:underline"
                 >
-                  Tout enlever
+                  {t({ fr: "Tout enlever", en: "Remove all" })}
                 </button>
               )}
             </>
@@ -119,12 +138,12 @@ export function WardrobePage({ xp, pro }: Props) {
           className="flex flex-col gap-3"
         >
           <h2 id={`slot-${slot}`} className="text-xl font-black text-text">
-            {label}
+            {t(label)}
           </h2>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <li>
               <Tile
-                label="Rien"
+                label={t({ fr: "Rien", en: "Nothing" })}
                 selected={worn[slot] === null && trying?.slot !== slot}
                 onClick={() => {
                   choose(slot, null);
@@ -138,14 +157,17 @@ export function WardrobePage({ xp, pro }: Props) {
               return (
                 <li key={item.id}>
                   <Tile
-                    label={item.name}
+                    label={t(item.name)}
                     selected={worn[slot] === item.id || trying?.id === item.id}
                     lock={
                       open
                         ? null
                         : item.unlock === "pro"
                           ? "pro"
-                          : `Niveau ${String(item.unlock.level)}`
+                          : t({
+                              fr: `Niveau ${String(item.unlock.level)}`,
+                              en: `Level ${String(item.unlock.level)}`,
+                            })
                     }
                     onClick={() => {
                       choose(slot, item);

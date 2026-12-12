@@ -9,8 +9,7 @@ import {
   type Certificate,
 } from "./certificate";
 import "./certificate.css";
-
-const DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
+import { INTL_LOCALES, useLocale, useT } from "../../shared/i18n";
 
 /** Rosette du sceau : 48 pointes autour du centre (120, 116). */
 const ROSETTE = Array.from({ length: 48 }, (_, i) => {
@@ -66,14 +65,19 @@ export function CertificateCard({
   preview?: boolean;
 }) {
   const id = useId();
+  const t = useT();
+  const locale = useLocale();
   const level = levelOf(certificate.wpm);
-  const name = certificate.name || "Anonyme";
+  const name = certificate.name || t({ fr: "Anonyme", en: "Anonymous" });
   const layout = LAYOUTS[certificate.layout ?? "azerty"].name;
 
   return (
     <article
       id={preview ? undefined : "certificate"}
-      aria-label="Certificat de vitesse de frappe"
+      aria-label={t({
+        fr: "Certificat de vitesse de frappe",
+        en: "Typing speed certificate",
+      })}
       className="cert max-w-3xl"
     >
       <div className="cert-sheet">
@@ -116,8 +120,12 @@ export function CertificateCard({
           <div className="cert-frame" />
           {preview && (
             <p className="cert-preview">
-              <span aria-hidden="true">Aperçu</span>
-              <span className="sr-only">Aperçu, non débloqué</span>
+              <span aria-hidden="true">
+                {t({ fr: "Aperçu", en: "Preview" })}
+              </span>
+              <span className="sr-only">
+                {t({ fr: "Aperçu, non débloqué", en: "Preview, not unlocked" })}
+              </span>
             </p>
           )}
           <Corner at="tl" />
@@ -132,8 +140,15 @@ export function CertificateCard({
               </span>
               frappe
             </p>
-            <p className="cert-kicker">Certificat officiel</p>
-            <h1 className="cert-title">Certificat de vitesse de frappe</h1>
+            <p className="cert-kicker">
+              {t({ fr: "Certificat officiel", en: "Official certificate" })}
+            </p>
+            <h1 className="cert-title">
+              {t({
+                fr: "Certificat de vitesse de frappe",
+                en: "Typing Speed Certificate",
+              })}
+            </h1>
             <div className="cert-rule" aria-hidden="true">
               <i />
               <svg viewBox="0 0 18 18">
@@ -144,34 +159,53 @@ export function CertificateCard({
               </svg>
               <i />
             </div>
-            <p className="cert-to">est décerné à</p>
+            <p className="cert-to">
+              {t({ fr: "est décerné à", en: "is awarded to" })}
+            </p>
             <p className="cert-name" style={{ fontSize: nameSize(name) }}>
               {name}
             </p>
             <p className="cert-desc">
-              pour avoir tapé pendant{" "}
-              <strong>{durationLabel(TEST_SECONDS)}</strong> un texte français,
-              accents et ponctuation compris, au clavier{" "}
-              <strong>{layout}</strong>, avec les résultats suivants :
+              {t({ fr: "pour avoir tapé pendant", en: "for typing for" })}{" "}
+              <strong>{t(durationLabel(TEST_SECONDS))}</strong>{" "}
+              {t({
+                fr: "un texte français, accents et ponctuation compris, au clavier",
+                en: "a French text, accents and punctuation included, on the keyboard layout",
+              })}{" "}
+              <strong>{layout}</strong>
+              {t({
+                fr: ", avec les résultats suivants :",
+                en: ", with the following results:",
+              })}
             </p>
 
             <dl className="cert-stats">
-              <Stat label="mots par minute" value={String(certificate.wpm)} />
               <Stat
-                label="précision"
+                label={t({ fr: "mots par minute", en: "words per minute" })}
+                value={String(certificate.wpm)}
+              />
+              <Stat
+                label={t({ fr: "précision", en: "accuracy" })}
                 value={String(certificate.accuracy)}
                 unit="%"
               />
-              <Stat label="niveau atteint" value={level.name} />
+              <Stat
+                label={t({ fr: "niveau atteint", en: "level reached" })}
+                value={t(level.name)}
+              />
             </dl>
 
             <div className="cert-foot">
               <div className="cert-sig">
                 <p className="cert-sig-value">
-                  {DATE.format(certificate.date)}
+                  {new Intl.DateTimeFormat(INTL_LOCALES[locale], {
+                    dateStyle: "long",
+                  }).format(certificate.date)}
                 </p>
                 <div className="cert-line" />
-                <p className="cert-caption">Délivré le</p>
+                <p className="cert-caption">
+                  {t({ fr: "Délivré le", en: "Issued on" })}
+                </p>
                 <p className="cert-sub">
                   Code <span className="cert-code">{certificate.code}</span>
                 </p>
@@ -215,7 +249,7 @@ export function CertificateCard({
                 <div className="cert-clac">
                   <Mascot mood="wave" />
                 </div>
-                <p className="cert-level">{level.name}</p>
+                <p className="cert-level">{t(level.name)}</p>
               </div>
 
               <div className="cert-sig">
@@ -224,7 +258,9 @@ export function CertificateCard({
                 </p>
                 <div className="cert-line" />
                 <p className="cert-caption">Clac</p>
-                <p className="cert-sub">Coach en chef, frappe</p>
+                <p className="cert-sub">
+                  {t({ fr: "Coach en chef, frappe", en: "Head coach, frappe" })}
+                </p>
               </div>
             </div>
           </div>

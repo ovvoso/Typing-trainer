@@ -5,6 +5,7 @@ import {
   showReminder,
   syncInBackground,
 } from "./notifications";
+import type { Locale } from "../../shared/i18n";
 import type { ReminderSettings } from "./reminderSettings";
 import { dueReminder, snapshotOf } from "./reminders";
 import { markShown, readSnapshot, writeSnapshot } from "./snapshotStore";
@@ -17,8 +18,9 @@ import { markShown, readSnapshot, writeSnapshot } from "./snapshotStore";
 export function saveSnapshot(
   settings: ReminderSettings,
   daily: DailyState,
+  locale: Locale,
 ): Promise<void> {
-  return writeSnapshot(snapshotOf(settings, daily, Date.now()));
+  return writeSnapshot(snapshotOf(settings, daily, Date.now(), locale));
 }
 
 export { syncInBackground };

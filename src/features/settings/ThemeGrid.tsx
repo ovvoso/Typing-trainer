@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { themes, type Theme } from "./themes";
+import { useT } from "../../shared/i18n";
 
 interface Props {
   current: Theme;
@@ -8,10 +9,11 @@ interface Props {
 
 /** Aperçu de chaque thème : fond, carte et couleur d'accent. */
 export function ThemeGrid({ current, onSelect }: Props) {
+  const tr = useT();
   return (
     <div
       role="radiogroup"
-      aria-label="Thème"
+      aria-label={tr({ fr: "Thème", en: "Theme" })}
       className="grid grid-cols-3 gap-3 sm:grid-cols-5"
     >
       {themes.map((t) => {

@@ -46,4 +46,10 @@ describe("image et partage du certificat", () => {
       "J'ai obtenu mon certificat de vitesse de frappe : 62 mots par minute, 97 % de précision (niveau Avancé). Et toi, tu tapes à combien ? https://frappe/decouvrir/",
     );
   });
+
+  it("écrit le message en anglais", () => {
+    expect(shareMessage(CERTIFICATE, "https://frappe/", "en")).toBe(
+      "I earned my typing speed certificate: 62 words per minute, 97% accuracy (Advanced level). How fast do you type? https://frappe/",
+    );
+  });
 });
