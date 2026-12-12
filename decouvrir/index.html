@@ -8,7 +8,7 @@
     </title>
     <meta
       name="description"
-      content="Apprends à taper vite et sans regarder le clavier avec frappe : 114 leçons gratuites en AZERTY, BÉPO ou QWERTY, objectif du jour, révision des touches faibles, ligues et test de vitesse certifié."
+      content="Apprends à taper vite et sans regarder le clavier avec frappe : plus de 130 leçons gratuites en AZERTY, BÉPO ou QWERTY, des mains qui guident tes doigts, un coach, des ligues, un test certifié et un suivi de classe pour les formateurs."
     />
     <link rel="canonical" href="%SITE_URL%/decouvrir/" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -25,7 +25,7 @@
     />
     <meta
       property="og:description"
-      content="114 leçons gratuites et ludiques en AZERTY, BÉPO ou QWERTY. Avec Clac, ta mascotte, 5 minutes par jour suffisent."
+      content="Plus de 130 leçons gratuites et ludiques en AZERTY, BÉPO ou QWERTY. Avec Clac, ta mascotte, 5 minutes par jour suffisent."
     />
     <meta property="og:image" content="%SITE_URL%/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -39,47 +39,81 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
+        "@graph": [
           {
-            "@type": "Question",
-            "name": "frappe est-il vraiment gratuit ?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Oui. Les leçons, l'entraînement, la révision, les ligues et le test de vitesse sont gratuits, sans publicité."
+            "@type": "WebApplication",
+            "name": "frappe",
+            "url": "%SITE_URL%/",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web",
+            "inLanguage": ["fr", "en"],
+            "description": "Cours de dactylographie gratuit et ludique : apprendre à taper au clavier vite et sans regarder.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "XOF"
             }
           },
           {
-            "@type": "Question",
-            "name": "Faut-il créer un compte ?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Non, tu peux commencer tout de suite : tes progrès sont gardés sur ton appareil. Un compte gratuit permet de les retrouver sur tous tes appareils et de participer aux ligues."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Combien de temps faut-il pour apprendre ?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Ça dépend de chacun. Le secret, c'est la régularité : quelques minutes chaque jour valent mieux qu'une longue séance par semaine. L'objectif du jour et la série sont là pour ça."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Quel clavier faut-il ?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Un clavier physique : celui d'un ordinateur, ou un clavier relié à une tablette. frappe propose les dispositions AZERTY, BÉPO et QWERTY international."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "frappe fonctionne-t-il sans Internet ?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Oui. Une fois ouverte, l'app fonctionne hors ligne. Tes progrès se synchronisent dès que la connexion revient, si tu as un compte."
-            }
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "frappe est-il vraiment gratuit ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Oui. Les leçons, l'entraînement, le test certifié, les ligues, les badges et les statistiques sont gratuits, sans publicité. frappe Pro est une option pour aller plus loin : certificats à télécharger, coach détaillé, révision ciblée."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Faut-il créer un compte ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Non, tu peux commencer tout de suite : tes progrès sont gardés sur ton appareil. Un compte gratuit permet de les retrouver sur tous tes appareils et de participer aux ligues."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Combien de temps faut-il pour apprendre ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ça dépend de chacun. Le secret, c'est la régularité : quelques minutes chaque jour valent mieux qu'une longue séance par semaine. L'objectif du jour et la série sont là pour ça."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Quel clavier faut-il ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Un clavier physique : celui d'un ordinateur, ou un clavier relié à une tablette. frappe propose les dispositions AZERTY, BÉPO et QWERTY international."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Je suis formateur : comment suivre mes élèves ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Crée une classe depuis l'app (menu Plus, puis Classes) et partage son code ou son lien, par exemple sur WhatsApp. Chaque élève crée un compte gratuit et rejoint la classe : tu vois sa vitesse, sa précision, ses leçons et ses touches difficiles, et tu peux donner des devoirs. Les classes sont gratuites pendant la bêta."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "frappe fonctionne-t-il sans Internet ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Oui. Une fois ouverte, l'app fonctionne hors ligne. Tes progrès se synchronisent dès que la connexion revient, si tu as un compte."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "frappe existe-t-il en anglais ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Oui. L'app est en français et en anglais : choisis ta langue au premier lancement ou dans les réglages."
+                }
+              }
+            ]
           }
         ]
       }
@@ -88,116 +122,794 @@
   <body class="bg-bg font-sans text-text antialiased">
     <a
       href="#contenu"
-      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:rounded-xl focus:bg-surface focus:p-3"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-xl focus:bg-surface focus:p-3"
       >Aller au contenu</a
     >
     <header
-      class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6"
+      class="sticky top-0 z-40 border-b-2 border-border/70 bg-bg/90 backdrop-blur"
     >
-      <a
-        href="/decouvrir/"
-        class="flex items-center gap-3 text-2xl font-black"
-        aria-label="frappe, présentation"
+      <div
+        class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6"
       >
-        <span
-          class="flex size-11 items-center justify-center rounded-2xl bg-accent text-on-accent shadow-[0_4px_0_color-mix(in_oklab,var(--color-accent),black_30%)]"
-          ><svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="26"
-            height="26"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M10 8h.01"></path>
-            <path d="M12 12h.01"></path>
-            <path d="M14 8h.01"></path>
-            <path d="M16 12h.01"></path>
-            <path d="M18 8h.01"></path>
-            <path d="M6 8h.01"></path>
-            <path d="M7 16h10"></path>
-            <path d="M8 12h.01"></path>
-            <rect width="20" height="16" x="2" y="4" rx="2"></rect></svg
-        ></span>
-        frappe
-      </a>
-      <a
-        href="/"
-        class="press inline-flex min-h-11 items-center justify-center rounded-2xl border-2 border-border bg-surface px-4 text-sm font-extrabold tracking-wide uppercase hover:bg-border/40"
-        >Ouvrir l'app</a
-      >
+        <a
+          href="/decouvrir/"
+          class="flex items-center gap-3 text-2xl font-black"
+          aria-label="frappe, présentation"
+          ><span
+            class="flex size-11 items-center justify-center rounded-2xl bg-accent text-on-accent shadow-[0_4px_0_color-mix(in_oklab,var(--color-accent),black_30%)]"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M10 8h.01"></path>
+              <path d="M12 12h.01"></path>
+              <path d="M14 8h.01"></path>
+              <path d="M16 12h.01"></path>
+              <path d="M18 8h.01"></path>
+              <path d="M6 8h.01"></path>
+              <path d="M7 16h10"></path>
+              <path d="M8 12h.01"></path>
+              <rect width="20" height="16" x="2" y="4" rx="2"></rect></svg
+          ></span>
+          frappe</a
+        >
+        <nav aria-label="Sur cette page" class="hidden md:block">
+          <ul class="flex items-center gap-1">
+            <li>
+              <a
+                href="#fonctions"
+                class="rounded-xl px-3 py-2 font-bold text-subtle hover:bg-surface hover:text-text"
+                >Fonctions</a
+              >
+            </li>
+            <li>
+              <a
+                href="#ecoles"
+                class="rounded-xl px-3 py-2 font-bold text-subtle hover:bg-surface hover:text-text"
+                >Écoles</a
+              >
+            </li>
+            <li>
+              <a
+                href="#tarifs"
+                class="rounded-xl px-3 py-2 font-bold text-subtle hover:bg-surface hover:text-text"
+                >Tarifs</a
+              >
+            </li>
+            <li>
+              <a
+                href="#faq"
+                class="rounded-xl px-3 py-2 font-bold text-subtle hover:bg-surface hover:text-text"
+                >Questions</a
+              >
+            </li>
+          </ul>
+        </nav>
+        <a
+          href="/"
+          class="press inline-flex min-h-11 items-center justify-center rounded-2xl border-2 border-border bg-surface px-4 text-sm font-extrabold tracking-wide uppercase hover:bg-border/40"
+          >Ouvrir l'app</a
+        >
+      </div>
     </header>
 
     <main id="contenu">
-      <section
-        class="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-8 pb-16 sm:px-6 md:grid-cols-[1.2fr_1fr] md:pt-16"
-      >
-        <div class="flex flex-col items-start gap-6">
-          <p
-            class="rounded-full bg-success/15 px-4 py-1.5 text-sm font-extrabold text-[color-mix(in_oklab,var(--color-success),black_45%)]"
-          >
-            Gratuit, sans publicité
-          </p>
-          <h1 class="text-4xl leading-tight font-black sm:text-6xl">
-            Apprends à taper au clavier, vite et sans regarder.
-          </h1>
-          <p class="max-w-xl text-lg text-subtle sm:text-xl">
-            Des leçons courtes et ludiques, de la première touche aux textes
-            complets. Cinq minutes par jour suffisent, et Clac t'encourage à
-            chaque étape.
-          </p>
-          <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <a
-              href="/"
-              class="press inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-base font-extrabold tracking-wide text-on-accent uppercase [--press:color-mix(in_oklab,var(--color-accent),black_30%)] hover:brightness-105"
-              >Commencer gratuitement
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+      <section class="relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[38rem] bg-[radial-gradient(60%_60%_at_80%_20%,color-mix(in_oklab,var(--color-accent),transparent_70%),transparent),radial-gradient(50%_50%_at_10%_60%,color-mix(in_oklab,var(--color-info),transparent_82%),transparent)]"
+        ></div>
+        <div
+          class="mx-auto grid max-w-7xl items-center gap-12 px-4 pt-10 pb-16 sm:px-6 md:pt-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
+        >
+          <div class="flex flex-col items-start gap-6">
+            <p
+              class="rounded-full bg-success/15 px-4 py-1.5 text-sm font-extrabold text-[color-mix(in_oklab,var(--color-success),black_45%)]"
+            >
+              Gratuit, sans publicité
+            </p>
+            <h1
+              class="text-4xl leading-tight font-black sm:text-5xl xl:text-[3.5rem]"
+            >
+              Apprends à taper au clavier, vite et sans regarder.
+            </h1>
+            <p class="max-w-xl text-lg text-subtle sm:text-xl">
+              Des leçons courtes et ludiques, de la première touche aux textes
+              complets. Cinq minutes par jour suffisent, et Clac t'encourage à
+              chaque étape.
+            </p>
+            <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <a
+                href="/"
+                class="press inline-flex whitespace-nowrap min-h-13 items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-base font-extrabold tracking-wide text-on-accent uppercase [--press:color-mix(in_oklab,var(--color-accent),black_30%)] hover:brightness-105"
+                >Commencer gratuitement
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path></svg
+              ></a>
+              <a
+                href="#comment"
+                class="press inline-flex whitespace-nowrap min-h-13 items-center justify-center rounded-2xl border-2 border-border bg-surface px-6 text-base font-extrabold tracking-wide uppercase hover:bg-border/40"
+                >Comment ça marche</a
+              >
+            </div>
+            <dl
+              class="grid w-full max-w-lg grid-cols-4 gap-4 border-t-2 border-border pt-6"
+            >
+              <div class="flex flex-col">
+                <dt class="order-last text-sm font-bold text-subtle">leçons</dt>
+                <dd class="text-2xl font-black sm:text-3xl">130+</dd>
+              </div>
+              <div class="flex flex-col">
+                <dt class="order-last text-sm font-bold text-subtle">
+                  chapitres
+                </dt>
+                <dd class="text-2xl font-black sm:text-3xl">18</dd>
+              </div>
+              <div class="flex flex-col">
+                <dt class="order-last text-sm font-bold text-subtle">
+                  claviers
+                </dt>
+                <dd class="text-2xl font-black sm:text-3xl">3</dd>
+              </div>
+              <div class="flex flex-col">
+                <dt class="order-last text-sm font-bold text-subtle">
+                  publicité
+                </dt>
+                <dd class="text-2xl font-black sm:text-3xl">0</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="relative pb-10 sm:pr-10">
+            <figure
+              class="rounded-[2.25rem] bg-text p-2 shadow-[0_24px_60px_-20px_rgb(38_49_58_/_0.5)] mx-auto w-full max-w-[15rem] sm:hidden"
+            >
+              <img
+                src="/decouvrir/map-mobile.webp"
+                width="540"
+                height="1100"
+                alt="La carte des leçons de frappe sur téléphone : le chapitre « La rangée du haut » terminé avec ses étoiles, et « La rangée du bas » qui commence."
+                class="block h-auto w-full rounded-[1.75rem]"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <figure
+              class="overflow-hidden rounded-2xl border-2 border-border bg-bg shadow-[0_24px_60px_-20px_rgb(38_49_58_/_0.35)] hidden sm:block"
+            >
+              <div
+                class="flex items-center gap-1.5 border-b-2 border-border bg-surface px-4 py-2.5"
                 aria-hidden="true"
               >
-                <path d="M5 12h14"></path>
-                <path d="m12 5 7 7-7 7"></path></svg
-            ></a>
-            <a
-              href="#comment"
-              class="press inline-flex min-h-13 items-center justify-center rounded-2xl border-2 border-border bg-surface px-6 text-base font-extrabold tracking-wide uppercase hover:bg-border/40"
-              >Comment ça marche</a
+                <span class="size-3 rounded-full bg-red"></span
+                ><span class="size-3 rounded-full bg-yellow"></span
+                ><span class="size-3 rounded-full bg-success"></span>
+              </div>
+              <img
+                src="/decouvrir/map.webp"
+                width="1440"
+                height="810"
+                alt="La carte des leçons de frappe : les chapitres « La rangée du haut » terminé avec ses étoiles et « La rangée du bas » qui commence, avec l'objectif du jour et les quêtes."
+                class="block h-auto w-full"
+                fetchpriority="high"
+              />
+            </figure>
+            <figure
+              class="rounded-[2.25rem] bg-text p-2 shadow-[0_24px_60px_-20px_rgb(38_49_58_/_0.5)] absolute right-0 -bottom-2 hidden w-[28%] max-w-[11rem] sm:block"
             >
+              <img
+                src="/decouvrir/map-mobile.webp"
+                width="540"
+                height="1100"
+                alt=""
+                class="block h-auto w-full rounded-[1.75rem]"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <img
+              src="/clac.svg"
+              width="240"
+              height="272"
+              alt="Clac, la mascotte de frappe, qui fait coucou."
+              class="absolute -bottom-6 -left-3 w-20 drop-shadow-xl sm:-left-8 sm:w-28"
+            />
           </div>
-          <p class="text-sm text-subtle">
-            Sur ordinateur, ou sur tablette avec un clavier. Aucune
-            installation, aucun compte obligatoire.
-          </p>
-        </div>
-        <div
-          class="relative mx-auto flex aspect-square w-full max-w-sm items-center justify-center rounded-full bg-accent/20"
-        >
-          <img
-            src="/clac.svg"
-            width="240"
-            height="272"
-            alt="Clac, la mascotte de frappe, qui fait coucou."
-            class="w-3/4"
-            fetchpriority="high"
-          />
         </div>
       </section>
 
-      <section aria-labelledby="fonctions" class="bg-surface py-16">
+      <section
+        id="comment"
+        aria-labelledby="comment-titre"
+        class="scroll-mt-20 bg-surface py-16"
+      >
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
-          <h2 id="fonctions" class="text-3xl font-black sm:text-4xl">
+          <h2 id="comment-titre" class="text-3xl font-black sm:text-4xl">
+            Comment ça marche
+          </h2>
+          <ol class="mt-10 grid gap-6 md:grid-cols-3">
+            <li
+              class="flex flex-col gap-3 rounded-3xl border-2 border-border bg-bg p-6"
+            >
+              <span
+                class="flex size-10 items-center justify-center rounded-full bg-accent text-lg font-black text-on-accent"
+                aria-hidden="true"
+                >1</span
+              >
+              <h3 class="text-xl font-black">Choisis ta leçon</h3>
+              <p class="text-subtle">
+                Le chemin te montre toujours la prochaine étape. Chaque leçon
+                présente une ou deux nouvelles touches et le bon doigt.
+              </p>
+            </li>
+            <li
+              class="flex flex-col gap-3 rounded-3xl border-2 border-border bg-bg p-6"
+            >
+              <span
+                class="flex size-10 items-center justify-center rounded-full bg-accent text-lg font-black text-on-accent"
+                aria-hidden="true"
+                >2</span
+              >
+              <h3 class="text-xl font-black">Tape, sans regarder</h3>
+              <p class="text-subtle">
+                Le texte se colore au fil de ta frappe. Le clavier virtuel te
+                guide si tu hésites.
+              </p>
+            </li>
+            <li
+              class="flex flex-col gap-3 rounded-3xl border-2 border-border bg-bg p-6"
+            >
+              <span
+                class="flex size-10 items-center justify-center rounded-full bg-accent text-lg font-black text-on-accent"
+                aria-hidden="true"
+                >3</span
+              >
+              <h3 class="text-xl font-black">Gagne des étoiles</h3>
+              <p class="text-subtle">
+                Vitesse et précision donnent jusqu'à trois étoiles. La leçon
+                suivante se débloque, et ta série continue.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="visite"
+        class="mx-auto max-w-6xl px-4 py-20 sm:px-6"
+      >
+        <h2 id="visite" class="text-3xl font-black sm:text-4xl">
+          Fais le tour de l'app
+        </h2>
+        <p class="mt-3 max-w-2xl text-lg text-subtle">
+          Ce sont de vraies captures de frappe, sur ordinateur et sur téléphone.
+        </p>
+        <div class="mt-14 flex flex-col gap-24">
+          <article
+            aria-labelledby="mains"
+            class="grid items-center gap-10 md:grid-cols-2 md:gap-16"
+          >
+            <div class="flex flex-col gap-4">
+              <p
+                class="text-sm font-extrabold tracking-wide uppercase text-[color-mix(in_oklab,var(--color-purple),black_45%)]"
+              >
+                Placer ses mains
+              </p>
+              <h3 id="mains" class="text-2xl font-black sm:text-3xl">
+                Des mains qui te montrent le bon doigt
+              </h3>
+              <p class="text-lg text-subtle">
+                Avant la première touche, Clac t'apprend à t'installer et à
+                poser tes doigts. Choisis des mains à ton image : homme ou
+                femme, trois teintes de peau.
+              </p>
+              <ul class="flex flex-col gap-3 text-base">
+                <li class="flex gap-3">
+                  <span
+                    class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                    ><svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path></svg></span
+                  ><span>Une bonne posture, expliquée simplement</span>
+                </li>
+                <li class="flex gap-3">
+                  <span
+                    class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                    ><svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path></svg></span
+                  ><span>Une couleur par doigt, sur tout le clavier</span>
+                </li>
+                <li class="flex gap-3">
+                  <span
+                    class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                    ><svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path></svg></span
+                  ><span>Les repères des index, pour taper sans regarder</span>
+                </li>
+              </ul>
+            </div>
+            <div class="flex justify-center">
+              <figure
+                class="rounded-[2.25rem] bg-text p-2 shadow-[0_24px_60px_-20px_rgb(38_49_58_/_0.5)] w-full max-w-[16rem]"
+              >
+                <img
+                  src="/decouvrir/hands-mobile.webp"
+                  width="540"
+                  height="1100"
+                  alt="L'écran « Des mains à ton image » : deux mains posées sur le clavier, les bouts des doigts colorés, et le choix homme ou femme."
+                  class="block h-auto w-full rounded-[1.75rem]"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            </div>
+          </article>
+          <article
+            aria-labelledby="lecons"
+            class="grid items-center gap-10 md:grid-cols-2 md:gap-16"
+          >
+            <div class="flex flex-col gap-4 md:order-last">
+              <p
+                class="text-sm font-extrabold tracking-wide uppercase text-[color-mix(in_oklab,var(--color-info),black_45%)]"
+              >
+                Les leçons
+              </p>
+              <h3 id="lecons" class="text-2xl font-black sm:text-3xl">
+                Une touche à la fois, puis tout ensemble
+              </h3>
+              <p class="text-lg text-subtle">
+                Chaque leçon présente une ou deux nouvelles touches, seules
+                d'abord, puis mêlées à celles que tu connais. Ta mascotte réagit
+                en direct : une série sans faute, un mot difficile, une belle
+                fin.
+              </p>
+              <ul class="flex flex-col gap-3 text-base">
+                <li class="flex gap-3">
+                  <span
+                    class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                    ><svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path></svg></span
+                  ><span
+                    >Le clavier virtuel montre la prochaine touche et le
+                    doigt</span
+                  >
+                </li>
+                <li class="flex gap-3">
+                  <span
+                    class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                    ><svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path></svg></span
+                  ><span
+                    >Accents et majuscules arrivent chacun dans leur
+                    chapitre</span
+                  >
+                </li>
+                <li class="flex gap-3">
+                  <span
+                    class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                    ><svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path></svg></span
+                  ><span
+                    >Jusqu'à trois étoiles selon ta vitesse et ta
+                    précision</span
+                  >
+                </li>
+              </ul>
+            </div>
+            <div class="flex justify-center">
+              <figure
+                class="overflow-hidden rounded-2xl border-2 border-border bg-bg shadow-[0_24px_60px_-20px_rgb(38_49_58_/_0.35)]"
+              >
+                <div
+                  class="flex items-center gap-1.5 border-b-2 border-border bg-surface px-4 py-2.5"
+                  aria-hidden="true"
+                >
+                  <span class="size-3 rounded-full bg-red"></span
+                  ><span class="size-3 rounded-full bg-yellow"></span
+                  ><span class="size-3 rounded-full bg-success"></span>
+                </div>
+                <img
+                  src="/decouvrir/lesson.webp"
+                  width="1440"
+                  height="1013"
+                  alt="Une leçon en cours : le texte à taper, la vitesse en mots par minute, la mascotte qui félicite « 10 sans faute » et le clavier qui montre la touche suivante."
+                  class="block h-auto w-full"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            </div>
+          </article>
+          <article
+            aria-labelledby="coach"
+            class="grid items-center gap-10 md:grid-cols-2 md:gap-16"
+          >
+            <div class="flex flex-col gap-4">
+              <p
+                class="text-sm font-extrabold tracking-wide uppercase text-[color-mix(in_oklab,var(--color-success),black_45%)]"
+              >
+                Le coach
+              </p>
+              <h3 id="coach" class="text-2xl font-black sm:text-3xl">
+                Un coach qui comprend tes erreurs
+              </h3>
+              <p class="text-lg text-subtle">
+                Clac observe ta frappe : les touches que tu confonds, ton
+                rythme, ta précision en fin de partie. Il en tire un bilan clair
+                et des conseils concrets, directement dans ton navigateur.
+              </p>
+              <ul class="flex flex-col gap-3 text-base">
+                <li class="flex gap-3">
+                  <span
+                    class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                    ><svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path></svg></span
+                  ><span>Une astuce après chaque partie, gratuite</span>
+                </li>
+                <li class="flex gap-3">
+                  <span
+                    class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                    ><svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path></svg></span
+                  ><span>Ta forme du jour et tes points forts</span>
+                </li>
+                <li class="flex gap-3">
+                  <span
+                    class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                    ><svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path></svg></span
+                  ><span
+                    >Avec Pro : bilan détaillé et séance du jour sur
+                    mesure</span
+                  >
+                </li>
+              </ul>
+            </div>
+            <div class="flex justify-center">
+              <figure
+                class="overflow-hidden rounded-2xl border-2 border-border bg-bg shadow-[0_24px_60px_-20px_rgb(38_49_58_/_0.35)]"
+              >
+                <div
+                  class="flex items-center gap-1.5 border-b-2 border-border bg-surface px-4 py-2.5"
+                  aria-hidden="true"
+                >
+                  <span class="size-3 rounded-full bg-red"></span
+                  ><span class="size-3 rounded-full bg-yellow"></span
+                  ><span class="size-3 rounded-full bg-success"></span>
+                </div>
+                <img
+                  src="/decouvrir/coach.webp"
+                  width="1440"
+                  height="1013"
+                  alt="La page du coach : une note de forme sur 100, la séance du jour et un bilan express (endurance à travailler, progression en point fort)."
+                  class="block h-auto w-full"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            </div>
+          </article>
+          <article
+            aria-labelledby="progres"
+            class="grid items-center gap-10 md:grid-cols-2 md:gap-16"
+          >
+            <div class="flex flex-col gap-4 md:order-last">
+              <p
+                class="text-sm font-extrabold tracking-wide uppercase text-[color-mix(in_oklab,var(--color-streak),black_45%)]"
+              >
+                Tes progrès
+              </p>
+              <h3 id="progres" class="text-2xl font-black sm:text-3xl">
+                Des progrès que tu vois
+              </h3>
+              <p class="text-lg text-subtle">
+                Vitesse record, précision, leçons validées, jours de série :
+                tout est réuni sur une page. La révision intelligente cible les
+                touches que tu rates le plus.
+              </p>
+              <ul class="flex flex-col gap-3 text-base">
+                <li class="flex gap-3">
+                  <span
+                    class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                    ><svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path></svg></span
+                  ><span>Ta courbe de vitesse, partie après partie</span>
+                </li>
+                <li class="flex gap-3">
+                  <span
+                    class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                    ><svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path></svg></span
+                  ><span>Les touches à retravailler, en un coup d'œil</span>
+                </li>
+                <li class="flex gap-3">
+                  <span
+                    class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                    ><svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path></svg></span
+                  ><span
+                    >Un test certifié d'une minute pour mesurer ton niveau</span
+                  >
+                </li>
+              </ul>
+            </div>
+            <div class="flex justify-center">
+              <figure
+                class="overflow-hidden rounded-2xl border-2 border-border bg-bg shadow-[0_24px_60px_-20px_rgb(38_49_58_/_0.35)]"
+              >
+                <div
+                  class="flex items-center gap-1.5 border-b-2 border-border bg-surface px-4 py-2.5"
+                  aria-hidden="true"
+                >
+                  <span class="size-3 rounded-full bg-red"></span
+                  ><span class="size-3 rounded-full bg-yellow"></span
+                  ><span class="size-3 rounded-full bg-success"></span>
+                </div>
+                <img
+                  src="/decouvrir/stats.webp"
+                  width="1440"
+                  height="1013"
+                  alt="La page Statistiques : test de vitesse certifié, révision intelligente des touches q, m et w, record de 42 mots par minute, 93 % de précision et 14 jours de série."
+                  class="block h-auto w-full"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            </div>
+          </article>
+          <article
+            aria-labelledby="motivation"
+            class="grid items-center gap-10 md:grid-cols-2 md:gap-16"
+          >
+            <div class="flex flex-col gap-4">
+              <p
+                class="text-sm font-extrabold tracking-wide uppercase text-[color-mix(in_oklab,var(--color-pink),black_50%)]"
+              >
+                Revenir chaque jour
+              </p>
+              <h3 id="motivation" class="text-2xl font-black sm:text-3xl">
+                Une bonne raison de revenir demain
+              </h3>
+              <p class="text-lg text-subtle">
+                Un objectif du jour de 5 à 30 minutes, trois quêtes
+                quotidiennes, des dizaines de badges à collectionner et des
+                ligues chaque semaine pour grimper du Bronze au Diamant.
+              </p>
+              <ul class="flex flex-col gap-3 text-base">
+                <li class="flex gap-3">
+                  <span
+                    class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                    ><svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path></svg></span
+                  ><span
+                    >Ta série de jours, et des rappels si tu le souhaites</span
+                  >
+                </li>
+                <li class="flex gap-3">
+                  <span
+                    class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                    ><svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path></svg></span
+                  ><span>Des badges du bronze au légendaire</span>
+                </li>
+                <li class="flex gap-3">
+                  <span
+                    class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                    ><svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path></svg></span
+                  ><span>Une garde-robe à débloquer pour ta mascotte</span>
+                </li>
+              </ul>
+            </div>
+            <div class="flex justify-center">
+              <figure
+                class="rounded-[2.25rem] bg-text p-2 shadow-[0_24px_60px_-20px_rgb(38_49_58_/_0.5)] w-full max-w-[16rem]"
+              >
+                <img
+                  src="/decouvrir/badges-mobile.webp"
+                  width="540"
+                  height="1100"
+                  alt="La page Badges sur téléphone : des médailles par chapitre, certaines obtenues, d'autres encore à gagner."
+                  class="block h-auto w-full rounded-[1.75rem]"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section
+        id="fonctions"
+        aria-labelledby="fonctions-titre"
+        class="scroll-mt-20 bg-surface py-16"
+      >
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 id="fonctions-titre" class="text-3xl font-black sm:text-4xl">
             Tout pour progresser, pas à pas
           </h2>
           <p class="mt-3 max-w-2xl text-lg text-subtle">
@@ -227,10 +939,12 @@
                   <path d="M9 3.236v15"></path></svg
               ></span>
               <div>
-                <h3 class="text-lg font-black">114 leçons sur une carte</h3>
+                <h3 class="text-lg font-black">
+                  Plus de 130 leçons sur une carte
+                </h3>
                 <p class="mt-1 text-subtle">
-                  18 chapitres, des touches de repos aux textes complets :
-                  accents, majuscules, chiffres, ponctuation, dictées.
+                  18 chapitres, des touches de repos aux textes complets, et des
+                  parcours métiers : secrétariat, saisie, code.
                 </p>
               </div>
             </li>
@@ -256,8 +970,8 @@
               <div>
                 <h3 class="text-lg font-black">Révision des touches faibles</h3>
                 <p class="mt-1 text-subtle">
-                  frappe repère les touches où tu hésites et te propose une
-                  révision faite pour toi.
+                  frappe repère les touches où tu hésites et te propose deux
+                  minutes de révision faites pour toi.
                 </p>
               </div>
             </li>
@@ -388,69 +1102,223 @@
       </section>
 
       <section
-        id="comment"
-        aria-labelledby="comment-titre"
-        class="mx-auto max-w-6xl scroll-mt-4 px-4 py-16 sm:px-6"
+        id="ecoles"
+        aria-labelledby="ecoles-titre"
+        class="scroll-mt-20 py-20"
       >
-        <h2 id="comment-titre" class="text-3xl font-black sm:text-4xl">
-          Comment ça marche
-        </h2>
-        <ol class="mt-10 grid gap-6 md:grid-cols-3">
-          <li
-            class="flex flex-col gap-3 rounded-3xl border-2 border-border p-6"
-          >
-            <span
-              class="flex size-10 items-center justify-center rounded-full bg-accent text-lg font-black text-on-accent"
-              aria-hidden="true"
-              >1</span
+        <div
+          class="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.2fr]"
+        >
+          <div class="flex flex-col items-start gap-5">
+            <p
+              class="inline-flex items-center gap-2 rounded-full bg-info/15 px-4 py-1.5 text-sm font-extrabold text-info-ink"
             >
-            <h3 class="text-xl font-black">Choisis ta leçon</h3>
-            <p class="text-subtle">
-              Le chemin te montre toujours la prochaine étape. Chaque leçon
-              présente une ou deux nouvelles touches et le bon doigt.
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"
+                ></path>
+                <path d="M22 10v6"></path>
+                <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path>
+              </svg>
+              Écoles, centres de formation, cybercafés
             </p>
-          </li>
-          <li
-            class="flex flex-col gap-3 rounded-3xl border-2 border-border p-6"
-          >
-            <span
-              class="flex size-10 items-center justify-center rounded-full bg-accent text-lg font-black text-on-accent"
-              aria-hidden="true"
-              >2</span
+            <h2 id="ecoles-titre" class="text-3xl font-black sm:text-4xl">
+              Suis toute ta classe, élève par élève
+            </h2>
+            <p class="text-lg text-subtle">
+              Tu formes à la bureautique ou à la saisie ? Crée une classe en
+              quelques secondes : tes élèves apprennent à leur rythme, et tu
+              vois qui avance et qui a besoin d'un coup de main.
+            </p>
+            <ul class="flex flex-col gap-3 text-base">
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span
+                  >Un code ou un lien d'invitation, à partager sur WhatsApp ou
+                  au tableau</span
+                >
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span
+                  >Le tableau de la classe : vitesse, précision, leçons et temps
+                  de chaque élève</span
+                >
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span
+                  >Une fiche par élève, avec sa courbe de progression et ses
+                  touches difficiles</span
+                >
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span
+                  >Des devoirs (une leçon, une vitesse à atteindre) validés
+                  automatiquement</span
+                >
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span>L'export de la classe en CSV, pour tes bulletins</span>
+              </li>
+            </ul>
+            <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <a
+                href="/#/classes"
+                class="press inline-flex whitespace-nowrap min-h-13 items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-base font-extrabold tracking-wide text-on-accent uppercase [--press:color-mix(in_oklab,var(--color-accent),black_30%)] hover:brightness-105"
+                >Créer ma classe
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path></svg
+              ></a>
+            </div>
+            <p class="text-sm text-subtle">
+              Gratuit pendant la bêta, jusqu'à 200 élèves par classe.
+            </p>
+          </div>
+          <div class="relative pb-8 sm:pr-12">
+            <figure
+              class="overflow-hidden rounded-2xl border-2 border-border bg-bg shadow-[0_24px_60px_-20px_rgb(38_49_58_/_0.35)]"
             >
-            <h3 class="text-xl font-black">Tape, sans regarder</h3>
-            <p class="text-subtle">
-              Le texte se colore au fil de ta frappe. Le clavier virtuel te
-              guide si tu hésites.
-            </p>
-          </li>
-          <li
-            class="flex flex-col gap-3 rounded-3xl border-2 border-border p-6"
-          >
-            <span
-              class="flex size-10 items-center justify-center rounded-full bg-accent text-lg font-black text-on-accent"
-              aria-hidden="true"
-              >3</span
+              <div
+                class="flex items-center gap-1.5 border-b-2 border-border bg-surface px-4 py-2.5"
+                aria-hidden="true"
+              >
+                <span class="size-3 rounded-full bg-red"></span
+                ><span class="size-3 rounded-full bg-yellow"></span
+                ><span class="size-3 rounded-full bg-success"></span>
+              </div>
+              <img
+                src="/decouvrir/class.webp"
+                width="1440"
+                height="1013"
+                alt="Le tableau d'une classe : six élèves avec leur vitesse, leur record et leur précision."
+                class="block h-auto w-full"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <figure
+              class="rounded-[2.25rem] bg-text p-2 shadow-[0_24px_60px_-20px_rgb(38_49_58_/_0.5)] absolute right-0 -bottom-4 hidden w-[30%] max-w-[11rem] sm:block"
             >
-            <h3 class="text-xl font-black">Gagne des étoiles</h3>
-            <p class="text-subtle">
-              Vitesse et précision donnent jusqu'à trois étoiles. La leçon
-              suivante se débloque, et ta série continue.
-            </p>
-          </li>
-        </ol>
+              <img
+                src="/decouvrir/student-mobile.webp"
+                width="540"
+                height="1100"
+                alt="La fiche d'un élève sur téléphone : vitesse récente, record, précision, leçons validées et devoirs."
+                class="block h-auto w-full rounded-[1.75rem]"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          </div>
+        </div>
       </section>
 
       <section aria-labelledby="claviers" class="bg-surface py-16">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 id="claviers" class="text-3xl font-black sm:text-4xl">
-            Ton clavier, tes leçons
+            Ton clavier, ta langue
           </h2>
           <p class="mt-3 max-w-2xl text-lg text-subtle">
             Les leçons, le clavier virtuel et les conseils de doigts s'adaptent
-            à la disposition que tu choisis.
+            à la disposition que tu choisis. L'app parle français et anglais.
           </p>
-          <ul class="mt-10 grid gap-4 md:grid-cols-3">
+          <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <li class="rounded-3xl border-2 border-border bg-bg p-6">
               <p class="font-mono text-2xl font-bold tracking-widest">AZERTY</p>
               <p class="mt-2 text-subtle">
@@ -470,90 +1338,535 @@
                 = é).
               </p>
             </li>
+            <li class="rounded-3xl border-2 border-border bg-bg p-6">
+              <p class="font-mono text-2xl font-bold tracking-widest">
+                FR · EN
+              </p>
+              <p class="mt-2 text-subtle">
+                L'app et les mots des leçons, en français ou en anglais.
+              </p>
+            </li>
           </ul>
         </div>
       </section>
 
       <section
-        aria-labelledby="faq"
-        class="mx-auto max-w-3xl px-4 py-16 sm:px-6"
+        id="tarifs"
+        aria-labelledby="tarifs-titre"
+        class="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6"
       >
-        <h2 id="faq" class="text-3xl font-black sm:text-4xl">
-          Questions fréquentes
+        <h2 id="tarifs-titre" class="text-3xl font-black sm:text-4xl">
+          Apprendre reste gratuit
         </h2>
-        <div class="mt-8 flex flex-col gap-3">
-          <details
-            class="group rounded-3xl border-2 border-border p-5 open:bg-surface"
+        <p class="mt-3 max-w-2xl text-lg text-subtle">
+          frappe Pro débloque tes certificats et des outils pour progresser plus
+          vite. Le prix s'adapte à ton pays.
+        </p>
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+          <article
+            aria-labelledby="offre-gratuite"
+            class="flex flex-col gap-5 rounded-3xl border-2 border-border p-6 sm:p-8"
           >
-            <summary
-              class="cursor-pointer list-none text-lg font-black marker:content-none"
-            >
-              frappe est-il vraiment gratuit ?
-            </summary>
-            <p class="mt-3 text-subtle">
-              Oui. Les leçons, l'entraînement, la révision, les ligues et le
-              test de vitesse sont gratuits, sans publicité.
+            <div>
+              <h3 id="offre-gratuite" class="text-2xl font-black">Gratuit</h3>
+              <p class="mt-1 text-subtle">Pour toujours, sans publicité.</p>
+            </div>
+            <p class="text-4xl font-black">
+              0 <span class="text-xl">FCFA</span>
             </p>
-          </details>
-          <details
-            class="group rounded-3xl border-2 border-border p-5 open:bg-surface"
+            <ul class="flex flex-col gap-3 text-base">
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span>Toutes les leçons et l'entraînement</span>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span>Le test certifié et ton résultat</span>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span>Les ligues, les badges, les quêtes et les séries</span>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span
+                  >Les statistiques et la révision des touches faibles</span
+                >
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span>Les classes pour les formateurs (bêta)</span>
+              </li>
+            </ul>
+            <a
+              href="/"
+              class="press inline-flex whitespace-nowrap min-h-13 items-center justify-center rounded-2xl border-2 border-border bg-surface px-6 text-base font-extrabold tracking-wide uppercase hover:bg-border/40 mt-auto"
+              >Commencer</a
+            >
+          </article>
+          <article
+            aria-labelledby="offre-pro"
+            class="relative flex flex-col gap-5 rounded-3xl border-2 border-accent bg-accent/10 p-6 sm:p-8"
           >
-            <summary
-              class="cursor-pointer list-none text-lg font-black marker:content-none"
-            >
-              Faut-il créer un compte ?
-            </summary>
-            <p class="mt-3 text-subtle">
-              Non, tu peux commencer tout de suite : tes progrès sont gardés sur
-              ton appareil. Un compte gratuit permet de les retrouver sur tous
-              tes appareils et de participer aux ligues.
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <h3 id="offre-pro" class="text-2xl font-black">frappe Pro</h3>
+                <p class="mt-1 text-subtle">Pour aller plus loin.</p>
+              </div>
+              <span
+                class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-on-accent"
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"
+                  ></path>
+                  <path d="M5 21h14"></path></svg
+              ></span>
+            </div>
+            <div class="flex flex-wrap items-end gap-x-6 gap-y-2">
+              <p class="text-4xl font-black">
+                2 000 <span class="text-xl">FCFA / mois</span>
+              </p>
+              <p class="pb-1 font-bold text-subtle">
+                ou 15 000 FCFA / an, soit 1 250 FCFA par mois
+              </p>
+            </div>
+            <ul class="flex flex-col gap-3 text-base">
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span
+                  >Tous tes certificats à télécharger, partager, imprimer</span
+                >
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span>Coach : bilan sur 14 aspects et séance du jour</span>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span
+                  >Révision ciblée : tes mots ratés et tes touches faibles</span
+                >
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span>Statistiques avancées et gel de série</span>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span>Défis légendaires et parcours métiers</span>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span>La garde-robe complète de ta mascotte</span>
+              </li>
+            </ul>
+            <p class="mt-auto text-sm text-subtle">
+              Paiement par mobile money ou carte, bientôt disponible. Un
+              certificat seul : 1 500 FCFA.
             </p>
-          </details>
-          <details
-            class="group rounded-3xl border-2 border-border p-5 open:bg-surface"
-          >
-            <summary
-              class="cursor-pointer list-none text-lg font-black marker:content-none"
-            >
-              Combien de temps faut-il pour apprendre ?
-            </summary>
-            <p class="mt-3 text-subtle">
-              Ça dépend de chacun. Le secret, c'est la régularité : quelques
-              minutes chaque jour valent mieux qu'une longue séance par semaine.
-              L'objectif du jour et la série sont là pour ça.
-            </p>
-          </details>
-          <details
-            class="group rounded-3xl border-2 border-border p-5 open:bg-surface"
-          >
-            <summary
-              class="cursor-pointer list-none text-lg font-black marker:content-none"
-            >
-              Quel clavier faut-il ?
-            </summary>
-            <p class="mt-3 text-subtle">
-              Un clavier physique : celui d'un ordinateur, ou un clavier relié à
-              une tablette. frappe propose les dispositions AZERTY, BÉPO et
-              QWERTY international.
-            </p>
-          </details>
-          <details
-            class="group rounded-3xl border-2 border-border p-5 open:bg-surface"
-          >
-            <summary
-              class="cursor-pointer list-none text-lg font-black marker:content-none"
-            >
-              frappe fonctionne-t-il sans Internet ?
-            </summary>
-            <p class="mt-3 text-subtle">
-              Oui. Une fois ouverte, l'app fonctionne hors ligne. Tes progrès se
-              synchronisent dès que la connexion revient, si tu as un compte.
-            </p>
-          </details>
+          </article>
         </div>
       </section>
 
-      <section class="px-4 pb-20 sm:px-6">
+      <section
+        id="faq"
+        aria-labelledby="faq-titre"
+        class="scroll-mt-20 bg-surface py-16"
+      >
+        <div class="mx-auto max-w-3xl px-4 sm:px-6">
+          <h2 id="faq-titre" class="text-3xl font-black sm:text-4xl">
+            Questions fréquentes
+          </h2>
+          <div class="mt-8 flex flex-col gap-3">
+            <details
+              class="group rounded-3xl border-2 border-border p-5 open:bg-surface"
+            >
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-black marker:content-none"
+              >
+                frappe est-il vraiment gratuit ?<span
+                  class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface transition-transform group-open:rotate-45 group-open:bg-bg"
+                  aria-hidden="true"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14"></path>
+                    <path d="M12 5v14"></path></svg
+                ></span>
+              </summary>
+              <p class="mt-3 text-subtle">
+                Oui. Les leçons, l'entraînement, le test certifié, les ligues,
+                les badges et les statistiques sont gratuits, sans publicité.
+                frappe Pro est une option pour aller plus loin : certificats à
+                télécharger, coach détaillé, révision ciblée.
+              </p>
+            </details>
+            <details
+              class="group rounded-3xl border-2 border-border p-5 open:bg-surface"
+            >
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-black marker:content-none"
+              >
+                Faut-il créer un compte ?<span
+                  class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface transition-transform group-open:rotate-45 group-open:bg-bg"
+                  aria-hidden="true"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14"></path>
+                    <path d="M12 5v14"></path></svg
+                ></span>
+              </summary>
+              <p class="mt-3 text-subtle">
+                Non, tu peux commencer tout de suite : tes progrès sont gardés
+                sur ton appareil. Un compte gratuit permet de les retrouver sur
+                tous tes appareils et de participer aux ligues.
+              </p>
+            </details>
+            <details
+              class="group rounded-3xl border-2 border-border p-5 open:bg-surface"
+            >
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-black marker:content-none"
+              >
+                Combien de temps faut-il pour apprendre ?<span
+                  class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface transition-transform group-open:rotate-45 group-open:bg-bg"
+                  aria-hidden="true"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14"></path>
+                    <path d="M12 5v14"></path></svg
+                ></span>
+              </summary>
+              <p class="mt-3 text-subtle">
+                Ça dépend de chacun. Le secret, c'est la régularité : quelques
+                minutes chaque jour valent mieux qu'une longue séance par
+                semaine. L'objectif du jour et la série sont là pour ça.
+              </p>
+            </details>
+            <details
+              class="group rounded-3xl border-2 border-border p-5 open:bg-surface"
+            >
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-black marker:content-none"
+              >
+                Quel clavier faut-il ?<span
+                  class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface transition-transform group-open:rotate-45 group-open:bg-bg"
+                  aria-hidden="true"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14"></path>
+                    <path d="M12 5v14"></path></svg
+                ></span>
+              </summary>
+              <p class="mt-3 text-subtle">
+                Un clavier physique : celui d'un ordinateur, ou un clavier relié
+                à une tablette. frappe propose les dispositions AZERTY, BÉPO et
+                QWERTY international.
+              </p>
+            </details>
+            <details
+              class="group rounded-3xl border-2 border-border p-5 open:bg-surface"
+            >
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-black marker:content-none"
+              >
+                Je suis formateur : comment suivre mes élèves ?<span
+                  class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface transition-transform group-open:rotate-45 group-open:bg-bg"
+                  aria-hidden="true"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14"></path>
+                    <path d="M12 5v14"></path></svg
+                ></span>
+              </summary>
+              <p class="mt-3 text-subtle">
+                Crée une classe depuis l'app (menu Plus, puis Classes) et
+                partage son code ou son lien, par exemple sur WhatsApp. Chaque
+                élève crée un compte gratuit et rejoint la classe : tu vois sa
+                vitesse, sa précision, ses leçons et ses touches difficiles, et
+                tu peux donner des devoirs. Les classes sont gratuites pendant
+                la bêta.
+              </p>
+            </details>
+            <details
+              class="group rounded-3xl border-2 border-border p-5 open:bg-surface"
+            >
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-black marker:content-none"
+              >
+                frappe fonctionne-t-il sans Internet ?<span
+                  class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface transition-transform group-open:rotate-45 group-open:bg-bg"
+                  aria-hidden="true"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14"></path>
+                    <path d="M12 5v14"></path></svg
+                ></span>
+              </summary>
+              <p class="mt-3 text-subtle">
+                Oui. Une fois ouverte, l'app fonctionne hors ligne. Tes progrès
+                se synchronisent dès que la connexion revient, si tu as un
+                compte.
+              </p>
+            </details>
+            <details
+              class="group rounded-3xl border-2 border-border p-5 open:bg-surface"
+            >
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-black marker:content-none"
+              >
+                frappe existe-t-il en anglais ?<span
+                  class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface transition-transform group-open:rotate-45 group-open:bg-bg"
+                  aria-hidden="true"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14"></path>
+                    <path d="M12 5v14"></path></svg
+                ></span>
+              </summary>
+              <p class="mt-3 text-subtle">
+                Oui. L'app est en français et en anglais : choisis ta langue au
+                premier lancement ou dans les réglages.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="px-4 py-20 sm:px-6">
         <div
           class="mx-auto flex max-w-4xl flex-col items-center gap-6 rounded-3xl bg-accent px-6 py-12 text-center text-on-accent shadow-[0_6px_0_color-mix(in_oklab,var(--color-accent),black_30%)]"
         >
@@ -601,6 +1914,11 @@
             href="/#/confidentialite"
             class="font-bold text-info-ink underline-offset-4 hover:underline"
             >Confidentialité</a
+          >
+          <a
+            href="/#/cgv"
+            class="font-bold text-info-ink underline-offset-4 hover:underline"
+            >Conditions de vente</a
           >
           <a
             href="/"
