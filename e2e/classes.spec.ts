@@ -24,7 +24,25 @@ const STUDENT = {
   stars: 30,
   week_minutes: 45,
   last_played_at: new Date().toISOString(),
+  weak_keys: ["q", "m", "é"],
 };
+
+/** Historique de Moussa : quelques jours sur les deux dernières semaines. */
+function progress() {
+  const day = (ago: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() - ago);
+    return `${String(d.getFullYear())}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  return [12, 10, 9, 6, 5, 3, 1, 0].map((ago, i) => ({
+    day: day(ago),
+    recent_wpm: 18 + i * 2,
+    accuracy: 86 + (i % 4) * 2,
+    minutes: 5 + ((i * 7) % 20),
+    lessons_passed: 4 + i,
+    xp: 100 + i * 30,
+  }));
+}
 
 /** Serveur simulé : la classe existe déjà, et Moussa l'a rejointe. */
 async function mockClasses(page: Page, classes: unknown[]) {
@@ -34,6 +52,9 @@ async function mockClasses(page: Page, classes: unknown[]) {
   );
   await page.route(`${SUPABASE}/rest/v1/class_members**`, (route) =>
     route.fulfill({ json: [STUDENT] }),
+  );
+  await page.route(`${SUPABASE}/rest/v1/class_progress**`, (route) =>
+    route.fulfill({ json: progress() }),
   );
   await page.route(`${SUPABASE}/rest/v1/rpc/class_create`, (route) =>
     route.fulfill({ json: CLASS }),
@@ -104,4 +125,32 @@ test("le formateur crée une classe et suit ses élèves", async ({ page }) => {
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Exporter" }).click();
   expect((await download).suggestedFilename()).toMatch(/\.csv$/);
+});
+
+test("la fiche d'un élève montre ses courbes et ses touches", async ({
+  page,
+}, info) => {
+  await signIn(page);
+  await mockClasses(page, [CLASS]);
+  await open(page, `#/classes/${CLASS.id}`);
+  await page.getByRole("link", { name: "Moussa" }).click();
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Moussa" }),
+  ).toBeVisible();
+  const keys = page.getByRole("list").filter({ hasText: "q" });
+  await expect(keys.getByRole("listitem")).toHaveText(["q", "m", "é"]);
+  await expect(page.getByRole("img")).toHaveCount(3);
+  await expect(
+    page.getByRole("img", { name: /Vitesse \(moyenne/ }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: `test-results/student-${info.project.name}.png`,
+    fullPage: true,
+  });
 });

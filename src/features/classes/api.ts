@@ -2,9 +2,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Text } from "../../shared/i18n";
 import {
   parseClass,
+  parseDay,
   parseMember,
   type ClassMember,
+  type DayProgress,
   type SchoolClass,
+  type StudentDay,
   type StudentStats,
 } from "./classes";
 
@@ -66,7 +69,37 @@ function oneClass(result: Result): SchoolClass {
 
 const CLASS_COLUMNS = "id, name, owner_name, code, owner_id, created_at";
 const MEMBER_COLUMNS =
-  "user_id, name, avatar_url, joined_at, xp, streak, best_wpm, recent_wpm, accuracy, lessons_passed, stars, week_minutes, last_played_at";
+  "user_id, name, avatar_url, joined_at, xp, streak, best_wpm, recent_wpm, accuracy, lessons_passed, stars, week_minutes, last_played_at, weak_keys";
+const DAY_COLUMNS = "day, recent_wpm, accuracy, minutes, lessons_passed, xp";
+
+/** PostgreSQL : colonne inconnue (script de la fiche élève pas lancé). */
+const UNDEFINED_COLUMN = "42703";
+
+/** Élèves d'une classe (ou un seul), compatibles avec un serveur plus ancien. */
+async function selectMembers(
+  client: SupabaseClient,
+  classId: string,
+  userId?: string,
+): Promise<ClassMember[]> {
+  const query = (columns: string) => {
+    const base = client
+      .from("class_members")
+      .select(columns)
+      .eq("class_id", classId);
+    return (userId === undefined ? base : base.eq("user_id", userId)).limit(
+      500,
+    );
+  };
+  let result: Result = await query(MEMBER_COLUMNS);
+  if (result.error?.code === UNDEFINED_COLUMN) {
+    result = await query(MEMBER_COLUMNS.replace(", weak_keys", ""));
+  }
+  if (result.error) fail(result.error);
+  return (result.data as unknown[]).flatMap((row) => {
+    const parsed = parseMember(row);
+    return parsed ? [parsed] : [];
+  });
+}
 
 /** Classes du compte : celles qu'il anime et celles qu'il suit. */
 export async function fetchClasses(
@@ -94,25 +127,64 @@ export async function fetchRoster(
   client: SupabaseClient,
   classId: string,
 ): Promise<{ schoolClass: SchoolClass; members: ClassMember[] }> {
-  const [classResult, membersResult] = await Promise.all([
+  const [classResult, members] = await Promise.all([
     client.from("classes").select(CLASS_COLUMNS).eq("id", classId).limit(1),
-    client
-      .from("class_members")
-      .select(MEMBER_COLUMNS)
-      .eq("class_id", classId)
-      .limit(500),
+    selectMembers(client, classId),
   ]);
   if (classResult.error) fail(classResult.error);
-  if (membersResult.error) fail(membersResult.error);
   const schoolClass = parseClass((classResult.data as unknown[])[0]);
   if (!schoolClass) throw new ClassError("notFound");
-  return {
-    schoolClass,
-    members: (membersResult.data as unknown[]).flatMap((row) => {
-      const parsed = parseMember(row);
-      return parsed ? [parsed] : [];
-    }),
-  };
+  return { schoolClass, members };
+}
+
+/** Historique d'un élève (formateur, ou l'élève lui-même), 180 jours au plus. */
+export async function fetchProgress(
+  client: SupabaseClient,
+  classId: string,
+  userId: string,
+): Promise<DayProgress[]> {
+  const { data, error } = await client
+    .from("class_progress")
+    .select(DAY_COLUMNS)
+    .eq("class_id", classId)
+    .eq("user_id", userId)
+    .order("day", { ascending: true })
+    .limit(200);
+  if (error) fail(error);
+  return (data as unknown[]).flatMap((row) => {
+    const parsed = parseDay(row);
+    return parsed ? [parsed] : [];
+  });
+}
+
+/**
+ * Fiche d'un élève : sa classe, ses chiffres et son historique. Historique
+ * `null` si le serveur n'a pas encore la fiche élève.
+ */
+export async function fetchStudent(
+  client: SupabaseClient,
+  classId: string,
+  userId: string,
+): Promise<{
+  schoolClass: SchoolClass;
+  member: ClassMember;
+  progress: DayProgress[] | null;
+}> {
+  const [classResult, members] = await Promise.all([
+    client.from("classes").select(CLASS_COLUMNS).eq("id", classId).limit(1),
+    selectMembers(client, classId, userId),
+  ]);
+  if (classResult.error) fail(classResult.error);
+  const schoolClass = parseClass((classResult.data as unknown[])[0]);
+  const member = members[0];
+  if (!schoolClass || !member) throw new ClassError("notFound");
+  let progress: DayProgress[] | null = null;
+  try {
+    progress = await fetchProgress(client, classId, userId);
+  } catch (error) {
+    if (!(error instanceof ClassesUnavailableError)) throw error;
+  }
+  return { schoolClass, member, progress };
 }
 
 export async function createClass(
@@ -181,9 +253,9 @@ export async function resetCode(
 export async function syncStats(
   client: SupabaseClient,
   profile: { name: string; avatarUrl: string | null },
-  stats: StudentStats,
+  stats: StudentStats & StudentDay,
 ): Promise<number> {
-  const result: Result = await client.rpc("class_sync", {
+  const base = {
     p_name: profile.name,
     p_avatar_url: profile.avatarUrl,
     p_xp: Math.round(stats.xp),
@@ -198,7 +270,18 @@ export async function syncStats(
       stats.lastPlayedAt === null
         ? null
         : new Date(stats.lastPlayedAt).toISOString(),
+  };
+  let result: Result = await client.rpc("class_sync", {
+    ...base,
+    p_weak_keys: stats.weakKeys,
+    p_day: stats.day,
+    p_day_minutes: stats.minutes,
   });
+  // Serveur sans la fiche élève (script …_class_progress.sql pas encore
+  // lancé) : les chiffres du jour partent quand même.
+  if (result.error?.code === "PGRST202") {
+    result = await client.rpc("class_sync", base);
+  }
   if (result.error) fail(result.error);
   return typeof result.data === "number" ? result.data : 0;
 }
