@@ -44,6 +44,7 @@ import {
   type SchoolClass,
   type SortKey,
 } from "./classes";
+import { ClassHomework } from "./ClassHomework";
 
 type View =
   | { status: "loading" }
@@ -306,6 +307,8 @@ export function ClassRoster({ classId }: { classId: string }) {
           </p>
         </section>
       )}
+
+      <ClassHomework classId={schoolClass.id} members={members} />
 
       <DeleteClass schoolClass={schoolClass} />
     </div>

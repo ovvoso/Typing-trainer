@@ -42,23 +42,34 @@ export function useClassSync(
   const avatarUrl = signedIn ? account.avatarUrl : null;
   const { history, lessons, daily, rewards, heatmap } = data;
 
+  const userId = signedIn ? account.userId : "";
+
   useEffect(() => {
     if (!signedIn || classMemberPreference.load() !== "true") return;
     const timer = setTimeout(() => {
-      void Promise.all([loadClient(), import("./api"), import("./classes")])
-        .then(([client, api, classes]) =>
-          api.syncStats(
-            client,
-            { name, avatarUrl },
-            classes.studentStats(
-              { history, lessons, daily, rewards, heatmap },
-              Date.now(),
-            ),
+      void (async () => {
+        const [client, api, classes] = await Promise.all([
+          loadClient(),
+          import("./api"),
+          import("./classes"),
+        ]);
+        const count = await api.syncStats(
+          client,
+          { name, avatarUrl },
+          classes.studentStats(
+            { history, lessons, daily, rewards, heatmap },
+            Date.now(),
           ),
-        )
-        .then((count) => {
-          if (count === 0) classMemberPreference.save("false");
-        })
+        );
+        if (count === 0) {
+          classMemberPreference.save("false");
+          (await import("./homework")).clearHomework();
+          return;
+        }
+        // Devoirs : ceux que cette partie a peut-être validés.
+        const { refreshHomework } = await import("./homeworkSync");
+        await refreshHomework(client, userId, { history, lessons });
+      })()
         // Hors ligne, ou Plan Classe pas encore activé : nouvel essai à la
         // prochaine partie.
         .catch(() => undefined);
@@ -66,5 +77,15 @@ export function useClassSync(
     return () => {
       clearTimeout(timer);
     };
-  }, [signedIn, name, avatarUrl, history, lessons, daily, rewards, heatmap]);
+  }, [
+    signedIn,
+    userId,
+    name,
+    avatarUrl,
+    history,
+    lessons,
+    daily,
+    rewards,
+    heatmap,
+  ]);
 }

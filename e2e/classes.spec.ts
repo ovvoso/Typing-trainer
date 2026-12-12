@@ -45,8 +45,34 @@ function progress() {
 }
 
 /** Serveur simulé : la classe existe déjà, et Moussa l'a rejointe. */
-async function mockClasses(page: Page, classes: unknown[]) {
+const HOMEWORK = {
+  id: "44444444-4444-4444-8444-444444444444",
+  class_id: CLASS.id,
+  kind: "speed",
+  lesson_id: null,
+  target_wpm: 30,
+  target_accuracy: 95,
+  due_on: null,
+  created_at: "2026-12-12T10:10:00Z",
+};
+
+async function mockClasses(
+  page: Page,
+  classes: unknown[],
+  homework: { assignments?: unknown[]; done?: unknown[] } = {},
+) {
   const joins: unknown[] = [];
+  const assigned: unknown[] = [];
+  await page.route(`${SUPABASE}/rest/v1/class_assignments**`, (route) =>
+    route.fulfill({ json: homework.assignments ?? [] }),
+  );
+  await page.route(`${SUPABASE}/rest/v1/class_assignment_done**`, (route) =>
+    route.fulfill({ json: homework.done ?? [] }),
+  );
+  await page.route(`${SUPABASE}/rest/v1/rpc/class_assign`, (route) => {
+    assigned.push(route.request().postDataJSON());
+    return route.fulfill({ json: HOMEWORK });
+  });
   await page.route(`${SUPABASE}/rest/v1/classes**`, (route) =>
     route.fulfill({ json: classes }),
   );
@@ -68,7 +94,7 @@ async function mockClasses(page: Page, classes: unknown[]) {
   await page.route(`${SUPABASE}/rest/v1/rpc/class_sync`, (route) =>
     route.fulfill({ json: 1 }),
   );
-  return joins;
+  return Object.assign(joins, { assigned });
 }
 
 test("sans compte, une invitation garde son code", async ({ page }) => {
@@ -153,4 +179,49 @@ test("la fiche d'un élève montre ses courbes et ses touches", async ({
     path: `test-results/student-${info.project.name}.png`,
     fullPage: true,
   });
+});
+
+test("le formateur donne un devoir et voit qui l'a fait", async ({ page }) => {
+  await signIn(page);
+  const { assigned } = await mockClasses(page, [CLASS], {
+    assignments: [HOMEWORK],
+    done: [
+      {
+        assignment_id: HOMEWORK.id,
+        user_id: STUDENT.user_id,
+        done_at: "2026-12-12T11:00:00Z",
+        wpm: 31,
+        accuracy: 96,
+      },
+    ],
+  });
+  await open(page, `#/classes/${CLASS.id}`);
+  const homework = page.getByRole("region", { name: "Devoirs" });
+  await expect(
+    homework.getByText("Une partie à 30 mpm avec 95 % de précision"),
+  ).toBeVisible();
+  await expect(homework.getByText("1/1 faits")).toBeVisible();
+
+  await homework.getByRole("radio", { name: "Une leçon" }).click();
+  await homework.getByLabel("Leçon à réussir").selectOption({ index: 3 });
+  await homework.getByRole("button", { name: "Donner le devoir" }).click();
+  await expect.poll(() => assigned.length).toBe(1);
+  expect(assigned[0]).toMatchObject({ p_class: CLASS.id, p_kind: "lesson" });
+});
+
+test("l'élève voit ses devoirs en haut des leçons", async ({ page }) => {
+  await signIn(page);
+  const joined = { ...CLASS, owner_id: "t2", owner_name: "M. Diallo" };
+  await mockClasses(page, [joined], { assignments: [HOMEWORK] });
+  await open(page, "#/classes");
+  const item = page.getByText("Une partie à 30 mpm avec 95 % de précision");
+  await expect(item).toBeVisible();
+
+  await open(page, "#/lecons");
+  const card = page.getByRole("region", { name: "Devoirs de ta classe" });
+  await expect(card.getByText(/30 mpm avec 95 %/)).toBeVisible();
+  await expect(card.getByRole("link", { name: "Faire" })).toHaveAttribute(
+    "href",
+    "#/entrainement",
+  );
 });
