@@ -17,6 +17,9 @@ import type { Heatmap } from "../keyboard/heatmap";
 import { VirtualKeyboard } from "../keyboard/VirtualKeyboard";
 import { CertificateEntry } from "../certificate/CertificateEntry";
 import { findWeakKeys } from "../review/review";
+import { ReviewCard } from "../review/ReviewCard";
+import { wordsToReview } from "../review/missedWords";
+import { useUserData } from "../sync/userData";
 import type { RunResult } from "./history";
 import { lessons } from "../lessons/catalog";
 import type { LessonProgress } from "../lessons/progress";
@@ -49,12 +52,39 @@ export function StatsPage({ history, progress, streak, heatmap, pro }: Props) {
     ? Math.round(history.reduce((s, r) => s + r.accuracy, 0) / count)
     : 0;
   const passed = lessons.filter((l) => progress[l.id]?.passed).length;
-  const weak = findWeakKeys(heatmap).map((k) => k.key);
+  const weakKeys = findWeakKeys(heatmap);
+  const weak = weakKeys.map((k) => k.key);
+  const { words } = useUserData();
+  const missed = wordsToReview(words).length;
+  const reviewReady = weak.length > 0 || (pro && missed > 0);
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t({ fr: "Statistiques", en: "Stats" })} />
       <CertificateEntry />
+      {reviewReady ? (
+        <ReviewCard weak={weakKeys} missed={missed} pro={pro} />
+      ) : (
+        <a
+          href={hrefFor("review")}
+          className="flex items-center gap-4 rounded-3xl border-2 border-border bg-surface p-4 hover:border-purple/60"
+        >
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-purple/15 text-xp-ink">
+            <BrainCircuit size={26} aria-hidden="true" />
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="text-lg font-black text-text">
+              {t({ fr: "Révision", en: "Review" })}
+            </span>
+            <span className="text-sm text-subtle">
+              {t({
+                fr: "Rien à réviser pour l'instant : joue quelques parties, frappe repère les touches que tu rates.",
+                en: "Nothing to review yet: play a few games and frappe will spot the keys you miss.",
+              })}
+            </span>
+          </span>
+        </a>
+      )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Stat

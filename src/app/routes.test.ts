@@ -3,8 +3,10 @@ import {
   DEFAULT_ROUTE,
   classHref,
   hrefFor,
+  EXTRA_ROUTES,
   MORE_ROUTES,
   NAV_ROUTES,
+  navRouteOf,
   parseHash,
   routeFromHash,
   ROUTES,
@@ -76,13 +78,23 @@ describe("navigation", () => {
     );
     expect(MORE_ROUTES).toEqual([
       "coach",
-      "classes",
-      "review",
-      "certificate",
       "stats",
+      "certificate",
+      "classes",
       "pro",
-      "profile",
       "settings",
     ]);
+  });
+
+  it("garde au plus 6 pages visibles dans la barre latérale", () => {
+    expect(NAV_ROUTES.length - EXTRA_ROUTES.length).toBeLessThanOrEqual(6);
+  });
+
+  it("met en avant la page qui mène aux pages hors menu", () => {
+    expect(navRouteOf("review")).toBe("stats");
+    expect(navRouteOf("profile")).toBe("settings");
+    expect(navRouteOf("coachSession")).toBe("coach");
+    expect(navRouteOf("lessons")).toBe("lessons");
+    expect(navRouteOf("terms")).toBeNull();
   });
 });
