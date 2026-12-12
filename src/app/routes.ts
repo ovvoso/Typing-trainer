@@ -22,21 +22,26 @@ export const ROUTES = [
 ] as const;
 export type Route = (typeof ROUTES)[number];
 
-/** Barre latérale (tablette et ordinateur), dans l'ordre d'affichage. */
-export const NAV_ROUTES = [
+/** Barre latérale (tablette et ordinateur) : pages toujours visibles. */
+export const MAIN_ROUTES = [
   "lessons",
   "practice",
   "coach",
   "leagues",
-  "classes",
-  "review",
-  "certificate",
   "badges",
   "stats",
+] as const satisfies readonly Route[];
+
+/** Barre latérale : pages rangées dans le menu « Plus ». */
+export const EXTRA_ROUTES = [
+  "certificate",
+  "classes",
   "pro",
-  "profile",
   "settings",
 ] as const satisfies readonly Route[];
+
+/** Toutes les pages des menus, dans l'ordre d'affichage. */
+export const NAV_ROUTES = [...MAIN_ROUTES, ...EXTRA_ROUTES] as const;
 
 /** Onglets du bas (mobile) ; les autres pages sont dans le menu « Plus ». */
 export const TAB_ROUTES = [
@@ -49,6 +54,28 @@ export const TAB_ROUTES = [
 export const MORE_ROUTES = NAV_ROUTES.filter(
   (route) => !(TAB_ROUTES as readonly Route[]).includes(route),
 );
+
+export type NavRoute = (typeof NAV_ROUTES)[number];
+
+/**
+ * Entrée du menu à mettre en avant pour une page : elle-même, ou la page
+ * qui y mène (la révision depuis les statistiques, le profil depuis les
+ * réglages).
+ */
+export function navRouteOf(route: Route): NavRoute | null {
+  switch (route) {
+    case "review":
+      return "stats";
+    case "profile":
+      return "settings";
+    case "coachSession":
+      return "coach";
+    default:
+      return (NAV_ROUTES as readonly Route[]).includes(route)
+        ? (route as NavRoute)
+        : null;
+  }
+}
 
 /** Adresse de chaque onglet (`#/lecons`, …) : un rechargement garde l'onglet. */
 const HASHES: Readonly<Record<Route, string>> = {
