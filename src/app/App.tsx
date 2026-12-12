@@ -32,6 +32,7 @@ import { questProgress, totalXp } from "../features/rewards/rewards";
 import { userData, useUserData } from "../features/sync/userData";
 import { useSync } from "../features/sync/useSync";
 import { useLeagueXp } from "../features/leagues/useLeagueXp";
+import { useClassSync } from "../features/classes/useClassSync";
 import { isProActive } from "../features/pro/access";
 import { usePro } from "../features/pro/usePro";
 import { useReminders } from "../features/reminders/useReminders";
@@ -100,6 +101,11 @@ const LeaguesPage = lazy(() =>
     default: m.LeaguesPage,
   })),
 );
+const ClassesPage = lazy(() =>
+  import("../features/classes/ClassesPage").then((m) => ({
+    default: m.ClassesPage,
+  })),
+);
 const NotFoundPage = lazy(() =>
   import("../features/errors/NotFoundPage").then((m) => ({
     default: m.NotFoundPage,
@@ -138,7 +144,7 @@ function usePrefetchPages() {
 
 export default function App() {
   const t = useT();
-  const { route, lessonId, notFound } = useAppLocation();
+  const { route, lessonId, notFound, sub } = useAppLocation();
 
   // Données de progression (locales, synchronisées si un compte est connecté).
   const {
@@ -169,6 +175,12 @@ export default function App() {
   const account = useAccount();
   useSync(account.state.status === "signedIn" ? account.state.userId : null);
   useLeagueXp(account.state, rewards, dailyNow);
+  useClassSync(account.state, {
+    history: historyState,
+    lessons: progress,
+    daily,
+    rewards,
+  });
   const pro = usePro(
     account.state.status === "signedIn" ? account.state.userId : null,
   );
@@ -401,6 +413,10 @@ export default function App() {
                     rewards={rewards}
                     now={dailyNow}
                   />
+                )}
+
+                {route === "classes" && (
+                  <ClassesPage account={account.state} sub={sub} />
                 )}
 
                 {route === "pro" && (

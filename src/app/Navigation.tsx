@@ -9,6 +9,7 @@ import {
   Keyboard,
   Map as MapIcon,
   Medal,
+  School,
   Settings,
   Trophy,
   UserRound,
@@ -31,6 +32,7 @@ const ITEMS: Readonly<Record<NavRoute, { label: Text; Icon: LucideIcon }>> = {
   practice: { label: { fr: "Entraînement", en: "Practice" }, Icon: Keyboard },
   coach: { label: { fr: "Coach", en: "Coach" }, Icon: Dumbbell },
   leagues: { label: { fr: "Ligues", en: "Leagues" }, Icon: Trophy },
+  classes: { label: { fr: "Classes", en: "Classes" }, Icon: School },
   review: { label: { fr: "Révision", en: "Review" }, Icon: BrainCircuit },
   certificate: {
     label: { fr: "Test certifié", en: "Certified test" },
