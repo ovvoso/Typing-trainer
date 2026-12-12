@@ -500,7 +500,7 @@ export function HandsGuide({ lesson }: Props) {
       </div>
       <header className="flex flex-col gap-1">
         <span className="text-sm font-extrabold tracking-wider text-subtle uppercase">
-          {lesson.name} · {step + 1} / {STEPS.length}
+          {t(lesson.name)} · {step + 1} / {STEPS.length}
         </span>
         <h1 id="hands-title" className="text-3xl font-black text-text">
           {t(current.title)}

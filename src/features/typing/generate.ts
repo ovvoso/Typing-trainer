@@ -1,3 +1,4 @@
+import { localeStore } from "../../shared/i18n";
 import { createPreference } from "../../shared/storage";
 import { enWords, frWords, frWordsAccents } from "./words";
 
@@ -35,12 +36,22 @@ const FR_PLAIN = uniqueWords(frWords.map(stripAccents));
 const FR_ACCENTED = uniqueWords([...frWords, ...frWordsAccents]);
 const EN = uniqueWords(enWords);
 
-/** Langue choisie par l'utilisateur, mémorisée entre les visites. */
-export const langPreference = createPreference(
+const savedLang = createPreference(
   "lang",
-  "fr",
+  "",
   (value): value is Lang => value === "fr" || value === "en",
 );
+
+/**
+ * Langue des mots de l'entraînement, mémorisée entre les visites. Tant
+ * qu'elle n'a pas été choisie, c'est celle de l'interface.
+ */
+export const langPreference = {
+  load: (): Lang => savedLang.load() || localeStore.get(),
+  save: (lang: Lang) => {
+    savedLang.save(lang);
+  },
+};
 
 /** Dictionnaire utilisé pour une langue et l'option « accents ». */
 export function wordPool(lang: Lang, accents: boolean): readonly string[] {
@@ -194,15 +205,19 @@ export function drillGroups(
 const MIN_LESSON_POOL = 12;
 const lessonPools = new Map<string, readonly string[]>();
 
-/** Mots français écrits uniquement avec les touches autorisées (mis en cache). */
-export function lessonWordPool(keys: string): readonly string[] {
-  let pool = lessonPools.get(keys);
+/** Mots écrits uniquement avec les touches autorisées (mis en cache). */
+export function lessonWordPool(
+  keys: string,
+  lang: Lang = "fr",
+): readonly string[] {
+  const cacheKey = `${lang}:${keys}`;
+  let pool = lessonPools.get(cacheKey);
   if (!pool) {
     const allowed = new Set(keys);
-    pool = FR_ACCENTED.filter((word) =>
+    pool = (lang === "en" ? EN : FR_ACCENTED).filter((word) =>
       Array.from(word).every((char) => allowed.has(char)),
     );
-    lessonPools.set(keys, pool);
+    lessonPools.set(cacheKey, pool);
   }
   return pool;
 }
@@ -222,8 +237,12 @@ function generateTextWords(texts: readonly string[], count: number): string[] {
 }
 
 /** Vrais mots d'une leçon : les nouvelles touches sortent plus souvent. */
-function generateLessonWords(lesson: LessonText, count: number): string[] {
-  const pool = lesson.list ?? lessonWordPool(lesson.keys);
+function generateLessonWords(
+  lesson: LessonText,
+  count: number,
+  lang: Lang,
+): string[] {
+  const pool = lesson.list ?? lessonWordPool(lesson.keys, lang);
   if (!lesson.list && pool.length < MIN_LESSON_POOL) {
     return generateDrill(lesson.keys, lesson.newKeys, count);
   }
@@ -252,7 +271,7 @@ export function generateWords(
   }
 
   const lessonWords = opts.lesson
-    ? generateLessonWords(opts.lesson, count)
+    ? generateLessonWords(opts.lesson, count, opts.lang ?? "fr")
     : null;
   const pool = wordPool(opts.lang ?? "fr", !!opts.accents);
 

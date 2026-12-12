@@ -106,7 +106,7 @@ export function LessonsPage({
         onType={onType}
         onPlayed={onPlayed}
         place={{
-          label: `${t({ fr: "Parcours métier", en: "Career track" })} · ${track.title}`,
+          label: `${t({ fr: "Parcours métier", en: "Career track" })} · ${t(track.title)}`,
           back: trackHref(track),
           next: last ? null : (track.lessons[index + 1] ?? null),
         }}

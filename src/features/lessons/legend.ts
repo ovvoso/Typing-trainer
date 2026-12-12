@@ -27,7 +27,10 @@ export function legendLesson(chapter: Chapter): Lesson | undefined {
     base && {
       ...base,
       id: legendId(chapter),
-      name: `${chapter.title} légendaire`,
+      name: {
+        fr: `${chapter.title.fr} légendaire`,
+        en: `Legendary ${chapter.title.en.toLowerCase()}`,
+      },
       length: Math.min(base.length, LEGEND_MAX_WORDS),
     }
   );

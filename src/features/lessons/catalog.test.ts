@@ -60,9 +60,13 @@ describe("parcours selon la disposition", () => {
   );
 
   it("nomme les touches de chaque disposition", () => {
-    expect(findLesson("l1", "azerty")?.name).toBe("Index : f et j");
-    expect(findLesson("l1", "bepo")?.name).toBe("Index : e et t");
-    expect(findLesson("l3", "qwerty")?.name).toBe("Auriculaires : a et ;");
+    expect(findLesson("l1", "azerty")?.name.fr).toBe("Index : f et j");
+    expect(findLesson("l1", "bepo")?.name.fr).toBe("Index : e et t");
+    expect(findLesson("l3", "qwerty")?.name.fr).toBe("Auriculaires : a et ;");
+    expect(findLesson("l3", "qwerty")?.name.en).toBe("Little fingers: a and ;");
+    expect(findLesson("home-gh-mix", "azerty")?.name.en).toBe(
+      "Together: f, g, h and j",
+    );
   });
 
   it("donne le même rang à une leçon quelle que soit la disposition", () => {

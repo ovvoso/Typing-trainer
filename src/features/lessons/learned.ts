@@ -5,6 +5,7 @@
  */
 
 import type { LayoutId } from "../keyboard/layout";
+import type { Lang } from "../typing/generate";
 import {
   accentsPreference,
   drillGroups,
@@ -70,6 +71,7 @@ export function usesOnly(
 export function learnedPool(
   progress: Readonly<LessonProgress>,
   layout: LayoutId,
+  lang: Lang = langPreference.load(),
 ): { keys: string | null; capitals: boolean; pool: readonly string[] } {
   const keys = learnedKeys(progress, layout);
   const capitals = keys === null || capitalsLearned(progress, layout);
@@ -77,13 +79,10 @@ export function learnedPool(
     return {
       keys,
       capitals,
-      pool: wordPool(
-        langPreference.load(),
-        accentsPreference.load() === "true",
-      ),
+      pool: wordPool(lang, accentsPreference.load() === "true"),
     };
   }
-  const pool = lessonWordPool(keys);
+  const pool = lessonWordPool(keys, lang);
   return {
     keys,
     capitals,

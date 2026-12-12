@@ -31,6 +31,21 @@ test("l'anglais se choisit dans Réglages et reste choisi", async ({
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 });
 
+test.describe("navigateur en anglais", () => {
+  test.use({ locale: "en-US" });
+
+  test("l'app s'ouvre en anglais sans réglage", async ({ page }) => {
+    await open(page, "#/lecons");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Lessons" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "The home row keys" }),
+    ).toBeVisible();
+  });
+});
+
 test.describe("première visite", () => {
   test.use({ welcomed: false, handsDone: false });
 
@@ -61,7 +76,7 @@ test.describe("en anglais", () => {
       page.getByRole("heading", { level: 1, name: "Lessons" }),
     ).toBeVisible();
     await page
-      .getByRole("button", { name: /^Lesson 2 of \d+: Index : f et j/ })
+      .getByRole("button", { name: /^Lesson 2 of \d+: Index fingers: f and j/ })
       .click();
     await page.getByRole("button", { name: "Start", exact: true }).click();
     await page.getByRole("button", { name: "Let's go" }).click();

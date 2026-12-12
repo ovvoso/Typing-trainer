@@ -210,9 +210,9 @@ function ChapterSection({
           <span className="text-sm font-extrabold tracking-wider uppercase">
             {t({ fr: "Chapitre", en: "Chapter" })} {index + 1}
           </span>
-          <h2 className="truncate text-xl font-black">{chapter.title}</h2>
+          <h2 className="truncate text-xl font-black">{t(chapter.title)}</h2>
           <p className="hidden text-sm font-semibold sm:block">
-            {chapter.goal}
+            {t(chapter.goal)}
           </p>
         </div>
         <span className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center">
@@ -314,7 +314,7 @@ function ChapterSection({
           <li className="flex flex-col items-center">
             <LegendNode
               href={hrefFor("lessons", legendId(chapter))}
-              title={chapter.title}
+              title={t(chapter.title)}
               open={complete}
               done={legend}
               pro={pro}
@@ -455,8 +455,8 @@ function LessonNode({
           onClick={onToggle}
           aria-expanded={open}
           aria-label={t({
-            fr: `Leçon ${String(number)} sur ${String(total)} : ${lesson.name}, ${status}`,
-            en: `Lesson ${String(number)} of ${String(total)}: ${lesson.name}, ${status}`,
+            fr: `Leçon ${String(number)} sur ${String(total)} : ${lesson.name.fr}, ${status}`,
+            en: `Lesson ${String(number)} of ${String(total)}: ${lesson.name.en}, ${status}`,
           })}
           className={`press relative flex items-center justify-center rounded-full ${
             big ? "h-24 w-24" : "h-[76px] w-[76px]"
@@ -534,7 +534,7 @@ function LessonCard({
   return (
     <div
       role="dialog"
-      aria-label={lesson.name}
+      aria-label={t(lesson.name)}
       className={`absolute top-full z-20 mt-4 flex w-64 flex-col gap-3 rounded-3xl p-5 shadow-2xl sm:w-80 ${
         locked
           ? "border-2 border-border bg-surface text-text"
@@ -544,7 +544,7 @@ function LessonCard({
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col">
           <span className="text-lg leading-tight font-black">
-            {lesson.name}
+            {t(lesson.name)}
           </span>
           <span className="text-sm font-bold">
             {t({

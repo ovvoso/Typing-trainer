@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { enWords, frWords, frWordsAccents } from "./words";
-import { createWeightedPicker, generateWords, stripAccents } from "./generate";
+import {
+  createWeightedPicker,
+  generateWords,
+  lessonWordPool,
+  stripAccents,
+} from "./generate";
 
 const frPlain = new Set(frWords.map(stripAccents));
 
@@ -121,5 +126,18 @@ describe("français accentué", () => {
     for (const wrong of ["etre", "tres", "ete", "ecole", "fenetre", "reve"]) {
       expect(frWords).not.toContain(wrong);
     }
+  });
+});
+
+describe("leçons en anglais", () => {
+  it("tire des mots anglais écrits avec les touches de la leçon", () => {
+    const keys = "abcdefghijklmnopqrstuvwxyz";
+    const words = generateWords(30, {
+      lang: "en",
+      lesson: { keys, newKeys: "", words: true },
+    });
+    const english = new Set(lessonWordPool(keys, "en"));
+    expect(words.every((w) => english.has(w))).toBe(true);
+    expect(lessonWordPool(keys, "en")).not.toEqual(lessonWordPool(keys));
   });
 });
