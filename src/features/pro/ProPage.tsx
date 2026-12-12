@@ -329,7 +329,7 @@ function Status({
           })}
         </MascotSays>
         <a
-          href={hrefFor("profile")}
+          href={hrefFor("signIn")}
           className="press flex min-h-13 w-full max-w-sm items-center justify-center rounded-2xl bg-accent px-6 text-base font-extrabold tracking-wide text-on-accent uppercase [--press:color-mix(in_oklab,var(--color-accent),black_30%)]"
         >
           {t({ fr: "Se connecter", en: "Sign in" })}

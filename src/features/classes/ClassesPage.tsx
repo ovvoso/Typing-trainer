@@ -122,7 +122,7 @@ function SignedOut({
       </MascotSays>
       {!disabled && (
         <a
-          href={hrefFor("profile")}
+          href={hrefFor("signIn")}
           className="press flex min-h-13 w-full max-w-sm items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-base font-extrabold tracking-wide text-on-accent uppercase [--press:color-mix(in_oklab,var(--color-accent),black_30%)]"
         >
           <LogIn size={20} aria-hidden="true" />

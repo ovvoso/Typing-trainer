@@ -9,6 +9,7 @@ export const ROUTES = [
   "stats",
   "settings",
   "profile",
+  "signIn",
   "review",
   "certificate",
   "badges",
@@ -67,6 +68,7 @@ export function navRouteOf(route: Route): NavRoute | null {
     case "review":
       return "stats";
     case "profile":
+    case "signIn":
       return "settings";
     case "coachSession":
       return "coach";
@@ -86,6 +88,7 @@ const HASHES: Readonly<Record<Route, string>> = {
   stats: "#/statistiques",
   settings: "#/reglages",
   profile: "#/profil",
+  signIn: "#/connexion",
   review: "#/revision",
   certificate: "#/certificat",
   badges: "#/badges",

@@ -5,6 +5,8 @@ import { Avatar } from "./Avatar";
 import type { AccountState } from "./useAccount";
 
 export const PROFILE_HREF = "#/profil";
+/** Profil ouvert sur le formulaire de connexion (compte existant). */
+export const SIGN_IN_HREF = "#/connexion";
 
 interface Props {
   state: AccountState;
@@ -47,7 +49,7 @@ export function AccountMenu({
   if (state.status === "signedOut") {
     return (
       <a
-        href={PROFILE_HREF}
+        href={SIGN_IN_HREF}
         aria-label={signIn}
         title={signIn}
         className="flex min-h-11 items-center justify-center gap-3 rounded-2xl px-2 font-bold text-subtle transition-colors hover:bg-surface hover:text-text lg:justify-start"

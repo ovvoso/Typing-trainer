@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
+  ArrowLeft,
   Camera,
   Crown,
   Check,
@@ -15,7 +16,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { hrefFor } from "../../app/routes";
+import { goBack, hrefFor } from "../../app/routes";
 import { Button } from "../../shared/ui/Button";
 import { IconTile } from "../../shared/ui/IconTile";
 import { List, ListRow } from "../../shared/ui/List";
@@ -54,6 +55,8 @@ interface Props {
   xp: number;
   /** Abonné frappe Pro. */
   pro: boolean;
+  /** Hors connexion : ouvrir le formulaire de connexion plutôt que l'inscription. */
+  signIn?: boolean;
 }
 
 const INPUT =
@@ -82,34 +85,64 @@ export function ProfilePage({
   streak,
   xp,
   pro,
+  signIn = false,
 }: Props) {
   const { state } = account;
 
-  if (state.status === "signedIn") {
-    return (
-      <SignedInProfile
-        state={state}
-        account={account}
-        onSignOut={() => {
-          void account.signOut();
-        }}
-        progress={progress}
-        history={history}
-        streak={streak}
-        xp={xp}
-        pro={pro}
-      />
-    );
-  }
+  return (
+    <div className="flex flex-col gap-4">
+      <BackToSettings />
+      {state.status === "signedIn" ? (
+        <SignedInProfile
+          state={state}
+          account={account}
+          onSignOut={() => {
+            void account.signOut();
+          }}
+          progress={progress}
+          history={history}
+          streak={streak}
+          xp={xp}
+          pro={pro}
+        />
+      ) : (
+        <SignedOutProfile
+          account={account}
+          initialMode={signIn ? "signin" : "signup"}
+        />
+      )}
+    </div>
+  );
+}
 
-  return <SignedOutProfile account={account} />;
+/** Le profil s'ouvre depuis les réglages : retour vers eux. */
+function BackToSettings() {
+  const t = useT();
+  return (
+    <Button
+      variant="ghost"
+      className="self-start !px-2"
+      onClick={() => {
+        goBack(hrefFor("settings"));
+      }}
+      icon={<ArrowLeft size={22} strokeWidth={2.5} aria-hidden="true" />}
+    >
+      {t({ fr: "Réglages", en: "Settings" })}
+    </Button>
+  );
 }
 
 /** Hors connexion : créer son profil, se connecter ou retrouver l'accès. */
-function SignedOutProfile({ account }: { account: Account }) {
+function SignedOutProfile({
+  account,
+  initialMode,
+}: {
+  account: Account;
+  initialMode: AuthMode;
+}) {
   const t = useT();
   const { state } = account;
-  const [mode, setMode] = useState<AuthMode>("signup");
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const texts = AUTH_TEXTS[mode];
 
   return (

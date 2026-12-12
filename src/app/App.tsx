@@ -431,8 +431,10 @@ export default function App() {
                   route === "sales" ||
                   route === "privacy") && <LegalPage id={route} />}
 
-                {route === "profile" && (
+                {(route === "profile" || route === "signIn") && (
                   <ProfilePage
+                    key={route}
+                    signIn={route === "signIn"}
                     account={account}
                     pro={isPro}
                     progress={progress}
