@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 import { Flame, Target } from "lucide-react";
 import { useT, type Locale } from "../../shared/i18n";
-import { Card } from "../../shared/ui/Card";
 import { Segmented } from "../../shared/ui/Segmented";
 import { usePopover } from "../../shared/usePopover";
 import { GOAL_CHOICES, type DailySummary, type GoalMinutes } from "./daily";
 
-interface Props {
+export interface DailyGoalProps {
   summary: DailySummary;
   goalMinutes: GoalMinutes;
   onSetGoal: (minutes: GoalMinutes) => void;
@@ -102,7 +101,7 @@ export function DailyGoalButton({
   onSetGoal,
   badge,
   children,
-}: Props & {
+}: DailyGoalProps & {
   /** Indicateur affiché avant la série (ex. XP). */
   badge?: ReactNode;
   /** Contenu ajouté sous l'objectif dans le menu (ex. quêtes). */
@@ -168,10 +167,11 @@ export function DailyGoalButton({
   );
 }
 
-function GoalSummary({
+/** Objectif et série du jour (menu de l'en-tête et colonne de droite). */
+export function GoalSummary({
   summary,
   goalMinutes,
-}: Pick<Props, "summary" | "goalMinutes">) {
+}: Pick<DailyGoalProps, "summary" | "goalMinutes">) {
   const t = useT();
   const done = Math.min(minutes(summary.todayMs), goalMinutes);
   return (
@@ -203,19 +203,5 @@ function GoalSummary({
         </span>
       </div>
     </div>
-  );
-}
-
-/** Carte de la colonne de droite (grand écran). */
-export function DailyGoalCard({ summary, goalMinutes, onSetGoal }: Props) {
-  const t = useT();
-  return (
-    <Card
-      title={t({ fr: "Objectif du jour", en: "Daily goal" })}
-      aside={<StreakBadge streak={summary.streak} />}
-    >
-      <GoalSummary summary={summary} goalMinutes={goalMinutes} />
-      <GoalChoices value={goalMinutes} onChange={onSetGoal} />
-    </Card>
   );
 }

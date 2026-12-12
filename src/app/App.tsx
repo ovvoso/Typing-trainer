@@ -8,7 +8,7 @@ import {
 } from "react";
 import { BottomNav, Logo, Sidebar } from "./Navigation";
 import { UpdateToast } from "../features/pwa/UpdateToast";
-import { AccountMenu, AccountPromo } from "../features/account/AccountMenu";
+import { AccountMenu } from "../features/account/AccountMenu";
 import { useAccount } from "../features/account/useAccount";
 import { hrefFor, navigate, useAppLocation } from "./routes";
 import { clearHistory } from "../features/stats/history";
@@ -20,14 +20,14 @@ import {
   LayoutContext,
   useKeyboardLayout,
 } from "../features/keyboard/LayoutContext";
-import { DailyGoalButton, DailyGoalCard } from "../features/goals/DailyGoal";
+import { DailyGoalButton } from "../features/goals/DailyGoal";
 import {
   dayKey,
   setGoal,
   summarize,
   type GoalMinutes,
 } from "../features/goals/daily";
-import { QuestList, QuestsCard, XpBadge } from "../features/rewards/Quests";
+import { QuestList, XpBadge } from "../features/rewards/Quests";
 import { questProgress, totalXp } from "../features/rewards/rewards";
 import { userData, useUserData } from "../features/sync/userData";
 import { useSync } from "../features/sync/useSync";
@@ -105,6 +105,9 @@ const ClassesPage = lazy(() =>
   import("../features/classes/ClassesPage").then((m) => ({
     default: m.ClassesPage,
   })),
+);
+const RightRail = lazy(() =>
+  import("./RightRail").then((m) => ({ default: m.RightRail })),
 );
 const NotFoundPage = lazy(() =>
   import("../features/errors/NotFoundPage").then((m) => ({
@@ -462,9 +465,14 @@ export default function App() {
 
             {!focused && (
               <aside className="sticky top-10 hidden w-80 shrink-0 flex-col gap-6 self-start xl:flex">
-                <DailyGoalCard {...goalProps} />
-                <QuestsCard quests={quests} xp={xp} />
-                <AccountPromo state={account.state} />
+                <Suspense fallback={null}>
+                  <RightRail
+                    goal={goalProps}
+                    quests={quests}
+                    xp={xp}
+                    account={account.state}
+                  />
+                </Suspense>
               </aside>
             )}
           </div>
