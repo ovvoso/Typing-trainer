@@ -38,6 +38,9 @@ import {
 } from "./classes";
 import { ClassRoster } from "./ClassRoster";
 import { StudentPage } from "./StudentPage";
+import { clearHomework, useHomework } from "./homework";
+import { refreshHomework } from "./homeworkSync";
+import { HomeworkRow } from "./HomeworkItem";
 import { classMemberPreference, pendingJoinPreference } from "./useClassSync";
 
 type SignedIn = Extract<AccountState, { status: "signedIn" }>;
@@ -161,6 +164,13 @@ function ClassList({
         const client = await loadClient();
         const found = await fetchClasses(client, account.userId);
         classMemberPreference.save(found.joined.length > 0 ? "true" : "false");
+        if (found.joined.length === 0) clearHomework();
+        else {
+          // Devoirs relus en arrière-plan (serveur sans devoirs : ignoré).
+          void refreshHomework(client, account.userId, userData.get()).catch(
+            () => undefined,
+          );
+        }
         next = { status: "ready", ...found };
       } catch (error) {
         next =
@@ -355,6 +365,8 @@ function JoinedClass({
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Text | null>(null);
+  const [now] = useState(Date.now);
+  const homework = useHomework().filter((h) => h.classId === schoolClass.id);
 
   const leave = async () => {
     setBusy(true);
@@ -396,6 +408,23 @@ function JoinedClass({
           </Button>
         )}
       </div>
+      {homework.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h3 className="text-sm font-extrabold tracking-wide text-subtle uppercase">
+            {t({ fr: "Devoirs", en: "Homework" })}
+          </h3>
+          <ul className="flex flex-col gap-2">
+            {homework.map((item) => (
+              <HomeworkRow
+                key={item.id}
+                assignment={item}
+                done={item.done}
+                now={now}
+              />
+            ))}
+          </ul>
+        </div>
+      )}
       {confirming && (
         <div className="flex flex-col gap-3 rounded-2xl border-2 border-error/40 bg-error/10 p-3">
           <p className="text-sm font-bold text-text">

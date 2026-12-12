@@ -341,3 +341,114 @@ export function membersCsv(
     .map((row) => row.map((f) => csvField(f, separator)).join(separator))
     .join("\r\n");
 }
+
+/** Devoir donné à toute une classe. */
+export interface Assignment {
+  id: string;
+  classId: string;
+  /** `lesson` : réussir une leçon ; `speed` : une partie à X mpm et Y %. */
+  kind: "lesson" | "speed";
+  lessonId: string | null;
+  targetWpm: number | null;
+  targetAccuracy: number | null;
+  /** Date limite `AAAA-MM-JJ`, ou `null`. */
+  dueOn: string | null;
+  createdAt: number;
+}
+
+/** Un élève a fait un devoir. */
+export interface AssignmentDone {
+  assignmentId: string;
+  userId: string;
+  doneAt: number;
+  wpm: number;
+  accuracy: number;
+}
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function parseAssignment(row: unknown): Assignment | null {
+  if (
+    !isRecord(row) ||
+    typeof row.id !== "string" ||
+    typeof row.class_id !== "string" ||
+    (row.kind !== "lesson" && row.kind !== "speed")
+  ) {
+    return null;
+  }
+  const lessonId = typeof row.lesson_id === "string" ? row.lesson_id : null;
+  const targetWpm = isFiniteNumber(row.target_wpm) ? row.target_wpm : null;
+  const targetAccuracy = isFiniteNumber(row.target_accuracy)
+    ? row.target_accuracy
+    : null;
+  if (row.kind === "lesson" && lessonId === null) return null;
+  if (row.kind === "speed" && (targetWpm === null || targetAccuracy === null)) {
+    return null;
+  }
+  return {
+    id: row.id,
+    classId: row.class_id,
+    kind: row.kind,
+    lessonId,
+    targetWpm,
+    targetAccuracy,
+    dueOn:
+      typeof row.due_on === "string" && DATE.test(row.due_on)
+        ? row.due_on
+        : null,
+    createdAt: time(row.created_at) ?? 0,
+  };
+}
+
+export function parseDone(row: unknown): AssignmentDone | null {
+  if (
+    !isRecord(row) ||
+    typeof row.assignment_id !== "string" ||
+    typeof row.user_id !== "string"
+  ) {
+    return null;
+  }
+  return {
+    assignmentId: row.assignment_id,
+    userId: row.user_id,
+    doneAt: time(row.done_at) ?? 0,
+    wpm: isFiniteNumber(row.wpm) ? row.wpm : 0,
+    accuracy: isFiniteNumber(row.accuracy) ? row.accuracy : 0,
+  };
+}
+
+/**
+ * Le devoir est-il fait, d'après les données de l'élève ? Leçon : réussie
+ * (même avant le devoir). Vitesse : une partie depuis le devoir qui atteint
+ * les deux objectifs. Renvoie la partie qui le prouve, ou `null`.
+ */
+export function completion(
+  assignment: Assignment,
+  data: Pick<UserData, "history" | "lessons">,
+): { wpm: number; accuracy: number } | null {
+  if (assignment.kind === "lesson") {
+    const stat =
+      assignment.lessonId === null
+        ? undefined
+        : data.lessons[assignment.lessonId];
+    return stat?.passed
+      ? { wpm: Math.round(stat.bestWpm), accuracy: Math.round(stat.bestAcc) }
+      : null;
+  }
+  const wpm = assignment.targetWpm ?? Infinity;
+  const accuracy = assignment.targetAccuracy ?? Infinity;
+  const run = data.history.runs.find(
+    (r) =>
+      r.date >= assignment.createdAt &&
+      Math.round(r.wpm) >= wpm &&
+      Math.round(r.accuracy) >= accuracy,
+  );
+  return run
+    ? { wpm: Math.round(run.wpm), accuracy: Math.round(run.accuracy) }
+    : null;
+}
+
+/** Devoir en retard : date limite passée (le jour même compte encore). */
+export function isOverdue(assignment: Assignment, now: number): boolean {
+  return assignment.dueOn !== null && assignment.dueOn < dayKey(now);
+}

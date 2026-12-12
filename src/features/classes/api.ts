@@ -1,8 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Text } from "../../shared/i18n";
 import {
+  parseAssignment,
   parseClass,
   parseDay,
+  parseDone,
+  type Assignment,
+  type AssignmentDone,
   parseMember,
   type ClassMember,
   type DayProgress,
@@ -23,7 +27,12 @@ export class ClassesUnavailableError extends Error {
 export class ClassError extends Error {
   constructor(
     readonly reason:
-      "unknownCode" | "full" | "tooMany" | "ownClass" | "notFound",
+      | "unknownCode"
+      | "full"
+      | "tooMany"
+      | "ownClass"
+      | "notFound"
+      | "tooManyAssignments",
   ) {
     super(reason);
     this.name = "ClassError";
@@ -41,6 +50,7 @@ const REASONS: Readonly<Record<string, ClassError["reason"]>> = {
   P0012: "tooMany",
   P0013: "ownClass",
   P0014: "notFound",
+  P0015: "tooManyAssignments",
 };
 
 /** Codes de PostgREST et PostgreSQL : fonction ou table inconnue. */
@@ -286,6 +296,92 @@ export async function syncStats(
   return typeof result.data === "number" ? result.data : 0;
 }
 
+const ASSIGNMENT_COLUMNS =
+  "id, class_id, kind, lesson_id, target_wpm, target_accuracy, due_on, created_at";
+
+/** Devoirs de ces classes, du plus récent au plus ancien. */
+export async function fetchAssignments(
+  client: SupabaseClient,
+  classIds: readonly string[],
+): Promise<Assignment[]> {
+  if (classIds.length === 0) return [];
+  const { data, error } = await client
+    .from("class_assignments")
+    .select(ASSIGNMENT_COLUMNS)
+    .in("class_id", classIds)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) fail(error);
+  return (data as unknown[]).flatMap((row) => {
+    const parsed = parseAssignment(row);
+    return parsed ? [parsed] : [];
+  });
+}
+
+/** Qui a fait ces devoirs (le formateur voit sa classe, l'élève lui-même). */
+export async function fetchDone(
+  client: SupabaseClient,
+  assignmentIds: readonly string[],
+): Promise<AssignmentDone[]> {
+  if (assignmentIds.length === 0) return [];
+  const { data, error } = await client
+    .from("class_assignment_done")
+    .select("assignment_id, user_id, done_at, wpm, accuracy")
+    .in("assignment_id", assignmentIds)
+    .limit(5000);
+  if (error) fail(error);
+  return (data as unknown[]).flatMap((row) => {
+    const parsed = parseDone(row);
+    return parsed ? [parsed] : [];
+  });
+}
+
+export async function assign(
+  client: SupabaseClient,
+  classId: string,
+  homework:
+    | { kind: "lesson"; lessonId: string; dueOn: string | null }
+    | {
+        kind: "speed";
+        targetWpm: number;
+        targetAccuracy: number;
+        dueOn: string | null;
+      },
+): Promise<Assignment> {
+  const result: Result = await client.rpc("class_assign", {
+    p_class: classId,
+    p_kind: homework.kind,
+    p_lesson_id: homework.kind === "lesson" ? homework.lessonId : null,
+    p_target_wpm: homework.kind === "speed" ? homework.targetWpm : null,
+    p_target_accuracy:
+      homework.kind === "speed" ? homework.targetAccuracy : null,
+    p_due_on: homework.dueOn,
+  });
+  if (result.error) fail(result.error);
+  const found = parseAssignment(result.data);
+  if (!found) throw new Error("Réponse inattendue du serveur");
+  return found;
+}
+
+export function unassign(client: SupabaseClient, assignmentId: string) {
+  return run(client, "class_unassign", { p_assignment: assignmentId });
+}
+
+/** Enregistre un devoir fait ; `false` si le serveur juge l'objectif manqué. */
+export async function markDone(
+  client: SupabaseClient,
+  assignmentId: string,
+  proof: { wpm: number; accuracy: number },
+): Promise<boolean> {
+  const result: Result = await client.rpc("class_assignment_done", {
+    p_assignment: assignmentId,
+    p_wpm: proof.wpm,
+    p_accuracy: proof.accuracy,
+  });
+  if (result.error) fail(result.error);
+  return result.data === true;
+}
+
 /** Message à montrer pour une erreur de ces fonctions. */
 export function explainClassError(error: unknown): Text {
   if (error instanceof ClassesUnavailableError) {
@@ -320,6 +416,11 @@ export function explainClassError(error: unknown): Text {
         return {
           fr: "Classe introuvable : elle a peut-être été supprimée.",
           en: "Class not found: it may have been deleted.",
+        };
+      case "tooManyAssignments":
+        return {
+          fr: "30 devoirs au plus par classe : retire d'abord un ancien devoir.",
+          en: "30 assignments at most per class: remove an old one first.",
         };
     }
   }

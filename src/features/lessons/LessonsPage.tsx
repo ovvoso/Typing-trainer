@@ -4,6 +4,7 @@ import type { Heatmap } from "../keyboard/heatmap";
 import { findWeakKeys } from "../review/review";
 import { wordsToReview } from "../review/missedWords";
 import { ReviewCard } from "../review/ReviewCard";
+import { HomeworkCard } from "../classes/HomeworkCard";
 import { NotFoundPage } from "../errors/NotFoundPage";
 import { useLayout } from "../keyboard/LayoutContext";
 import { useUserData } from "../sync/userData";
@@ -147,6 +148,7 @@ export function LessonsPage({
   }
   return (
     <>
+      <HomeworkCard />
       <ReviewCard weak={weak} missed={missed} pro={pro} />
       <TracksCard />
       <LessonMap

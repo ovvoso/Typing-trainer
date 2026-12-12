@@ -22,6 +22,7 @@ import {
   type SchoolClass,
 } from "./classes";
 import { DayChart } from "./DayChart";
+import { StudentHomework } from "./StudentHomework";
 
 type View =
   | { status: "loading" }
@@ -212,6 +213,8 @@ export function StudentPage({
           value={member.weekMinutes}
         />
       </section>
+
+      <StudentHomework classId={view.schoolClass.id} userId={member.userId} />
 
       <Card title={t({ fr: "Touches à travailler", en: "Keys to work on" })}>
         {member.weakKeys.length > 0 ? (
