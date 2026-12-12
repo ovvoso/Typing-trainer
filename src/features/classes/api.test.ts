@@ -87,6 +87,9 @@ describe("API du Plan Classe", () => {
           stars: 0,
           weekMinutes: 0,
           lastPlayedAt: null,
+          weakKeys: [],
+          day: "2026-12-12",
+          minutes: 0,
         },
       ),
     ).rejects.toBeInstanceOf(ClassesUnavailableError);
@@ -107,6 +110,9 @@ describe("API du Plan Classe", () => {
         stars: 9,
         weekMinutes: 25,
         lastPlayedAt: Date.parse("2026-12-11T10:00:00Z"),
+        weakKeys: ["q"],
+        day: "2026-12-12",
+        minutes: 9,
       },
     );
     expect(count).toBe(2);
@@ -115,8 +121,46 @@ describe("API du Plan Classe", () => {
       expect.objectContaining({
         p_xp: 121,
         p_last_played_at: "2026-12-11T10:00:00.000Z",
+        p_weak_keys: ["q"],
+        p_day: "2026-12-12",
+        p_day_minutes: 9,
       }),
     ]);
+  });
+
+  it("retombe sur l'ancienne version du serveur", async () => {
+    const answers: Result[] = [
+      { data: null, error: { code: "PGRST202", message: "no match" } },
+      { data: 1, error: null },
+    ];
+    const calls: [string, Record<string, unknown>][] = [];
+    const client = {
+      rpc: (name: string, args: Record<string, unknown>) => {
+        calls.push([name, args]);
+        return Promise.resolve(answers[calls.length - 1]);
+      },
+    } as unknown as SupabaseClient;
+    const count = await syncStats(
+      client,
+      { name: "Awa", avatarUrl: null },
+      {
+        xp: 1,
+        streak: 0,
+        bestWpm: 0,
+        recentWpm: 0,
+        accuracy: 0,
+        lessonsPassed: 0,
+        stars: 0,
+        weekMinutes: 0,
+        lastPlayedAt: null,
+        weakKeys: ["q"],
+        day: "2026-12-12",
+        minutes: 0,
+      },
+    );
+    expect(count).toBe(1);
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.[1]).not.toHaveProperty("p_day");
   });
 
   it("sépare les classes animées et suivies", async () => {

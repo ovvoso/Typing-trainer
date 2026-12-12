@@ -9,7 +9,7 @@ import {
   Trash2,
   UserMinus,
 } from "lucide-react";
-import { goBack, hrefFor } from "../../app/routes";
+import { classHref, goBack, hrefFor } from "../../app/routes";
 import {
   INTL_LOCALES,
   useLocale,
@@ -349,7 +349,12 @@ function MemberRow({
         <span className="flex items-center gap-3">
           <Avatar name={member.name} url={member.avatarUrl} size={40} />
           <span className="flex min-w-0 flex-col">
-            <span className="truncate font-black text-text">{member.name}</span>
+            <a
+              href={classHref(`${classId}/${member.userId}`)}
+              className="truncate font-black text-text underline decoration-border decoration-2 underline-offset-4 hover:decoration-accent"
+            >
+              {member.name}
+            </a>
             <span className="flex items-center gap-2 text-xs font-bold text-subtle">
               {t({
                 fr: `Niveau ${String(level)}`,

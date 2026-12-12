@@ -35,12 +35,12 @@ const DELAY_MS = 5000;
  */
 export function useClassSync(
   account: AccountState,
-  data: Pick<UserData, "history" | "lessons" | "daily" | "rewards">,
+  data: Pick<UserData, "history" | "lessons" | "daily" | "rewards" | "heatmap">,
 ): void {
   const signedIn = account.status === "signedIn";
   const name = signedIn ? account.name : "";
   const avatarUrl = signedIn ? account.avatarUrl : null;
-  const { history, lessons, daily, rewards } = data;
+  const { history, lessons, daily, rewards, heatmap } = data;
 
   useEffect(() => {
     if (!signedIn || classMemberPreference.load() !== "true") return;
@@ -51,7 +51,7 @@ export function useClassSync(
             client,
             { name, avatarUrl },
             classes.studentStats(
-              { history, lessons, daily, rewards },
+              { history, lessons, daily, rewards, heatmap },
               Date.now(),
             ),
           ),
@@ -66,5 +66,5 @@ export function useClassSync(
     return () => {
       clearTimeout(timer);
     };
-  }, [signedIn, name, avatarUrl, history, lessons, daily, rewards]);
+  }, [signedIn, name, avatarUrl, history, lessons, daily, rewards, heatmap]);
 }

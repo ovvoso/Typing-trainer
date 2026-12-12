@@ -183,6 +183,7 @@ export default function App() {
     lessons: progress,
     daily,
     rewards,
+    heatmap: heatmapState,
   });
   const pro = usePro(
     account.state.status === "signedIn" ? account.state.userId : null,

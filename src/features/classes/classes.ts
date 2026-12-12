@@ -9,6 +9,7 @@ import type { Locale } from "../../shared/i18n";
 import { dayKey, shiftDays } from "../../shared/day";
 import { isFiniteNumber, isRecord } from "../../shared/storage";
 import { dayMs, summarize } from "../goals/daily";
+import { heatmapTotals, weakKeys } from "../keyboard/heatmap";
 import { totalXp } from "../rewards/rewards";
 import { bestWpm } from "../stats/history";
 import type { UserData } from "../sync/userData";
@@ -55,15 +56,27 @@ export interface StudentStats {
   /** Temps de frappe des 7 derniers jours. */
   weekMinutes: number;
   lastPlayedAt: number | null;
+  /** Touches où l'élève se trompe le plus, de la pire à la moins mauvaise. */
+  weakKeys: string[];
 }
+
+/** Ce que l'élève envoie en plus : sa journée, pour l'historique. */
+export interface StudentDay {
+  /** Date locale `AAAA-MM-JJ`. */
+  day: string;
+  minutes: number;
+}
+
+/** Touches difficiles envoyées au formateur. */
+export const WEAK_KEYS_SENT = 5;
 
 /** Parties prises pour la vitesse et la précision récentes. */
 const RECENT_RUNS = 10;
 
 export function studentStats(
-  data: Pick<UserData, "history" | "lessons" | "daily" | "rewards">,
+  data: Pick<UserData, "history" | "lessons" | "daily" | "rewards" | "heatmap">,
   now: number,
-): StudentStats {
+): StudentStats & StudentDay {
   const runs = data.history.runs;
   const recent = runs.slice(-RECENT_RUNS);
   const average = (values: readonly number[]) =>
@@ -88,6 +101,11 @@ export function studentStats(
     stars: lessons.reduce((sum, l) => sum + l.stars, 0),
     weekMinutes: Math.round(weekMs / 60_000),
     lastPlayedAt: last ? last.date : null,
+    weakKeys: Object.keys(
+      weakKeys(heatmapTotals(data.heatmap), WEAK_KEYS_SENT),
+    ),
+    day: dayKey(now),
+    minutes: Math.round(dayMs(data.daily.days[dayKey(now)]) / 60_000),
   };
 }
 
@@ -158,7 +176,56 @@ export function parseMember(row: unknown): ClassMember | null {
     stars: n(row.stars),
     weekMinutes: n(row.week_minutes),
     lastPlayedAt: time(row.last_played_at),
+    weakKeys: Array.isArray(row.weak_keys)
+      ? row.weak_keys.filter((k): k is string => typeof k === "string")
+      : [],
   };
+}
+
+/** Une journée de l'élève, vue par son formateur. */
+export interface DayProgress {
+  /** Date `AAAA-MM-JJ`. */
+  day: string;
+  recentWpm: number;
+  accuracy: number;
+  minutes: number;
+  lessonsPassed: number;
+  xp: number;
+}
+
+export function parseDay(row: unknown): DayProgress | null {
+  if (
+    !isRecord(row) ||
+    typeof row.day !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(row.day)
+  ) {
+    return null;
+  }
+  const n = (value: unknown) => (isFiniteNumber(value) ? value : 0);
+  return {
+    day: row.day,
+    recentWpm: n(row.recent_wpm),
+    accuracy: n(row.accuracy),
+    minutes: n(row.minutes),
+    lessonsPassed: n(row.lessons_passed),
+    xp: n(row.xp),
+  };
+}
+
+/**
+ * Les `count` derniers jours jusqu'à `now`, du plus ancien au plus récent :
+ * un jour sans partie vaut `null` (trou dans la courbe, barre vide).
+ */
+export function lastDays(
+  progress: readonly DayProgress[],
+  count: number,
+  now: number,
+): { day: string; value: DayProgress | null }[] {
+  const byDay = new Map(progress.map((p) => [p.day, p]));
+  return Array.from({ length: count }, (_, i) => {
+    const day = dayKey(shiftDays(now, i - count + 1));
+    return { day, value: byDay.get(day) ?? null };
+  });
 }
 
 /** Colonnes du tableau du formateur, triables. */
@@ -240,6 +307,7 @@ export function membersCsv(
           "Étoiles",
           "Minutes (7 jours)",
           "Dernière partie",
+          "Touches difficiles",
         ]
       : [
           "Student",
@@ -252,6 +320,7 @@ export function membersCsv(
           "Stars",
           "Minutes (7 days)",
           "Last played",
+          "Difficult keys",
         ];
   const rows = members.map((m) => [
     m.name,
@@ -266,6 +335,7 @@ export function membersCsv(
     m.lastPlayedAt === null
       ? ""
       : new Date(m.lastPlayedAt).toISOString().slice(0, 10),
+    m.weakKeys.join(" "),
   ]);
   return [header, ...rows]
     .map((row) => row.map((f) => csvField(f, separator)).join(separator))

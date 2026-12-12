@@ -37,6 +37,7 @@ import {
   type SchoolClass,
 } from "./classes";
 import { ClassRoster } from "./ClassRoster";
+import { StudentPage } from "./StudentPage";
 import { classMemberPreference, pendingJoinPreference } from "./useClassSync";
 
 type SignedIn = Extract<AccountState, { status: "signedIn" }>;
@@ -75,7 +76,12 @@ export function ClassesPage({
   }
 
   if (sub && joinCode === "" && !sub.startsWith(JOIN_SEGMENT)) {
-    return <ClassRoster key={sub} classId={sub} />;
+    const [classId = "", userId] = sub.split("/");
+    return userId ? (
+      <StudentPage key={sub} classId={classId} userId={userId} />
+    ) : (
+      <ClassRoster key={sub} classId={classId} />
+    );
   }
   return (
     <ClassList

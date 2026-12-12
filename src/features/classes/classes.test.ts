@@ -7,6 +7,8 @@ import {
   isClassCode,
   isInactive,
   joinLink,
+  lastDays,
+  parseDay,
   membersCsv,
   normalizeCode,
   parseClass,
@@ -48,6 +50,7 @@ function member(over: Partial<ClassMember>): ClassMember {
     stars: 0,
     weekMinutes: 0,
     lastPlayedAt: null,
+    weakKeys: [],
     ...over,
   };
 }
@@ -90,9 +93,27 @@ describe("chiffres de l'élève", () => {
           },
         },
         rewards: { days: {} },
+        heatmap: {
+          clearedAt: 0,
+          devices: {
+            d1: {
+              since: 0,
+              updatedAt: 0,
+              keys: {
+                q: { attempts: 10, errors: 5 },
+                m: { attempts: 10, errors: 2 },
+                a: { attempts: 10, errors: 0 },
+                " ": { attempts: 10, errors: 9 },
+              },
+            },
+          },
+        },
       },
       NOW,
     );
+    expect(stats.weakKeys).toEqual(["q", "m"]);
+    expect(stats.day).toBe(dayKey(NOW));
+    expect(stats.minutes).toBe(3);
     expect(stats.bestWpm).toBe(100);
     // Les 10 dernières parties : 32 à 41.
     expect(stats.recentWpm).toBe(37);
@@ -110,10 +131,13 @@ describe("chiffres de l'élève", () => {
         lessons: {},
         daily: { goalMinutes: 5, goalUpdatedAt: 0, days: {} },
         rewards: { days: {} },
+        heatmap: { clearedAt: 0, devices: {} },
       },
       NOW,
     );
     expect(stats).toMatchObject({
+      weakKeys: [],
+      minutes: 0,
       bestWpm: 0,
       recentWpm: 0,
       accuracy: 0,
@@ -150,7 +174,12 @@ describe("lecture des lignes du serveur", () => {
       xp: 0,
       avatarUrl: null,
       lastPlayedAt: Date.parse("2026-12-11T10:00:00Z"),
+      weakKeys: [],
     });
+    expect(
+      parseMember({ user_id: "u1", name: "Awa", weak_keys: ["q", 3, "m"] })
+        ?.weakKeys,
+    ).toEqual(["q", "m"]);
     expect(parseMember({ name: "Awa" })).toBeNull();
   });
 });
@@ -206,9 +235,53 @@ describe("tableau du formateur", () => {
     const lines = csv.split("\r\n");
     expect(lines[0]?.startsWith("Élève;XP;")).toBe(true);
     expect(lines[1]?.startsWith('"Awa ""la rapide""; Diop";0;')).toBe(true);
-    expect(lines[1]?.endsWith(";2026-12-12")).toBe(true);
+    expect(lines[1]?.endsWith(";2026-12-12;")).toBe(true);
     // Jamais interprété comme une formule.
     expect(lines[2]?.startsWith("'=HYPERLINK(1);")).toBe(true);
     expect(membersCsv([], "en")).toMatch(/^Student,XP,/);
+  });
+});
+
+describe("historique d'un élève", () => {
+  it("lit les jours et refuse une date invalide", () => {
+    expect(
+      parseDay({ day: "2026-12-10", recent_wpm: 30, minutes: 12 }),
+    ).toEqual({
+      day: "2026-12-10",
+      recentWpm: 30,
+      accuracy: 0,
+      minutes: 12,
+      lessonsPassed: 0,
+      xp: 0,
+    });
+    expect(parseDay({ day: "10/12/2026" })).toBeNull();
+  });
+
+  it("aligne les derniers jours, avec des trous", () => {
+    const today = dayKey(NOW);
+    const days = lastDays(
+      [
+        {
+          day: today,
+          recentWpm: 30,
+          accuracy: 90,
+          minutes: 5,
+          lessonsPassed: 1,
+          xp: 10,
+        },
+      ],
+      3,
+      NOW,
+    );
+    expect(days.map((d) => d.day)).toEqual([
+      dayKey(shiftDays(NOW, -2)),
+      dayKey(shiftDays(NOW, -1)),
+      today,
+    ]);
+    expect(days.map((d) => d.value?.recentWpm ?? null)).toEqual([
+      null,
+      null,
+      30,
+    ]);
   });
 });
