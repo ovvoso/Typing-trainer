@@ -17,7 +17,17 @@ export const TRACKS_PREFIX = "metier";
 /** Liste des parcours (`#/lecons/metiers`, voir `routes.ts`). */
 export { TRACKS_HOME };
 
-export type TrackIcon = "briefcase" | "table" | "code" | "graduation";
+export type TrackIcon =
+  | "briefcase"
+  | "table"
+  | "code"
+  | "graduation"
+  | "headset"
+  | "calculator"
+  | "scale"
+  | "stethoscope"
+  | "newspaper"
+  | "store";
 
 export interface Track {
   id: string;
@@ -101,6 +111,49 @@ function track(
     lessons: [...lessons, final],
     stages: [...stages, { id: "exam", lessons: [final] }],
   };
+}
+
+/**
+ * Parcours complet de 12 leçons : 4 leçons de vocabulaire (mots tirés d'une
+ * liste), 4 de phrases, 3 de vrais documents, puis l'examen. Le contenu de
+ * la leçon n est `track-<id>-<n>`, celui de l'examen `track-<id>-exam`.
+ */
+function careerTrack(
+  id: string,
+  head: Omit<Track, "id" | "lessons" | "stages">,
+  names: readonly [
+    Text,
+    Text,
+    Text,
+    Text,
+    Text,
+    Text,
+    Text,
+    Text,
+    Text,
+    Text,
+    Text,
+  ],
+  exam: { name: Text; minWpm: number },
+): Track {
+  const base = exam.minWpm - 4;
+  const steps = names.map((name, i): Step => {
+    const stage = i < 4 ? 1 : i < 8 ? 2 : 3;
+    return {
+      stage,
+      name,
+      content: `track-${id}-${String(i + 1)}` as ContentId,
+      list: stage === 1,
+      length: stage === 1 ? 25 : stage === 2 ? 40 : 60,
+      targetWpm: base + (stage - 1) * 4,
+    };
+  });
+  return track(id, head, steps, {
+    name: exam.name,
+    content: `track-${id}-exam` as ContentId,
+    targetWpm: exam.minWpm + 6,
+    minWpm: exam.minWpm,
+  });
 }
 
 export const TRACKS: readonly Track[] = [
@@ -310,6 +363,201 @@ export const TRACKS: readonly Track[] = [
       content: "track-notes",
       targetWpm: 32,
       minWpm: 25,
+    },
+  ),
+  careerTrack(
+    "client",
+    {
+      title: {
+        fr: "Service client et messagerie",
+        en: "Customer service and messaging",
+      },
+      pitch: {
+        fr: "Réponses polies, chat, courriels et réclamations : rapide, clair et toujours aimable.",
+        en: "Polite replies, chat, emails and complaints: fast, clear and always friendly (in French).",
+      },
+      icon: "headset",
+      color: "teal",
+    },
+    [
+      { fr: "Mots du service client", en: "Customer service words" },
+      { fr: "Formules d'accueil", en: "Greetings" },
+      { fr: "Réclamations et retours", en: "Complaints and returns" },
+      { fr: "Numéros et références", en: "Numbers and references" },
+      { fr: "Premières réponses", en: "First replies" },
+      { fr: "Messages aux clients", en: "Messages to customers" },
+      { fr: "Excuses et solutions", en: "Apologies and solutions" },
+      { fr: "Assistance technique", en: "Technical support" },
+      { fr: "Réponse à une réclamation", en: "Answer to a complaint" },
+      { fr: "Conversation en direct", en: "Live chat" },
+      { fr: "Fiche d'appel", en: "Call report" },
+    ],
+    {
+      name: {
+        fr: "Examen : réponse à un client",
+        en: "Exam: reply to a customer",
+      },
+      minWpm: 26,
+    },
+  ),
+  careerTrack(
+    "compta",
+    {
+      title: { fr: "Comptabilité et gestion", en: "Accounting and management" },
+      pitch: {
+        fr: "Écritures, montants, TVA, budgets et bilans, sans une erreur de chiffre.",
+        en: "Entries, amounts, VAT, budgets and balance sheets, without a single wrong figure (in French).",
+      },
+      icon: "calculator",
+      color: "green",
+    },
+    [
+      { fr: "Mots de la comptabilité", en: "Accounting words" },
+      { fr: "Bilan et trésorerie", en: "Balance sheet and cash" },
+      { fr: "Montants et taux", en: "Amounts and rates" },
+      { fr: "Plan comptable", en: "Chart of accounts" },
+      { fr: "Opérations du jour", en: "Daily transactions" },
+      { fr: "TVA, remises et marges", en: "VAT, discounts and margins" },
+      { fr: "Écritures au journal", en: "Journal entries" },
+      { fr: "Rapprochement bancaire", en: "Bank reconciliation" },
+      { fr: "Note de frais", en: "Expense report" },
+      { fr: "Budget prévisionnel", en: "Budget forecast" },
+      { fr: "Bilan de fin d'année", en: "Year-end balance sheet" },
+    ],
+    {
+      name: { fr: "Examen : rapport de clôture", en: "Exam: closing report" },
+      minWpm: 24,
+    },
+  ),
+  careerTrack(
+    "juridique",
+    {
+      title: {
+        fr: "Juridique et administratif",
+        en: "Legal and administrative",
+      },
+      pitch: {
+        fr: "Contrats, articles, procurations et procès-verbaux, au mot près.",
+        en: "Contracts, articles, powers of attorney and minutes, word for word (in French).",
+      },
+      icon: "scale",
+      color: "indigo",
+    },
+    [
+      { fr: "Mots du droit", en: "Legal words" },
+      { fr: "Actes et documents", en: "Deeds and documents" },
+      { fr: "Les parties", en: "The parties" },
+      { fr: "Articles et délais", en: "Articles and deadlines" },
+      { fr: "Clauses de contrat", en: "Contract clauses" },
+      { fr: "Règlement intérieur", en: "Internal rules" },
+      { fr: "Procuration", en: "Power of attorney" },
+      { fr: "Mise en demeure", en: "Formal notice" },
+      { fr: "Contrat de bail", en: "Lease agreement" },
+      { fr: "Procès-verbal d'assemblée", en: "Meeting minutes" },
+      { fr: "Attestation de travail", en: "Employment certificate" },
+    ],
+    {
+      name: {
+        fr: "Examen : contrat de prestation",
+        en: "Exam: service contract",
+      },
+      minWpm: 26,
+    },
+  ),
+  careerTrack(
+    "medical",
+    {
+      title: {
+        fr: "Santé et secrétariat médical",
+        en: "Health and medical office",
+      },
+      pitch: {
+        fr: "Rendez-vous, ordonnances, comptes rendus et termes médicaux, avec soin.",
+        en: "Appointments, prescriptions, reports and medical terms, with care (in French).",
+      },
+      icon: "stethoscope",
+      color: "red",
+    },
+    [
+      { fr: "Mots du cabinet", en: "Clinic words" },
+      { fr: "Spécialités", en: "Specialties" },
+      { fr: "Symptômes et maladies", en: "Symptoms and illnesses" },
+      { fr: "Doses et mesures", en: "Doses and measures" },
+      { fr: "Prise de rendez-vous", en: "Booking appointments" },
+      { fr: "Lignes d'ordonnance", en: "Prescription lines" },
+      { fr: "Notes de consultation", en: "Consultation notes" },
+      { fr: "Analyses et résultats", en: "Tests and results" },
+      { fr: "Compte rendu de consultation", en: "Consultation report" },
+      { fr: "Ordonnance complète", en: "Full prescription" },
+      { fr: "Lettre au confrère", en: "Referral letter" },
+    ],
+    {
+      name: {
+        fr: "Examen : compte rendu d'hospitalisation",
+        en: "Exam: discharge report",
+      },
+      minWpm: 24,
+    },
+  ),
+  careerTrack(
+    "redaction",
+    {
+      title: {
+        fr: "Journalisme et rédaction web",
+        en: "Journalism and web writing",
+      },
+      pitch: {
+        fr: "Titres, articles, interviews et publications pour les réseaux sociaux.",
+        en: "Headlines, articles, interviews and social media posts (in French).",
+      },
+      icon: "newspaper",
+      color: "pink",
+    },
+    [
+      { fr: "Mots de la rédaction", en: "Newsroom words" },
+      { fr: "Mots-dièse et liens", en: "Hashtags and links" },
+      { fr: "Verbes et liaisons", en: "Verbs and linking words" },
+      { fr: "Villes et capitales", en: "Cities and capitals" },
+      { fr: "Titres d'actualité", en: "News headlines" },
+      { fr: "Citer ses sources", en: "Quoting sources" },
+      { fr: "Publications sociales", en: "Social media posts" },
+      { fr: "Conseils d'écriture", en: "Writing tips" },
+      { fr: "Article court", en: "Short article" },
+      { fr: "Interview", en: "Interview" },
+      { fr: "Article pratique", en: "How-to article" },
+    ],
+    {
+      name: { fr: "Examen : article de presse", en: "Exam: news article" },
+      minWpm: 28,
+    },
+  ),
+  careerTrack(
+    "commerce",
+    {
+      title: { fr: "Commerce et vente", en: "Retail and sales" },
+      pitch: {
+        fr: "Fiches produits, devis, bons de commande et messages qui font vendre.",
+        en: "Product sheets, quotes, purchase orders and messages that sell (in French).",
+      },
+      icon: "store",
+      color: "yellow",
+    },
+    [
+      { fr: "Mots de la vente", en: "Sales words" },
+      { fr: "Documents commerciaux", en: "Sales documents" },
+      { fr: "Prix et quantités", en: "Prices and quantities" },
+      { fr: "Qualités d'un produit", en: "Product qualities" },
+      { fr: "En boutique", en: "In the shop" },
+      { fr: "Fiches produits", en: "Product sheets" },
+      { fr: "Messages aux clients", en: "Messages to customers" },
+      { fr: "Techniques de vente", en: "Sales techniques" },
+      { fr: "Devis", en: "Quote" },
+      { fr: "Bon de commande", en: "Purchase order" },
+      { fr: "Rapport des ventes", en: "Sales report" },
+    ],
+    {
+      name: { fr: "Examen : offre commerciale", en: "Exam: sales offer" },
+      minWpm: 26,
     },
   ),
 ];

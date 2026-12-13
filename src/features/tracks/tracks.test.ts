@@ -11,13 +11,27 @@ import {
 } from "./tracks";
 
 describe("parcours métiers", () => {
-  it("propose quatre parcours qui finissent chacun par un test", () => {
+  it("propose dix parcours qui finissent chacun par un examen", () => {
     expect(TRACKS.map((t) => t.id)).toEqual([
       "secretariat",
       "saisie",
       "code",
       "etudes",
+      "client",
+      "compta",
+      "juridique",
+      "medical",
+      "redaction",
+      "commerce",
     ]);
+    // Les six nouveaux parcours ont déjà leurs 12 leçons en 3 étapes.
+    for (const track of TRACKS.slice(4)) {
+      expect(track.lessons, track.id).toHaveLength(12);
+      expect(
+        track.stages.map((s) => s.lessons.length),
+        track.id,
+      ).toEqual([4, 4, 3, 1]);
+    }
     for (const track of TRACKS) {
       const last = track.lessons.at(-1);
       expect(last?.kind, track.id).toBe("test");
@@ -42,7 +56,7 @@ describe("parcours métiers", () => {
       expect(lesson.content, lesson.id).toBeDefined();
       const content = lesson.content ? LESSON_CONTENT[lesson.content] : {};
       const size = (content.list?.length ?? 0) + (content.texts?.length ?? 0);
-      expect(size, lesson.id).toBeGreaterThanOrEqual(5);
+      expect(size, lesson.id).toBeGreaterThanOrEqual(content.list ? 12 : 4);
     }
   });
 
