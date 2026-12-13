@@ -5,11 +5,18 @@ import { isRecord } from "../../shared/storage";
  * L'app ne s'accorde jamais rien elle-même : elle lit ses droits et demande
  * au serveur de les changer (code promo, paiement confirmé).
  */
-import { isProActive, parseTime, type ProStatus } from "./access";
+import {
+  isClassPlanActive,
+  isProActive,
+  parseTime,
+  type ProStatus,
+} from "./access";
 import type { Text } from "../../shared/i18n";
 
 export {
+  hasClassesAccess,
   isCertificateUnlocked,
+  isClassPlanActive,
   isProActive,
   NO_PRO,
   parseTime,
@@ -23,6 +30,8 @@ export type RedeemResult =
   /** Code « certificat » utilisé sans certificat à débloquer. */
   | { status: "needs_certificate" }
   | { status: "ok"; grants: "pro"; proUntil: number }
+  /** Offre Classe offerte (école partenaire, essai). */
+  | { status: "ok"; grants: "class"; classUntil: number }
   | { status: "ok"; grants: "certificate"; certificate: string };
 
 export function parseRedeemResult(data: unknown): RedeemResult | null {
@@ -38,6 +47,12 @@ export function parseRedeemResult(data: unknown): RedeemResult | null {
         return proUntil === null
           ? null
           : { status: "ok", grants: "pro", proUntil };
+      }
+      if (data.grants === "class") {
+        const classUntil = parseTime(data.class_until ?? data.pro_until);
+        return classUntil === null
+          ? null
+          : { status: "ok", grants: "class", classUntil };
       }
       if (
         data.grants === "certificate" &&
@@ -69,7 +84,11 @@ export function isPromoCode(value: string): boolean {
 // Offres (prix par pays : voir pricing.ts)
 // ---------------------------------------------------------------------------
 
-export type OfferId = "monthly" | "yearly" | "certificate";
+export type OfferId =
+  "monthly" | "yearly" | "certificate" | "class_monthly" | "class_yearly";
+
+/** Abonnements : Pro, ou offre Classe pour les formateurs. */
+export type PlanOffer = Exclude<OfferId, "certificate">;
 
 export interface Offer {
   id: OfferId;
@@ -77,11 +96,21 @@ export interface Offer {
   period: Text;
 }
 
+/** Offres frappe Pro (pour soi). */
 export const OFFER_IDS: readonly OfferId[] = [
   "monthly",
   "yearly",
   "certificate",
 ];
+
+/** Offre Classe (formateurs, écoles). */
+export const CLASS_OFFER_IDS: readonly PlanOffer[] = [
+  "class_monthly",
+  "class_yearly",
+];
+
+/** Limites de l'offre Classe (les mêmes que le serveur). */
+export const CLASS_LIMITS = { classes: 3, studentsPerClass: 10 } as const;
 
 export const OFFERS: Readonly<Record<OfferId, Offer>> = {
   monthly: {
@@ -99,6 +128,16 @@ export const OFFERS: Readonly<Record<OfferId, Offer>> = {
     name: { fr: "Un certificat", en: "One certificate" },
     period: { fr: "à l'unité", en: "one-off" },
   },
+  class_monthly: {
+    id: "class_monthly",
+    name: { fr: "Classe mensuel", en: "Monthly Class" },
+    period: { fr: "par mois", en: "per month" },
+  },
+  class_yearly: {
+    id: "class_yearly",
+    name: { fr: "Classe annuel", en: "Yearly Class" },
+    period: { fr: "par an", en: "per year" },
+  },
 };
 
 /** On peut racheter Pro quand il reste au plus ce temps (comme le serveur). */
@@ -113,17 +152,24 @@ export type OfferAction = "buy" | "renew" | "upgrade" | "current" | "included";
 
 export function offerAction(
   status: ProStatus,
-  offer: "monthly" | "yearly",
+  offer: PlanOffer,
   now: number,
 ): OfferAction {
-  if (!isProActive(status, now)) return "buy";
-  const renewable = (status.proUntil ?? 0) - now <= RENEW_WINDOW_MS;
-  if (offer === "yearly") {
-    if (status.plan !== "yearly") return "upgrade";
+  const classOffer = offer === "class_monthly" || offer === "class_yearly";
+  const active = classOffer
+    ? isClassPlanActive(status, now)
+    : isProActive(status, now);
+  if (!active) return "buy";
+  const until = (classOffer ? status.classUntil : status.proUntil) ?? 0;
+  const plan = classOffer ? status.classPlan : status.plan;
+  const yearlyPlan = classOffer ? "class_yearly" : "yearly";
+  const renewable = until - now <= RENEW_WINDOW_MS;
+  if (offer === yearlyPlan) {
+    if (plan !== yearlyPlan) return "upgrade";
     return renewable ? "renew" : "current";
   }
   if (renewable) return "renew";
-  return status.plan === "monthly" ? "current" : "included";
+  return plan === offer ? "current" : "included";
 }
 
 /** Nom de l'offre en cours, pour « Pro annuel actif jusqu'au… ». */
@@ -131,4 +177,11 @@ export function planName(plan: ProStatus["plan"]): Text {
   if (plan === "monthly") return OFFERS.monthly.name;
   if (plan === "yearly") return OFFERS.yearly.name;
   return { fr: "frappe Pro", en: "frappe Pro" };
+}
+
+/** Nom de l'offre Classe en cours. */
+export function classPlanName(plan: ProStatus["classPlan"]): Text {
+  if (plan === "class_monthly") return OFFERS.class_monthly.name;
+  if (plan === "class_yearly") return OFFERS.class_yearly.name;
+  return { fr: "Offre Classe", en: "Class plan" };
 }

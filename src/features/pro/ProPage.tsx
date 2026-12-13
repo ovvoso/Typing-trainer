@@ -5,10 +5,12 @@ import {
   Briefcase,
   Shirt,
   ChartColumn,
+  ClipboardList,
   Check,
   Crown,
   Flame,
   Sparkles,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import { hrefFor } from "../../app/routes";
@@ -32,6 +34,10 @@ import {
   type Currency,
 } from "./pricing";
 import {
+  CLASS_LIMITS,
+  CLASS_OFFER_IDS,
+  classPlanName,
+  isClassPlanActive,
   isProActive,
   NO_PRO,
   OFFER_IDS,
@@ -41,6 +47,7 @@ import {
   type Offer,
   type OfferAction,
   type OfferId,
+  type PlanOffer,
 } from "./pro";
 import { PromoForm } from "./PromoForm";
 import { usePaymentConfig } from "./usePaymentConfig";
@@ -113,6 +120,38 @@ const FEATURES: readonly { Icon: LucideIcon; text: Text; soon?: true }[] = [
   },
 ];
 
+/** Ce que l'offre Classe donne au formateur. */
+const CLASS_FEATURES: readonly { Icon: LucideIcon; text: Text }[] = [
+  {
+    Icon: Users,
+    text: {
+      fr: `${String(CLASS_LIMITS.classes)} classes de ${String(CLASS_LIMITS.studentsPerClass)} élèves, invités par code ou par lien`,
+      en: `${String(CLASS_LIMITS.classes)} classes of ${String(CLASS_LIMITS.studentsPerClass)} students, invited by code or link`,
+    },
+  },
+  {
+    Icon: Crown,
+    text: {
+      fr: "frappe Pro inclus pour toi et pour tes élèves",
+      en: "frappe Pro included for you and your students",
+    },
+  },
+  {
+    Icon: ChartColumn,
+    text: {
+      fr: "Les progrès de chaque élève, jour après jour, et l'export CSV",
+      en: "Each student's progress, day by day, and CSV export",
+    },
+  },
+  {
+    Icon: ClipboardList,
+    text: {
+      fr: "Des devoirs : une leçon ou une vitesse à atteindre",
+      en: "Homework: a lesson or a speed to reach",
+    },
+  },
+];
+
 /** Ce qui reste gratuit, pour tout le monde. */
 const FREE: readonly Text[] = [
   { fr: "Toutes les leçons et l'entraînement", en: "All lessons and practice" },
@@ -146,6 +185,7 @@ export function ProPage({
   const [checkout, setCheckout] = useState<OfferId | null>(null);
   const country = countryOf(countryCode);
   const open = payment.view.status === "ready" && canPay(payment.view.value);
+  const status = view.status === "ready" ? view.value : NO_PRO;
 
   return (
     <div className="flex flex-col gap-8">
@@ -206,11 +246,7 @@ export function ProPage({
                 action={
                   offer === "certificate"
                     ? null
-                    : offerAction(
-                        view.status === "ready" ? view.value : NO_PRO,
-                        offer,
-                        now,
-                      )
+                    : offerAction(status, offer, now)
                 }
                 onChoose={
                   open && offer !== "certificate"
@@ -222,6 +258,17 @@ export function ProPage({
               />
             ))}
           </div>
+          <ClassOffers
+            currency={country.currency}
+            actionOf={(offer) => offerAction(status, offer, now)}
+            onChoose={
+              open
+                ? (offer) => {
+                    setCheckout(offer);
+                  }
+                : null
+            }
+          />
           <p className="text-sm text-subtle">
             {payment.view.status === "ready" &&
             payment.view.value.mode === "test" &&
@@ -337,13 +384,30 @@ function Status({
       </div>
     );
   }
-  if (view.status === "ready" && isProActive(view.value, now)) {
+  if (view.status === "ready" && isClassPlanActive(view.value, now)) {
+    const { classPlan, classUntil } = view.value;
     return (
       <MascotSays mood="cheer">
         {t({
-          fr: `${planName(view.value.plan).fr} actif jusqu'au ${longDate(view.value.proUntil ?? now, "fr")}. Merci d'être Pro !`,
-          en: `${planName(view.value.plan).en} active until ${longDate(view.value.proUntil ?? now, "en")}. Thanks for being Pro!`,
+          fr: `${classPlanName(classPlan).fr} actif jusqu'au ${longDate(classUntil ?? now, "fr")}. frappe Pro est inclus pour toi et tes élèves.`,
+          en: `${classPlanName(classPlan).en} active until ${longDate(classUntil ?? now, "en")}. frappe Pro is included for you and your students.`,
         })}
+      </MascotSays>
+    );
+  }
+  if (view.status === "ready" && isProActive(view.value, now)) {
+    const until = view.value.proUntil ?? now;
+    return (
+      <MascotSays mood="cheer">
+        {view.value.proSource === "teacher"
+          ? t({
+              fr: `frappe Pro t'est offert par ta classe jusqu'au ${longDate(until, "fr")}.`,
+              en: `frappe Pro is offered by your class until ${longDate(until, "en")}.`,
+            })
+          : t({
+              fr: `${planName(view.value.plan).fr} actif jusqu'au ${longDate(until, "fr")}. Merci d'être Pro !`,
+              en: `${planName(view.value.plan).en} active until ${longDate(until, "en")}. Thanks for being Pro!`,
+            })}
       </MascotSays>
     );
   }
@@ -368,6 +432,76 @@ function Status({
     );
   }
   return null;
+}
+
+/** Offre Classe : ce qu'elle donne et ses deux formules. */
+function ClassOffers({
+  currency,
+  actionOf,
+  onChoose,
+}: {
+  currency: Currency;
+  actionOf: (offer: PlanOffer) => OfferAction;
+  /** `null` : paiement fermé. */
+  onChoose: ((offer: PlanOffer) => void) | null;
+}) {
+  const t = useT();
+  return (
+    <section
+      aria-labelledby="class-offers"
+      className="mt-4 flex flex-col gap-4 rounded-3xl border-2 border-border bg-surface p-5 sm:p-6"
+    >
+      <div className="flex flex-col gap-1">
+        <h2 id="class-offers" className="text-xl font-black text-text">
+          {t({ fr: "Offre Classe", en: "Class plan" })}
+        </h2>
+        <p className="text-base text-subtle">
+          {t({
+            fr: "Pour les enseignants, écoles, centres de formation et cybercafés.",
+            en: "For teachers, schools, training centers and cybercafés.",
+          })}
+        </p>
+      </div>
+      <ul className="flex flex-col gap-3">
+        {CLASS_FEATURES.map(({ Icon, text }) => (
+          <li
+            key={text.fr}
+            className="flex items-center gap-3 text-base text-text"
+          >
+            <Icon
+              size={22}
+              aria-hidden="true"
+              className="shrink-0 text-accent-ink"
+            />
+            {t(text)}
+          </li>
+        ))}
+      </ul>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {CLASS_OFFER_IDS.map((offer) => (
+          <OfferCard
+            key={offer}
+            offer={OFFERS[offer]}
+            currency={currency}
+            action={actionOf(offer)}
+            onChoose={
+              onChoose
+                ? () => {
+                    onChoose(offer);
+                  }
+                : null
+            }
+          />
+        ))}
+      </div>
+      <p className="text-sm text-subtle">
+        {t({
+          fr: "Un établissement avec plus de classes ? Une offre sur devis arrive bientôt.",
+          en: "A school with more classes? A custom quote is coming soon.",
+        })}
+      </p>
+    </section>
+  );
 }
 
 /** Libellé du bouton d'une offre, selon l'abonnement en cours. */
@@ -400,16 +534,19 @@ function OfferCard({
 }) {
   const t = useT();
   const locale = useLocale();
-  const highlight = offer.id === "yearly";
-  const saving = yearlySaving(currency);
+  const highlight = offer.id === "yearly" || offer.id === "class_yearly";
+  const saving = yearlySaving(
+    currency,
+    offer.id === "class_yearly" ? "class" : "pro",
+  );
   return (
     <section
       aria-labelledby={`offer-${offer.id}`}
       className={`flex flex-col gap-3 rounded-3xl border-2 p-5 ${highlight ? "border-accent bg-accent/10" : "border-border bg-surface"}`}
     >
-      <h2 id={`offer-${offer.id}`} className="text-lg font-black text-text">
+      <h3 id={`offer-${offer.id}`} className="text-lg font-black text-text">
         {t(offer.name)}
-      </h2>
+      </h3>
       <p className="flex flex-col">
         <span className="text-2xl font-black text-text">
           {formatPrice(PRICES[currency][offer.id], currency, locale)}

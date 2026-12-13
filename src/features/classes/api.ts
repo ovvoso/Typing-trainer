@@ -32,7 +32,9 @@ export class ClassError extends Error {
       | "tooMany"
       | "ownClass"
       | "notFound"
-      | "tooManyAssignments",
+      | "tooManyAssignments"
+      | "planRequired"
+      | "closed",
   ) {
     super(reason);
     this.name = "ClassError";
@@ -51,6 +53,8 @@ const REASONS: Readonly<Record<string, ClassError["reason"]>> = {
   P0013: "ownClass",
   P0014: "notFound",
   P0015: "tooManyAssignments",
+  P0016: "planRequired",
+  P0017: "closed",
 };
 
 /** Codes de PostgREST et PostgreSQL : fonction ou table inconnue. */
@@ -399,13 +403,13 @@ export function explainClassError(error: unknown): Text {
         };
       case "full":
         return {
-          fr: "Cette classe est complète (200 élèves).",
-          en: "This class is full (200 students).",
+          fr: "Cette classe est complète (10 élèves). Demande à ton formateur.",
+          en: "This class is full (10 students). Ask your teacher.",
         };
       case "tooMany":
         return {
-          fr: "Tu as déjà 20 classes : supprime-en une pour en créer une autre.",
-          en: "You already have 20 classes: delete one to create another.",
+          fr: "Tu as déjà 3 classes : supprime-en une pour en créer une autre.",
+          en: "You already have 3 classes: delete one to create another.",
         };
       case "ownClass":
         return {
@@ -421,6 +425,16 @@ export function explainClassError(error: unknown): Text {
         return {
           fr: "30 devoirs au plus par classe : retire d'abord un ancien devoir.",
           en: "30 assignments at most per class: remove an old one first.",
+        };
+      case "planRequired":
+        return {
+          fr: "Il faut l'offre Classe active pour créer une classe ou donner un devoir.",
+          en: "You need an active Class plan to create a class or give homework.",
+        };
+      case "closed":
+        return {
+          fr: "Cette classe n'accepte plus d'élèves pour le moment. Préviens ton formateur.",
+          en: "This class is not taking students right now. Let your teacher know.",
         };
     }
   }

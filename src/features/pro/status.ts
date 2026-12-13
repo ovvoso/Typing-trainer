@@ -1,6 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isRecord } from "../../shared/storage";
-import { parseTime, ProUnavailableError, type ProStatus } from "./access";
+import {
+  parseTime,
+  ProUnavailableError,
+  type ProSource,
+  type ProStatus,
+} from "./access";
 
 /** Table ou fonction inconnue : script SQL de frappe Pro pas encore lancé. */
 const UNAVAILABLE = new Set(["PGRST202", "PGRST205", "42P01"]);
@@ -12,34 +17,80 @@ function fail(error: { code?: string; message: string }): never {
   throw new Error(error.message);
 }
 
-/** Abonnement et certificats débloqués du compte connecté. */
-export async function fetchProStatus(
+type Access = Omit<ProStatus, "certificates">;
+
+const SOURCES: readonly ProSource[] = ["pro", "class", "teacher"];
+
+/** Lit la réponse de `access_status` (voir 20261218000000_class_plan.sql). */
+export function parseAccessStatus(data: unknown): Access {
+  const row = isRecord(data) ? data : {};
+  return {
+    proUntil: parseTime(row.pro_until),
+    plan: row.plan === "monthly" || row.plan === "yearly" ? row.plan : null,
+    proSource: SOURCES.find((s) => s === row.pro_source) ?? null,
+    classUntil: parseTime(row.class_until),
+    classPlan:
+      row.class_plan === "class_monthly" || row.class_plan === "class_yearly"
+        ? row.class_plan
+        : null,
+    classOwner: row.class_owner === true,
+    classMember: row.class_member === true,
+  };
+}
+
+/** Ancien serveur (sans offre Classe) : lecture directe de `pro_access`. */
+async function readLegacyAccess(
   client: SupabaseClient,
   userId: string,
-): Promise<ProStatus> {
-  const readAccess = (columns: string) =>
+): Promise<Access> {
+  const read = (columns: string) =>
     client
       .from("pro_access")
       .select(columns)
       .eq("user_id", userId)
       .maybeSingle();
-  const [first, certificates] = await Promise.all([
-    readAccess("pro_until, plan"),
-    client.from("certificates").select("code").eq("user_id", userId),
-  ]);
+  const first = await read("pro_until, plan");
   // 42703 : colonne `plan` absente (script 20261212000000 pas encore lancé).
   const access =
-    first.error?.code === "42703" ? await readAccess("pro_until") : first;
+    first.error?.code === "42703" ? await read("pro_until") : first;
   if (access.error) fail(access.error);
+  const parsed = parseAccessStatus(access.data);
+  return {
+    ...parsed,
+    proSource:
+      parsed.proUntil !== null && parsed.proUntil > Date.now() ? "pro" : null,
+  };
+}
+
+async function readAccess(
+  client: SupabaseClient,
+  userId: string,
+): Promise<Access> {
+  const result: {
+    data: unknown;
+    error: { code?: string; message: string } | null;
+  } = await client.rpc("access_status");
+  // PGRST202 : script de l'offre Classe pas encore lancé.
+  if (result.error?.code === "PGRST202") {
+    return readLegacyAccess(client, userId);
+  }
+  if (result.error) fail(result.error);
+  return parseAccessStatus(result.data);
+}
+
+/** Abonnements (Pro, Classe) et certificats débloqués du compte connecté. */
+export async function fetchProStatus(
+  client: SupabaseClient,
+  userId: string,
+): Promise<ProStatus> {
+  const [access, certificates] = await Promise.all([
+    readAccess(client, userId),
+    client.from("certificates").select("code").eq("user_id", userId),
+  ]);
   if (certificates.error) fail(certificates.error);
-  const row: unknown = access.data;
   const rows: unknown = certificates.data;
   return {
-    proUntil: isRecord(row) ? parseTime(row.pro_until) : null,
-    plan:
-      isRecord(row) && (row.plan === "monthly" || row.plan === "yearly")
-        ? row.plan
-        : null,
+    ...access,
     certificates: new Set(
       (Array.isArray(rows) ? rows : []).flatMap((r: unknown) =>
         isRecord(r) && typeof r.code === "string" ? [r.code] : [],

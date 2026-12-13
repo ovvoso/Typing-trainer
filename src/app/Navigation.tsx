@@ -71,10 +71,13 @@ const SIDE_IDLE =
 export function Sidebar({
   route,
   footer,
+  hidden = [],
 }: {
   route: Route;
   /** Bas de la barre : accès au compte. */
   footer: ReactNode;
+  /** Pages sans objet pour ce compte (ex. Classes sans offre Classe). */
+  hidden?: readonly NavRoute[];
 }) {
   const t = useT();
   const current = navRouteOf(route);
@@ -128,7 +131,7 @@ export function Sidebar({
           </button>
           {open && (
             <MoreMenu
-              routes={EXTRA_ROUTES}
+              routes={EXTRA_ROUTES.filter((r) => !hidden.includes(r))}
               current={current}
               onPick={() => {
                 setOpen(false);
@@ -202,7 +205,14 @@ function TabIcon({ Icon, active }: { Icon: LucideIcon; active: boolean }) {
 }
 
 /** Barre d'onglets en bas de l'écran (mobile), avec un menu « Plus ». */
-export function BottomNav({ route }: { route: Route }) {
+export function BottomNav({
+  route,
+  hidden = [],
+}: {
+  route: Route;
+  /** Pages sans objet pour ce compte (ex. Classes sans offre Classe). */
+  hidden?: readonly NavRoute[];
+}) {
   const t = useT();
   const { open, setOpen, ref } = usePopover<HTMLDivElement>();
   const current = navRouteOf(route);
@@ -247,7 +257,7 @@ export function BottomNav({ route }: { route: Route }) {
         </button>
         {open && (
           <MoreMenu
-            routes={MORE_ROUTES}
+            routes={MORE_ROUTES.filter((r) => !hidden.includes(r))}
             current={current}
             onPick={() => {
               setOpen(false);

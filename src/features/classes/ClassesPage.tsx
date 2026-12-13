@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import {
   ChevronRight,
+  Crown,
   DoorOpen,
   GraduationCap,
   LogIn,
@@ -61,12 +62,23 @@ function currentStats() {
   return studentStats(userData.get(), Date.now());
 }
 
+/**
+ * Offre Classe du compte : `true` active, `false` absente ou finie, `null`
+ * pas encore connue.
+ */
+export type ClassPlan = boolean | null;
+
 export function ClassesPage({
   account,
   sub,
+  classPlan = null,
+  onAccessChange,
 }: {
   account: AccountState;
   sub?: string;
+  classPlan?: ClassPlan;
+  /** Après avoir rejoint ou créé une classe : relire les droits (Pro). */
+  onAccessChange?: () => void;
 }) {
   const joinCode = sub?.startsWith(`${JOIN_SEGMENT}/`)
     ? normalizeCode(sub.slice(JOIN_SEGMENT.length + 1))
@@ -90,6 +102,8 @@ export function ClassesPage({
     <ClassList
       account={account}
       initialCode={joinCode || pendingJoinPreference.load()}
+      classPlan={classPlan}
+      onAccessChange={onAccessChange}
     />
   );
 }
@@ -144,15 +158,20 @@ function SignedOut({
 function ClassList({
   account,
   initialCode,
+  classPlan,
+  onAccessChange,
 }: {
   account: SignedIn;
   initialCode: string;
+  classPlan: ClassPlan;
+  onAccessChange: (() => void) | undefined;
 }) {
   const t = useT();
   const [view, setView] = useState<View>({ status: "loading" });
   const [version, setVersion] = useState(0);
   const refresh = () => {
     setVersion((v) => v + 1);
+    onAccessChange?.();
   };
 
   useEffect(() => {
@@ -234,6 +253,8 @@ function ClassList({
       <TeacherSection
         account={account}
         classes={view.status === "ready" ? view.teaching : null}
+        classPlan={classPlan}
+        onCreated={onAccessChange}
       />
     </div>
   );
@@ -466,10 +487,14 @@ function JoinedClass({
 function TeacherSection({
   account,
   classes,
+  classPlan,
+  onCreated,
 }: {
   account: SignedIn;
   /** `null` : liste pas encore lue. */
   classes: SchoolClass[] | null;
+  classPlan: ClassPlan;
+  onCreated: (() => void) | undefined;
 }) {
   const t = useT();
   const id = useId();
@@ -489,6 +514,7 @@ function TeacherSection({
         clean,
         account.name,
       );
+      onCreated?.();
       navigate(classHref(created.id));
     } catch (e) {
       setError(explainClassError(e));
@@ -509,6 +535,10 @@ function TeacherSection({
           })}
         </p>
       </div>
+
+      {classPlan === false && (
+        <ClassPlanPromo ended={classes !== null && classes.length > 0} />
+      )}
 
       {classes && classes.length > 0 && (
         <ul className="flex flex-col gap-3">
@@ -540,45 +570,82 @@ function TeacherSection({
         </ul>
       )}
 
-      <form
-        onSubmit={(e) => void submit(e)}
-        className="flex flex-col gap-2 rounded-3xl border-2 border-dashed border-border p-4"
-      >
-        <label htmlFor={`${id}-name`} className={LABEL}>
-          {t({ fr: "Nouvelle classe", en: "New class" })}
-        </label>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <input
-            id={`${id}-name`}
-            value={name}
-            maxLength={60}
-            autoComplete="off"
-            placeholder={t({
-              fr: "Ex. Bureautique, groupe du soir",
-              en: "E.g. Office skills, evening group",
-            })}
-            onChange={(e) => {
-              setName(e.target.value);
-            }}
-            className={INPUT}
-          />
-          <Button
-            type="submit"
-            size="lg"
-            variant="secondary"
-            disabled={name.trim() === "" || busy}
-            icon={<Plus size={20} aria-hidden="true" />}
-            className="shrink-0"
-          >
-            {t({ fr: "Créer", en: "Create" })}
-          </Button>
-        </div>
-        {error && (
-          <p role="alert" className="text-sm font-semibold text-error">
-            {t(error)}
-          </p>
-        )}
-      </form>
+      {classPlan === true && (
+        <form
+          onSubmit={(e) => void submit(e)}
+          className="flex flex-col gap-2 rounded-3xl border-2 border-dashed border-border p-4"
+        >
+          <label htmlFor={`${id}-name`} className={LABEL}>
+            {t({ fr: "Nouvelle classe", en: "New class" })}
+          </label>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <input
+              id={`${id}-name`}
+              value={name}
+              maxLength={60}
+              autoComplete="off"
+              placeholder={t({
+                fr: "Ex. Bureautique, groupe du soir",
+                en: "E.g. Office skills, evening group",
+              })}
+              onChange={(e) => {
+                setName(e.target.value);
+              }}
+              className={INPUT}
+            />
+            <Button
+              type="submit"
+              size="lg"
+              variant="secondary"
+              disabled={name.trim() === "" || busy}
+              icon={<Plus size={20} aria-hidden="true" />}
+              className="shrink-0"
+            >
+              {t({ fr: "Créer", en: "Create" })}
+            </Button>
+          </div>
+          {error && (
+            <p role="alert" className="text-sm font-semibold text-error">
+              {t(error)}
+            </p>
+          )}
+        </form>
+      )}
     </section>
+  );
+}
+
+/** Offre Classe absente ou finie : ce qu'elle donne et où la prendre. */
+function ClassPlanPromo({ ended }: { ended: boolean }) {
+  const t = useT();
+  return (
+    <div className="flex flex-col gap-3 rounded-3xl border-2 border-accent/60 bg-accent/10 p-5">
+      <p className="flex items-center gap-2 text-lg font-black text-text">
+        <Crown size={22} aria-hidden="true" className="text-accent-ink" />
+        {ended
+          ? t({
+              fr: "Ton offre Classe est terminée",
+              en: "Your Class plan has ended",
+            })
+          : t({ fr: "Offre Classe", en: "Class plan" })}
+      </p>
+      <p className="text-base text-text">
+        {ended
+          ? t({
+              fr: "Tes classes restent consultables. Renouvelle l'offre pour inviter des élèves, donner des devoirs et leur rendre frappe Pro.",
+              en: "Your classes stay readable. Renew the plan to invite students, give homework and give them frappe Pro again.",
+            })
+          : t({
+              fr: "3 classes de 10 élèves, frappe Pro inclus pour toi et tes élèves, le suivi de chacun et des devoirs.",
+              en: "3 classes of 10 students, frappe Pro included for you and your students, progress tracking and homework.",
+            })}
+      </p>
+      <a
+        href={hrefFor("pro")}
+        className="press flex min-h-12 items-center justify-center rounded-2xl bg-accent px-6 text-base font-extrabold tracking-wide text-on-accent uppercase [--press:color-mix(in_oklab,var(--color-accent),black_30%)] sm:self-start"
+      >
+        {t({ fr: "Voir l'offre Classe", en: "See the Class plan" })}
+      </a>
+    </div>
   );
 }

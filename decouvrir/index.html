@@ -94,7 +94,7 @@
                 "name": "Je suis formateur : comment suivre mes élèves ?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Crée une classe depuis l'app (menu Plus, puis Classes) et partage son code ou son lien, par exemple sur WhatsApp. Chaque élève crée un compte gratuit et rejoint la classe : tu vois sa vitesse, sa précision, ses leçons et ses touches difficiles, et tu peux donner des devoirs. Les classes sont gratuites pendant la bêta."
+                  "text": "Crée une classe depuis l'app (menu Plus, puis Classes) et partage son code ou son lien, par exemple sur WhatsApp. Chaque élève crée un compte gratuit et rejoint la classe : tu vois sa vitesse, sa précision, ses leçons et ses touches difficiles, et tu peux donner des devoirs. Créer des classes demande l'offre Classe (3 classes de 10 élèves, frappe Pro inclus pour tes élèves) ; rejoindre une classe reste gratuit."
                 }
               },
               {
@@ -1249,9 +1249,9 @@
             </ul>
             <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
               <a
-                href="/#/classes"
+                href="/#/pro"
                 class="press inline-flex whitespace-nowrap min-h-13 items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-base font-extrabold tracking-wide text-on-accent uppercase [--press:color-mix(in_oklab,var(--color-accent),black_30%)] hover:brightness-105"
-                >Créer ma classe
+                >Découvrir l'offre Classe
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="20"
@@ -1269,7 +1269,8 @@
               ></a>
             </div>
             <p class="text-sm text-subtle">
-              Gratuit pendant la bêta, jusqu'à 200 élèves par classe.
+              Avec l'offre Classe : 3 classes de 10 élèves, frappe Pro inclus
+              pour tes élèves.
             </p>
           </div>
           <div class="relative pb-8 sm:pr-12">
@@ -1362,9 +1363,10 @@
         </h2>
         <p class="mt-3 max-w-2xl text-lg text-subtle">
           frappe Pro débloque tes certificats et des outils pour progresser plus
-          vite. Le prix s'adapte à ton pays.
+          vite. L'offre Classe sert aux formateurs et aux écoles. Le prix
+          s'adapte à ton pays.
         </p>
-        <div class="mt-10 grid gap-6 md:grid-cols-2">
+        <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           <article
             aria-labelledby="offre-gratuite"
             class="flex flex-col gap-5 rounded-3xl border-2 border-border p-6 sm:p-8"
@@ -1467,7 +1469,7 @@
                     aria-hidden="true"
                   >
                     <path d="M20 6 9 17l-5-5"></path></svg></span
-                ><span>Les classes pour les formateurs (bêta)</span>
+                ><span>Rejoindre la classe de ton formateur</span>
               </li>
             </ul>
             <a
@@ -1630,6 +1632,106 @@
             <p class="mt-auto text-sm text-subtle">
               Paiement par mobile money ou carte, bientôt disponible. Un
               certificat seul : 1 500 FCFA.
+            </p>
+          </article>
+          <article
+            aria-labelledby="offre-classe"
+            class="flex flex-col gap-5 rounded-3xl border-2 border-border p-6 sm:p-8 md:col-span-2 lg:col-span-1"
+          >
+            <div>
+              <h3 id="offre-classe" class="text-2xl font-black">Classe</h3>
+              <p class="mt-1 text-subtle">
+                Pour les formateurs, écoles et cybercafés.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-end gap-x-6 gap-y-2">
+              <p class="text-4xl font-black">
+                10 000 <span class="text-xl">FCFA / mois</span>
+              </p>
+              <p class="pb-1 font-bold text-subtle">ou 90 000 FCFA / an</p>
+            </div>
+            <ul class="flex flex-col gap-3 text-base">
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span>3 classes de 10 élèves, par code ou par lien</span>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span>frappe Pro inclus pour toi et tes élèves</span>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span>Les progrès de chaque élève, jour après jour</span>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg></span
+                ><span>Des devoirs, et l'export CSV pour tes bulletins</span>
+              </li>
+            </ul>
+            <a
+              href="/#/pro"
+              class="press inline-flex whitespace-nowrap min-h-13 items-center justify-center rounded-2xl border-2 border-border bg-surface px-6 text-base font-extrabold tracking-wide uppercase hover:bg-border/40 mt-auto"
+              >Voir l'offre Classe</a
+            >
+            <p class="text-sm text-subtle">
+              Plus de classes ? Une offre établissement sur devis arrive
+              bientôt.
             </p>
           </article>
         </div>
@@ -1800,8 +1902,9 @@
                 partage son code ou son lien, par exemple sur WhatsApp. Chaque
                 élève crée un compte gratuit et rejoint la classe : tu vois sa
                 vitesse, sa précision, ses leçons et ses touches difficiles, et
-                tu peux donner des devoirs. Les classes sont gratuites pendant
-                la bêta.
+                tu peux donner des devoirs. Créer des classes demande l'offre
+                Classe (3 classes de 10 élèves, frappe Pro inclus pour tes
+                élèves) ; rejoindre une classe reste gratuit.
               </p>
             </details>
             <details

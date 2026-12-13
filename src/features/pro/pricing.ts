@@ -41,10 +41,34 @@ const DEFAULT_COUNTRY = "SN";
 
 /** Montants en plus petite unité (FCFA, franc guinéen, centime d'euro). */
 export const PRICES: Readonly<Record<Currency, Record<OfferId, number>>> = {
-  XOF: { monthly: 2000, yearly: 15000, certificate: 1500 },
-  XAF: { monthly: 2000, yearly: 15000, certificate: 1500 },
-  GNF: { monthly: 30000, yearly: 225000, certificate: 22000 },
-  EUR: { monthly: 300, yearly: 2300, certificate: 230 },
+  XOF: {
+    monthly: 2000,
+    yearly: 15000,
+    certificate: 1500,
+    class_monthly: 10000,
+    class_yearly: 90000,
+  },
+  XAF: {
+    monthly: 2000,
+    yearly: 15000,
+    certificate: 1500,
+    class_monthly: 10000,
+    class_yearly: 90000,
+  },
+  GNF: {
+    monthly: 30000,
+    yearly: 225000,
+    certificate: 22000,
+    class_monthly: 150000,
+    class_yearly: 1350000,
+  },
+  EUR: {
+    monthly: 300,
+    yearly: 2300,
+    certificate: 230,
+    class_monthly: 1500,
+    class_yearly: 13500,
+  },
 };
 
 export function countryOf(code: string): Country {
@@ -150,7 +174,14 @@ export function formatPrice(
 }
 
 /** Économie de l'offre annuelle par rapport à douze mois (en %). */
-export function yearlySaving(currency: Currency): number {
-  const { monthly, yearly } = PRICES[currency];
+export function yearlySaving(
+  currency: Currency,
+  plan: "pro" | "class" = "pro",
+): number {
+  const prices = PRICES[currency];
+  const [monthly, yearly] =
+    plan === "class"
+      ? [prices.class_monthly, prices.class_yearly]
+      : [prices.monthly, prices.yearly];
   return Math.round((1 - yearly / (monthly * 12)) * 100);
 }
