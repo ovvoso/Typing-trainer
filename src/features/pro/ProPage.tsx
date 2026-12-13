@@ -425,8 +425,8 @@ function Status({
     return (
       <p role="alert" className="text-base font-semibold text-error">
         {t({
-          fr: "Impossible de lire ton accès Pro. Vérifie ta connexion.",
-          en: "Could not read your Pro access. Check your connection.",
+          fr: "Impossible de lire ton accès Pro pour le moment. Recharge la page dans un instant.",
+          en: "Could not read your Pro access right now. Reload the page in a moment.",
         })}
       </p>
     );

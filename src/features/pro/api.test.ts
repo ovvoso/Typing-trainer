@@ -113,6 +113,15 @@ describe("API de frappe Pro", () => {
     expect(status.classUntil).toBeNull();
   });
 
+  it("fonction en erreur : lit quand même l'abonnement Pro", async () => {
+    const { client } = fakeClient({
+      rpc: { data: null, error: { code: "42883", message: "x" } },
+      access: { data: { pro_until: "2999-01-01T00:00:00Z" }, error: null },
+    });
+    const status = await fetchProStatus(client, "u1");
+    expect(status.proSource).toBe("pro");
+  });
+
   it("sans abonnement : aucune date de fin", async () => {
     const { client } = fakeClient({});
     const status = await fetchProStatus(client, "u1");

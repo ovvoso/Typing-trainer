@@ -70,11 +70,9 @@ async function readAccess(
     data: unknown;
     error: { code?: string; message: string } | null;
   } = await client.rpc("access_status");
-  // PGRST202 : script de l'offre Classe pas encore lancé.
-  if (result.error?.code === "PGRST202") {
-    return readLegacyAccess(client, userId);
-  }
-  if (result.error) fail(result.error);
+  // Fonction absente (script de l'offre Classe pas encore lancé) ou en
+  // erreur (script lancé à moitié) : l'abonnement Pro se lit quand même.
+  if (result.error) return readLegacyAccess(client, userId);
   return parseAccessStatus(result.data);
 }
 
