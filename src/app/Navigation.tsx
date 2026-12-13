@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  Briefcase,
   Award,
   ChartColumn,
   Dumbbell,
@@ -31,6 +32,10 @@ const ITEMS: Readonly<Record<NavRoute, { label: Text; Icon: LucideIcon }>> = {
   coach: { label: { fr: "Coach", en: "Coach" }, Icon: Dumbbell },
   leagues: { label: { fr: "Ligues", en: "Leagues" }, Icon: Trophy },
   classes: { label: { fr: "Classes", en: "Classes" }, Icon: School },
+  tracks: {
+    label: { fr: "Parcours métiers", en: "Career tracks" },
+    Icon: Briefcase,
+  },
   certificate: {
     label: { fr: "Test certifié", en: "Certified test" },
     Icon: Award,

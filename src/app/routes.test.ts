@@ -79,6 +79,7 @@ describe("navigation", () => {
     expect(MORE_ROUTES).toEqual([
       "coach",
       "stats",
+      "tracks",
       "certificate",
       "classes",
       "settings",
