@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { LiveClac } from "../mascot/LiveClac";
 import type { Status } from "./engine";
+import { KeyboardGate } from "./KeyboardGate";
 import { TypingArea } from "./TypingArea";
 import { useT } from "../../shared/i18n";
 
@@ -35,6 +36,7 @@ export function TypingView({
   return (
     <div className="flex flex-col items-center gap-6">
       {header}
+      <KeyboardGate />
       {note && <p className="-mt-2 text-sm text-subtle">{note}</p>}
       {race}
 

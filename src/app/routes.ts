@@ -37,7 +37,6 @@ export const MAIN_ROUTES = [
 export const EXTRA_ROUTES = [
   "certificate",
   "classes",
-  "pro",
   "settings",
 ] as const satisfies readonly Route[];
 

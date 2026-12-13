@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import {
   Award,
   ChartColumn,
-  Crown,
   Dumbbell,
   Ellipsis,
   Keyboard,
@@ -38,7 +37,6 @@ const ITEMS: Readonly<Record<NavRoute, { label: Text; Icon: LucideIcon }>> = {
   },
   badges: { label: { fr: "Badges", en: "Badges" }, Icon: Medal },
   stats: { label: { fr: "Statistiques", en: "Stats" }, Icon: ChartColumn },
-  pro: { label: { fr: "frappe Pro", en: "frappe Pro" }, Icon: Crown },
   settings: { label: { fr: "Réglages", en: "Settings" }, Icon: Settings },
 };
 
