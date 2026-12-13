@@ -78,7 +78,7 @@ export function CertificateUnlock({
           })}
         </p>
         <a
-          href={hrefFor("profile")}
+          href={hrefFor("signIn")}
           className={`${LINK_BUTTON} bg-accent text-on-accent [--press:color-mix(in_oklab,var(--color-accent),black_30%)]`}
         >
           <LogIn size={20} aria-hidden="true" />

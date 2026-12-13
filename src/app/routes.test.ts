@@ -81,7 +81,6 @@ describe("navigation", () => {
       "stats",
       "certificate",
       "classes",
-      "pro",
       "settings",
     ]);
   });
@@ -95,6 +94,9 @@ describe("navigation", () => {
     expect(navRouteOf("profile")).toBe("settings");
     expect(navRouteOf("coachSession")).toBe("coach");
     expect(navRouteOf("lessons")).toBe("lessons");
+    expect(navRouteOf("signIn")).toBe("settings");
     expect(navRouteOf("terms")).toBeNull();
+    // Pro a son bouton dans la barre du haut, hors des menus.
+    expect(navRouteOf("pro")).toBeNull();
   });
 });

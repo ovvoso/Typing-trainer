@@ -84,7 +84,7 @@ export function PromoForm({
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
-          placeholder={t({ fr: "EX. AMIS2026", en: "E.G. FRIENDS2026" })}
+          placeholder={t({ fr: "TON CODE", en: "YOUR CODE" })}
           aria-invalid={status.kind === "error"}
           aria-describedby={status.kind === "error" ? `${id}-error` : undefined}
           onChange={(e) => {

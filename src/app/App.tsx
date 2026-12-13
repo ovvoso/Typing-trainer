@@ -36,6 +36,7 @@ import { useClassSync } from "../features/classes/useClassSync";
 import { isProActive } from "../features/pro/access";
 import { usePro } from "../features/pro/usePro";
 import { useReminders } from "../features/reminders/useReminders";
+import { ProButton } from "../features/pro/ProButton";
 import { welcomedPreference } from "../features/onboarding/welcomed";
 
 // Pages chargées à la demande (préchargées ensuite, et mises en cache par le
@@ -302,13 +303,19 @@ export default function App() {
         <Sidebar
           route={route}
           footer={
-            <AccountMenu
-              state={account.state}
-              onSignOut={signOut}
-              pro={isPro}
-              expanded
-              placement="up"
-            />
+            <>
+              {/* Grand écran : la barre du haut est masquée, Pro reste en vue. */}
+              <span className="hidden px-2 xl:block">
+                <ProButton pro={isPro} />
+              </span>
+              <AccountMenu
+                state={account.state}
+                onSignOut={signOut}
+                pro={isPro}
+                expanded
+                placement="up"
+              />
+            </>
           }
         />
 
@@ -322,6 +329,7 @@ export default function App() {
               <Logo compact />
             </span>
             <div className="flex items-center gap-1">
+              {!focused && <ProButton pro={isPro} />}
               <DailyGoalButton {...goalProps} badge={<XpBadge xp={xp} />}>
                 <div className="mt-5 flex flex-col gap-4 border-t-2 border-border pt-5">
                   <h2 className="text-lg font-extrabold text-text">
@@ -431,8 +439,10 @@ export default function App() {
                   route === "sales" ||
                   route === "privacy") && <LegalPage id={route} />}
 
-                {route === "profile" && (
+                {(route === "profile" || route === "signIn") && (
                   <ProfilePage
+                    key={route}
+                    signIn={route === "signIn"}
                     account={account}
                     pro={isPro}
                     progress={progress}
@@ -472,6 +482,7 @@ export default function App() {
                     quests={quests}
                     xp={xp}
                     account={account.state}
+                    pro={isPro}
                   />
                 </Suspense>
               </aside>

@@ -78,3 +78,22 @@ test("connexion puis déconnexion", async ({ page }) => {
     page.getByRole("button", { name: "J'ai déjà un compte" }),
   ).toBeVisible();
 });
+
+test.describe("app déjà ouverte", () => {
+  test.use({ welcomed: true, handsDone: true });
+
+  test("« Se connecter » ouvre la connexion, et le profil revient aux réglages", async ({
+    page,
+  }) => {
+    await page.goto("/#/reglages");
+    await page.getByRole("link", { name: "Se connecter" }).first().click();
+    await expect(page).toHaveURL(/#\/connexion$/);
+    await expect(
+      page.getByRole("button", { name: "Se connecter", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Ton nom ou pseudo")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Réglages" }).click();
+    await expect(page).toHaveURL(/#\/reglages$/);
+  });
+});
