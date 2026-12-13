@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo } from "react";
 import { hrefFor, navigate } from "../../app/routes";
 import type { Heatmap } from "../keyboard/heatmap";
 import { findWeakKeys } from "../review/review";
@@ -17,6 +17,7 @@ import { LessonPlayer } from "./LessonPlayer";
 import { isUnlocked, type LessonProgress } from "./progress";
 import { TrackPage, TracksCard, TracksHome } from "../tracks/TracksPages";
 import {
+  CERTIFICATE_SUFFIX,
   findTrack,
   trackHref,
   trackLessonState,
@@ -24,6 +25,12 @@ import {
   TRACKS_HOME,
 } from "../tracks/tracks";
 import { useT } from "../../shared/i18n";
+
+const TrackCertificate = lazy(() =>
+  import("../tracks/TrackCertificate").then((m) => ({
+    default: m.TrackCertificate,
+  })),
+);
 
 interface Props {
   progress: LessonProgress;
@@ -35,6 +42,8 @@ interface Props {
   heatmap: Heatmap;
   /** Abonné frappe Pro (révision ciblée, défis légendaires). */
   pro: boolean;
+  /** Nom du compte connecté (certificats de parcours). */
+  accountName?: string | null;
   onType: (correct: boolean) => void;
   onPlayed: (now: number) => void;
 }
@@ -45,6 +54,7 @@ export function LessonsPage({
   lessonId,
   heatmap,
   pro,
+  accountName = null,
   onType,
   onPlayed,
 }: Props) {
@@ -88,6 +98,20 @@ export function LessonsPage({
   const missed = useMemo(() => wordsToReview(words).length, [words]);
   if (found === undefined) return <NotFoundPage />;
   if (lessonId === TRACKS_HOME) return <TracksHome progress={progress} />;
+  if (trackId?.endsWith(CERTIFICATE_SUFFIX)) {
+    const track = findTrack(trackId.slice(0, -CERTIFICATE_SUFFIX.length));
+    if (!track) return <NotFoundPage />;
+    return (
+      <Suspense fallback={null}>
+        <TrackCertificate
+          track={track}
+          progress={progress}
+          pro={pro}
+          accountName={accountName}
+        />
+      </Suspense>
+    );
+  }
   if (trackId !== null) {
     const track = findTrack(trackId);
     if (!track) return <NotFoundPage />;

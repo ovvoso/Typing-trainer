@@ -15,7 +15,7 @@ import { FINGER_COLORS } from "../keyboard/fingerColors";
 import { useLayout } from "../keyboard/LayoutContext";
 import { VirtualKeyboard } from "../keyboard/VirtualKeyboard";
 import { Kbd } from "../typing/TypingFooter";
-import { PASS_ACCURACY, type Lesson } from "./catalog";
+import { passAccuracy, type Lesson } from "./catalog";
 import { useLocale, useT, type Locale } from "../../shared/i18n";
 
 interface Props {
@@ -158,8 +158,8 @@ export function LessonIntro({
           />
           <span>
             {t({
-              fr: `Pour valider : ${String(PASS_ACCURACY)} % de précision et ${String(lesson.minWpm)} mots par minute.`,
-              en: `To pass: ${String(PASS_ACCURACY)}% accuracy and ${String(lesson.minWpm)} words per minute.`,
+              fr: `Pour valider : ${String(passAccuracy(lesson))} % de précision et ${String(lesson.minWpm)} mots par minute.`,
+              en: `To pass: ${String(passAccuracy(lesson))}% accuracy and ${String(lesson.minWpm)} words per minute.`,
             })}
           </span>
         </p>

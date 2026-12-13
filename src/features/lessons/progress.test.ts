@@ -127,6 +127,18 @@ describe("progression des leçons", () => {
     });
   });
 
+  it("date la meilleure partie réussie d'un examen", () => {
+    const exam = { ...lesson("l1"), minWpm: 10, minAccuracy: 95 };
+    let progress = saveLessonResult({}, exam, 20, 96, 1000);
+    progress = saveLessonResult(progress, exam, 30, 90, 2000);
+    progress = saveLessonResult(progress, exam, 25, 97, 3000);
+    expect(progress.l1?.record).toEqual({ wpm: 25, accuracy: 97, date: 3000 });
+    // Une leçon ordinaire ne garde pas de date.
+    expect(
+      saveLessonResult({}, lesson("l1"), 30, 99).l1?.record,
+    ).toBeUndefined();
+  });
+
   it("signale la première validation", () => {
     const outcome = lessonOutcome({}, lesson("l1"), 20, 95);
     expect(outcome).toEqual({ passed: true, stars: 2, firstPass: true });

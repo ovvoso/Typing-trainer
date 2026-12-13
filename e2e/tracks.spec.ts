@@ -88,3 +88,41 @@ test("avec Pro : la leçon suivante du parcours s'ouvre", async ({ page }) => {
   await page.getByRole("button", { name: "Continuer le parcours" }).click();
   await expect(page.getByText("Parcours métier · Programmeur")).toBeVisible();
 });
+
+test("les étapes, l'examen, puis le certificat du parcours", async ({
+  page,
+}) => {
+  await asPro(page);
+  await page.addInitScript(() => {
+    const done = { passed: true, bestWpm: 30, bestAcc: 97, stars: 2 };
+    const data: Record<string, unknown> = {};
+    for (let n = 1; n <= 4; n++) data[`metier-secretariat-${String(n)}`] = done;
+    data["metier-secretariat-5"] = {
+      ...done,
+      record: { wpm: 31, accuracy: 96, date: Date.UTC(2026, 11, 13) },
+    };
+    localStorage.setItem(
+      "frappe.lessons",
+      JSON.stringify({ version: 2, data }),
+    );
+  });
+  await open(page, "#/lecons/metiers-secretariat");
+  for (const stage of [
+    "Étape 1 : les bases du métier",
+    "Étape 2 : les phrases",
+    "Étape 3 : les vrais documents",
+    "Examen du parcours",
+  ]) {
+    await expect(page.getByRole("heading", { name: stage })).toBeVisible();
+  }
+  await expect(page.getByText(/95 % de précision/)).toBeVisible();
+
+  await page.getByRole("link", { name: "Voir mon certificat" }).click();
+  const certificate = page.getByRole("article", {
+    name: "Certificat de parcours métier",
+  });
+  await expect(certificate).toBeVisible();
+  await expect(certificate.getByText("Secrétariat et courriers")).toBeVisible();
+  await expect(certificate.getByText("31", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Télécharger/ })).toBeVisible();
+});

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import {
   ArrowLeft,
+  Award,
   Briefcase,
   Check,
   ChevronRight,
@@ -18,10 +19,14 @@ import { Button } from "../../shared/ui/Button";
 import { ProgressBar } from "../../shared/ui/ProgressBar";
 import { CHAPTER_COLORS } from "../lessons/colors";
 import { Stars } from "../lessons/Stars";
-import type { LessonProgress } from "../lessons/store";
+import { passAccuracy, type Lesson } from "../lessons/catalog";
+import type { LessonProgress, LessonStat } from "../lessons/store";
 import { MascotSays } from "../mascot/Mascot";
 import {
+  EXAM_MINUTES,
+  STAGE_TITLES,
   TRACKS,
+  trackCertificateHref,
   trackHref,
   trackLessonState,
   tracksHref,
@@ -163,7 +168,79 @@ const STATE_TEXT: Readonly<Record<TrackLessonState, Text>> = {
   pro: { fr: "frappe Pro", en: "frappe Pro" },
 };
 
-/** Un parcours : ses leçons dans l'ordre, puis le test final. */
+/** Une leçon du parcours : état, objectif, étoiles. */
+function TrackLessonRow({
+  lesson,
+  state,
+  stat,
+}: {
+  lesson: Lesson;
+  state: TrackLessonState;
+  stat: LessonStat | undefined;
+}) {
+  const t = useT();
+  const playable = state === "open" || state === "done";
+  const test = lesson.kind === "test";
+  const body = (
+    <>
+      <span
+        className={`flex size-12 shrink-0 items-center justify-center rounded-full border-b-4 ${
+          state === "done"
+            ? "border-black/20 bg-[var(--track)] text-on-bright"
+            : state === "open"
+              ? "border-black/20 bg-[var(--track)] text-on-bright ring-4 ring-[var(--track)]/30"
+              : "border-border bg-border/60 text-subtle"
+        }`}
+      >
+        {state === "done" ? (
+          <Check size={24} strokeWidth={3} aria-hidden="true" />
+        ) : state === "pro" ? (
+          <Crown size={22} aria-hidden="true" fill="currentColor" />
+        ) : state === "locked" ? (
+          <Lock size={20} aria-hidden="true" />
+        ) : test ? (
+          <Trophy size={22} aria-hidden="true" />
+        ) : (
+          <Play size={22} aria-hidden="true" fill="currentColor" />
+        )}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-black text-text">{t(lesson.name)}</span>
+        <span className="text-sm font-semibold text-subtle">
+          {test
+            ? t({
+                fr: `Pour réussir : ${String(lesson.minWpm ?? 0)} mots par minute et ${String(passAccuracy(lesson))} % de précision, sur environ ${String(EXAM_MINUTES)} minutes`,
+                en: `To pass: ${String(lesson.minWpm ?? 0)} words per minute and ${String(passAccuracy(lesson))}% accuracy, for about ${String(EXAM_MINUTES)} minutes`,
+              })
+            : t({
+                fr: `Objectif : ${String(lesson.targetWpm)} mots par minute`,
+                en: `Goal: ${String(lesson.targetWpm)} words per minute`,
+              })}
+          <span className="sr-only">, {t(STATE_TEXT[state])}</span>
+        </span>
+      </span>
+      {stat && stat.stars > 0 && <Stars count={stat.stars} />}
+    </>
+  );
+  return (
+    <li>
+      {playable ? (
+        <a
+          href={hrefFor("lessons", lesson.id)}
+          className="press flex items-center gap-4 rounded-2xl border-2 border-b-4 border-border bg-surface p-3 [--press:var(--color-border)]"
+        >
+          {body}
+        </a>
+      ) : (
+        <div className="flex items-center gap-4 rounded-2xl border-2 border-dashed border-border p-3">
+          {body}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** Un parcours : ses étapes dans l'ordre, puis l'examen et le certificat. */
 export function TrackPage({
   track,
   progress,
@@ -211,80 +288,49 @@ export function TrackPage({
       {sum.certified && (
         <MascotSays mood="cheer" size={88}>
           {t({
-            fr: "Parcours terminé, test réussi ! Tu es prêt pour le métier.",
-            en: "Track complete, test passed! You're ready for the job.",
+            fr: "Parcours terminé, examen réussi ! Ton certificat t'attend en bas de la page.",
+            en: "Track complete, exam passed! Your certificate is waiting at the bottom of the page.",
           })}
         </MascotSays>
       )}
 
-      <ol
-        className="flex flex-col gap-3"
-        aria-label={t({ fr: "Leçons du parcours", en: "Track lessons" })}
-      >
-        {track.lessons.map((lesson, i) => {
-          const state = states[i] ?? "locked";
-          const stat = progress[lesson.id];
-          const playable = state === "open" || state === "done";
-          const test = lesson.kind === "test";
-          const body = (
-            <>
-              <span
-                className={`flex size-12 shrink-0 items-center justify-center rounded-full border-b-4 ${
-                  state === "done"
-                    ? "border-black/20 bg-[var(--track)] text-on-bright"
-                    : state === "open"
-                      ? "border-black/20 bg-[var(--track)] text-on-bright ring-4 ring-[var(--track)]/30"
-                      : "border-border bg-border/60 text-subtle"
-                }`}
-              >
-                {state === "done" ? (
-                  <Check size={24} strokeWidth={3} aria-hidden="true" />
-                ) : state === "pro" ? (
-                  <Crown size={22} aria-hidden="true" fill="currentColor" />
-                ) : state === "locked" ? (
-                  <Lock size={20} aria-hidden="true" />
-                ) : test ? (
-                  <Trophy size={22} aria-hidden="true" />
-                ) : (
-                  <Play size={22} aria-hidden="true" fill="currentColor" />
-                )}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-black text-text">{t(lesson.name)}</span>
-                <span className="text-sm font-semibold text-subtle">
-                  {test
-                    ? t({
-                        fr: `Pour réussir : ${String(lesson.minWpm ?? 0)} mots par minute et 90 % de précision`,
-                        en: `To pass: ${String(lesson.minWpm ?? 0)} words per minute and 90% accuracy`,
-                      })
-                    : t({
-                        fr: `Objectif : ${String(lesson.targetWpm)} mots par minute`,
-                        en: `Goal: ${String(lesson.targetWpm)} words per minute`,
-                      })}
-                  <span className="sr-only">, {t(STATE_TEXT[state])}</span>
-                </span>
-              </span>
-              {stat && stat.stars > 0 && <Stars count={stat.stars} />}
-            </>
-          );
-          return (
-            <li key={lesson.id}>
-              {playable ? (
-                <a
-                  href={hrefFor("lessons", lesson.id)}
-                  className="press flex items-center gap-4 rounded-2xl border-2 border-b-4 border-border bg-surface p-3 [--press:var(--color-border)]"
-                >
-                  {body}
-                </a>
-              ) : (
-                <div className="flex items-center gap-4 rounded-2xl border-2 border-dashed border-border p-3">
-                  {body}
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+      {track.stages.map((stage) => (
+        <section
+          key={stage.id}
+          aria-labelledby={`stage-${String(stage.id)}`}
+          className="flex flex-col gap-3"
+        >
+          <h2
+            id={`stage-${String(stage.id)}`}
+            className="text-sm font-black tracking-wide text-subtle uppercase"
+          >
+            {t(STAGE_TITLES[stage.id])}
+          </h2>
+          <ol className="flex flex-col gap-3">
+            {stage.lessons.map((lesson) => {
+              const i = track.lessons.indexOf(lesson);
+              return (
+                <TrackLessonRow
+                  key={lesson.id}
+                  lesson={lesson}
+                  state={states[i] ?? "locked"}
+                  stat={progress[lesson.id]}
+                />
+              );
+            })}
+          </ol>
+        </section>
+      ))}
+
+      {sum.certified && (
+        <a
+          href={trackCertificateHref(track)}
+          className={`press flex min-h-13 items-center justify-center gap-2 rounded-2xl px-6 font-extrabold tracking-wide uppercase [--press:#b98500] ${GOLD}`}
+        >
+          <Award size={22} aria-hidden="true" />
+          {t({ fr: "Voir mon certificat", en: "See my certificate" })}
+        </a>
+      )}
 
       {next && (
         <Button
@@ -296,7 +342,7 @@ export function TrackPage({
           icon={<Play size={20} aria-hidden="true" />}
         >
           {next.kind === "test"
-            ? t({ fr: "Passer le test", en: "Take the test" })
+            ? t({ fr: "Passer l'examen", en: "Take the exam" })
             : t({ fr: "Continuer le parcours", en: "Continue the track" })}
         </Button>
       )}
@@ -304,8 +350,8 @@ export function TrackPage({
         <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-[#e0a800] bg-[#ffc21a]/10 p-5 text-center">
           <p className="font-bold text-text">
             {t({
-              fr: "La suite du parcours et son test font partie de frappe Pro.",
-              en: "The rest of the track and its test are part of frappe Pro.",
+              fr: "La suite du parcours, son examen et son certificat font partie de frappe Pro.",
+              en: "The rest of the track, its exam and its certificate are part of frappe Pro.",
             })}
           </p>
           <a

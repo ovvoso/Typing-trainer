@@ -11,7 +11,7 @@ import { LAYOUTS, type LayoutId } from "../keyboard/layout";
 import type { Text } from "../../shared/i18n";
 import type { ContentId } from "./content";
 
-export { PASS_ACCURACY, passes, starsFor } from "./scoring";
+export { PASS_ACCURACY, passAccuracy, passes, starsFor } from "./scoring";
 
 export type LessonKind =
   /** Groupes de lettres pour mémoriser de nouvelles touches. */
@@ -49,6 +49,8 @@ export interface Lesson {
   targetWpm: number;
   /** Vitesse minimale pour valider (tests et objectifs de vitesse). */
   minWpm?: number;
+  /** Précision minimale pour valider (examens de parcours) ; sinon 90 %. */
+  minAccuracy?: number;
   /** Mots imposés ou textes suivis (chargés avec la page des leçons). */
   content?: ContentId;
   /**

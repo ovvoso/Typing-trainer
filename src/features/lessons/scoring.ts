@@ -1,10 +1,15 @@
 import type { Lesson } from "./catalog";
 
 /** Ce qui décide de la validation et des étoiles d'une leçon. */
-type Thresholds = Pick<Lesson, "targetWpm" | "minWpm">;
+type Thresholds = Pick<Lesson, "targetWpm" | "minWpm" | "minAccuracy">;
 
 /** Précision minimale pour valider une leçon. */
 export const PASS_ACCURACY = 90;
+
+/** Précision demandée par cette leçon (plus haute pour un examen). */
+export function passAccuracy(lesson: Pick<Lesson, "minAccuracy">): number {
+  return lesson.minAccuracy ?? PASS_ACCURACY;
+}
 
 /** La leçon est validée par cette partie. */
 export function passes(
@@ -12,7 +17,7 @@ export function passes(
   wpm: number,
   accuracy: number,
 ): boolean {
-  return accuracy >= PASS_ACCURACY && wpm >= (lesson.minWpm ?? 0);
+  return accuracy >= passAccuracy(lesson) && wpm >= (lesson.minWpm ?? 0);
 }
 
 /**

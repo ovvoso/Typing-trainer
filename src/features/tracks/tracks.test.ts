@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { LESSON_CONTENT } from "../lessons/content";
 import { findLesson } from "../lessons/catalog";
 import {
+  EXAM_ACCURACY,
   TRACKS,
+  trackCertificate,
   trackLessonState,
   trackOfLesson,
   trackSummary,
@@ -61,5 +63,31 @@ describe("parcours métiers", () => {
       stars: 2,
       certified: false,
     });
+  });
+
+  it("range les leçons en étapes, puis l'examen", () => {
+    for (const track of TRACKS) {
+      const ids = track.stages.map((s) => s.id);
+      expect(ids.at(-1), track.id).toBe("exam");
+      expect(ids.slice(0, -1), track.id).toEqual([...ids.slice(0, -1)].sort());
+      expect(
+        track.stages.flatMap((s) => s.lessons),
+        track.id,
+      ).toEqual(track.lessons);
+      const exam = track.lessons.at(-1);
+      expect(exam?.minAccuracy, track.id).toBe(EXAM_ACCURACY);
+    }
+  });
+
+  it("donne un certificat avec les résultats datés de l'examen", () => {
+    const track = TRACKS[0];
+    const exam = track?.lessons.at(-1);
+    if (!track || !exam) throw new Error("parcours manquant");
+    expect(trackCertificate(track, {})).toBeNull();
+    const record = { wpm: 31, accuracy: 96, date: 1000 };
+    const progress = {
+      [exam.id]: { passed: true, bestWpm: 31, bestAcc: 96, stars: 2, record },
+    };
+    expect(trackCertificate(track, progress)).toEqual(record);
   });
 });
