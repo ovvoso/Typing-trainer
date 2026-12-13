@@ -9,7 +9,7 @@ import {
   type Certificate,
 } from "./certificate";
 import "./certificate.css";
-import { INTL_LOCALES, useLocale, useT } from "../../shared/i18n";
+import { INTL_LOCALES, useLocale, useT, type Text } from "../../shared/i18n";
 
 /** Rosette du sceau : 48 pointes autour du centre (120, 116). */
 const ROSETTE = Array.from({ length: 48 }, (_, i) => {
@@ -60,9 +60,12 @@ function Corner({ at }: { at: "tl" | "tr" | "bl" | "br" }) {
 export function CertificateCard({
   certificate,
   preview = false,
+  track,
 }: {
   certificate: Certificate;
   preview?: boolean;
+  /** Certificat de parcours métier : nom du parcours réussi. */
+  track?: Text;
 }) {
   const id = useId();
   const t = useT();
@@ -74,10 +77,17 @@ export function CertificateCard({
   return (
     <article
       id={preview ? undefined : "certificate"}
-      aria-label={t({
-        fr: "Certificat de vitesse de frappe",
-        en: "Typing speed certificate",
-      })}
+      aria-label={t(
+        track
+          ? {
+              fr: "Certificat de parcours métier",
+              en: "Career track certificate",
+            }
+          : {
+              fr: "Certificat de vitesse de frappe",
+              en: "Typing speed certificate",
+            },
+      )}
       className="cert max-w-3xl"
     >
       <div className="cert-sheet">
@@ -144,10 +154,17 @@ export function CertificateCard({
               {t({ fr: "Certificat officiel", en: "Official certificate" })}
             </p>
             <h1 className="cert-title">
-              {t({
-                fr: "Certificat de vitesse de frappe",
-                en: "Typing Speed Certificate",
-              })}
+              {t(
+                track
+                  ? {
+                      fr: "Certificat de parcours métier",
+                      en: "Career Track Certificate",
+                    }
+                  : {
+                      fr: "Certificat de vitesse de frappe",
+                      en: "Typing Speed Certificate",
+                    },
+              )}
             </h1>
             <div className="cert-rule" aria-hidden="true">
               <i />
@@ -165,19 +182,35 @@ export function CertificateCard({
             <p className="cert-name" style={{ fontSize: nameSize(name) }}>
               {name}
             </p>
-            <p className="cert-desc">
-              {t({ fr: "pour avoir tapé pendant", en: "for typing for" })}{" "}
-              <strong>{t(durationLabel(TEST_SECONDS))}</strong>{" "}
-              {t({
-                fr: "un texte français, accents et ponctuation compris, au clavier",
-                en: "a French text, accents and punctuation included, on the keyboard layout",
-              })}{" "}
-              <strong>{layout}</strong>
-              {t({
-                fr: ", avec les résultats suivants :",
-                en: ", with the following results:",
-              })}
-            </p>
+            {track ? (
+              <p className="cert-desc">
+                {t({
+                  fr: "pour avoir réussi l'examen du parcours",
+                  en: "for passing the exam of the track",
+                })}{" "}
+                <strong>{t(track)}</strong>{" "}
+                {t({ fr: "au clavier", en: "on the keyboard layout" })}{" "}
+                <strong>{layout}</strong>
+                {t({
+                  fr: ", avec les résultats suivants :",
+                  en: ", with the following results:",
+                })}
+              </p>
+            ) : (
+              <p className="cert-desc">
+                {t({ fr: "pour avoir tapé pendant", en: "for typing for" })}{" "}
+                <strong>{t(durationLabel(TEST_SECONDS))}</strong>{" "}
+                {t({
+                  fr: "un texte français, accents et ponctuation compris, au clavier",
+                  en: "a French text, accents and punctuation included, on the keyboard layout",
+                })}{" "}
+                <strong>{layout}</strong>
+                {t({
+                  fr: ", avec les résultats suivants :",
+                  en: ", with the following results:",
+                })}
+              </p>
+            )}
 
             <dl className="cert-stats">
               <Stat

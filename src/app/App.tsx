@@ -379,6 +379,11 @@ export default function App() {
                     lessonId={lessonId}
                     heatmap={heatmap}
                     pro={isPro}
+                    accountName={
+                      account.state.status === "signedIn"
+                        ? account.state.name
+                        : null
+                    }
                     onType={sound.play}
                     onPlayed={setDailyNow}
                   />

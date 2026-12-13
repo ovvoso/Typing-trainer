@@ -1,5 +1,5 @@
 import { lessons, starsFor, passes, type Lesson } from "./catalog";
-import { progressStore, type LessonProgress } from "./store";
+import { betterRecord, progressStore, type LessonProgress } from "./store";
 
 export {
   loadProgress,
@@ -60,6 +60,7 @@ export function saveLessonResult(
   lesson: Lesson,
   wpm: number,
   accuracy: number,
+  now: number = Date.now(),
 ): LessonProgress {
   const cur = progress[lesson.id] ?? {
     passed: false,
@@ -75,6 +76,16 @@ export function saveLessonResult(
       bestWpm: Math.max(cur.bestWpm, wpm),
       bestAcc: Math.max(cur.bestAcc, accuracy),
       stars: Math.max(cur.stars, starsFor(lesson, wpm, accuracy)),
+      // Résultats datés seulement pour les examens (certificat de parcours).
+      ...(lesson.minAccuracy !== undefined && passes(lesson, wpm, accuracy)
+        ? {
+            record: betterRecord(cur.record, { wpm, accuracy, date: now }) ?? {
+              wpm,
+              accuracy,
+              date: now,
+            },
+          }
+        : {}),
     },
   };
   progressStore.save(next);

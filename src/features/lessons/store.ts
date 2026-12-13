@@ -21,6 +21,37 @@ export interface LessonStat {
    * leçon du chapitre.
    */
   legend?: boolean;
+  /**
+   * Meilleure partie réussie, avec sa date : les résultats d'un examen de
+   * parcours, inscrits sur son certificat.
+   */
+  record?: LessonRecord;
+}
+
+export interface LessonRecord {
+  wpm: number;
+  accuracy: number;
+  date: number;
+}
+
+function isLessonRecord(value: unknown): value is LessonRecord {
+  return (
+    isRecord(value) &&
+    isFiniteNumber(value.wpm) &&
+    isFiniteNumber(value.accuracy) &&
+    isFiniteNumber(value.date)
+  );
+}
+
+/** La meilleure de deux parties réussies : vitesse, puis précision. */
+export function betterRecord(
+  a: LessonRecord | undefined,
+  b: LessonRecord | undefined,
+): LessonRecord | undefined {
+  if (!a || !b) return a ?? b;
+  if (a.wpm !== b.wpm) return a.wpm > b.wpm ? a : b;
+  if (a.accuracy !== b.accuracy) return a.accuracy > b.accuracy ? a : b;
+  return a.date <= b.date ? a : b;
 }
 export type LessonProgress = Record<string, LessonStat>;
 
@@ -31,7 +62,8 @@ function isLessonStat(value: unknown): value is LessonStat {
     isFiniteNumber(value.bestWpm) &&
     isFiniteNumber(value.bestAcc) &&
     isFiniteNumber(value.stars) &&
-    (value.legend === undefined || typeof value.legend === "boolean")
+    (value.legend === undefined || typeof value.legend === "boolean") &&
+    (value.record === undefined || isLessonRecord(value.record))
   );
 }
 
@@ -127,6 +159,10 @@ export function loadProgress(): LessonProgress {
   return progressStore.load();
 }
 
+function withRecord(record: LessonRecord | undefined) {
+  return record ? { record } : {};
+}
+
 /**
  * Fusion de deux progressions (ex. deux appareils) : une leçon validée le
  * reste, et on garde les meilleurs scores. Commutative et idempotente.
@@ -147,6 +183,7 @@ export function mergeProgress(
           ...(cur.legend === true || stat.legend === true
             ? { legend: true }
             : {}),
+          ...withRecord(betterRecord(cur.record, stat.record)),
         }
       : stat;
   }

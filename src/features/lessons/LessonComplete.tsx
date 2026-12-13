@@ -20,7 +20,7 @@ import type { Earned } from "../session/recordPlay";
 import type { KeyStats } from "../typing/engine";
 import { missedKeys } from "../typing/insights";
 import { Kbd } from "../typing/TypingFooter";
-import { PASS_ACCURACY, type Lesson } from "./catalog";
+import { passAccuracy, type Lesson } from "./catalog";
 import type { LessonOutcome } from "./progress";
 import { useT } from "../../shared/i18n";
 
@@ -88,10 +88,10 @@ export function LessonComplete({
               fr: "Trois étoiles, rien à redire.",
               en: "Three stars, nothing to add.",
             }
-      : accuracy < PASS_ACCURACY
+      : accuracy < passAccuracy(lesson)
         ? {
-            fr: `Précision de ${String(accuracy)} % : il faut ${String(PASS_ACCURACY)} % pour valider.`,
-            en: `${String(accuracy)}% accuracy: you need ${String(PASS_ACCURACY)}% to pass.`,
+            fr: `Précision de ${String(accuracy)} % : il faut ${String(passAccuracy(lesson))} % pour valider.`,
+            en: `${String(accuracy)}% accuracy: you need ${String(passAccuracy(lesson))}% to pass.`,
           }
         : {
             fr: `Il faut ${String(lesson.minWpm ?? 0)} mots par minute pour valider.`,
