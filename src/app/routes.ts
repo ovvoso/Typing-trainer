@@ -17,6 +17,8 @@ export const ROUTES = [
   "pro",
   "wardrobe",
   "classes",
+  /** Liste des parcours métiers (chaque parcours vit dans Leçons). */
+  "tracks",
   "terms",
   "sales",
   "privacy",
@@ -35,6 +37,7 @@ export const MAIN_ROUTES = [
 
 /** Barre latérale : pages rangées dans le menu « Plus ». */
 export const EXTRA_ROUTES = [
+  "tracks",
   "certificate",
   "classes",
   "settings",
@@ -95,12 +98,16 @@ const HASHES: Readonly<Record<Route, string>> = {
   pro: "#/pro",
   wardrobe: "#/clac",
   classes: "#/classes",
+  tracks: "#/parcours",
   terms: "#/cgu",
   sales: "#/cgv",
   privacy: "#/confidentialite",
 };
 
 export const DEFAULT_ROUTE: Route = "lessons";
+
+/** Leçon « liste des parcours métiers » de l'onglet Leçons (`#/lecons/metiers`). */
+export const TRACKS_HOME = "metiers";
 
 /**
  * Onglet et, dans l'onglet Leçons, la leçon ouverte (`#/lecons/l4`).

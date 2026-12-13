@@ -9,6 +9,7 @@ test("chaque section s'ouvre depuis la navigation", async ({ page }) => {
     ["Badges", "Badges"],
     ["Réglages", "Réglages"],
     ["Statistiques", "Statistiques"],
+    ["Parcours métiers", "Parcours métiers"],
   ] as const) {
     const direct = nav.getByRole("link", { name: link });
     if ((await direct.count()) === 0) {

@@ -10,7 +10,13 @@ import { BottomNav, Logo, Sidebar } from "./Navigation";
 import { UpdateToast } from "../features/pwa/UpdateToast";
 import { AccountMenu } from "../features/account/AccountMenu";
 import { useAccount } from "../features/account/useAccount";
-import { hrefFor, navigate, useAppLocation, type NavRoute } from "./routes";
+import {
+  hrefFor,
+  navigate,
+  TRACKS_HOME,
+  useAppLocation,
+  type NavRoute,
+} from "./routes";
 import { clearHistory } from "../features/stats/history";
 import { useTheme } from "../features/settings/useTheme";
 import { useT } from "../shared/i18n";
@@ -373,10 +379,10 @@ export default function App() {
               <Suspense fallback={null}>
                 {notFound && <NotFoundPage />}
 
-                {!notFound && route === "lessons" && (
+                {!notFound && (route === "lessons" || route === "tracks") && (
                   <LessonsPage
                     progress={progress}
-                    lessonId={lessonId}
+                    lessonId={route === "tracks" ? TRACKS_HOME : lessonId}
                     heatmap={heatmap}
                     pro={isPro}
                     accountName={

@@ -6,7 +6,7 @@
  * celle des leçons (même identifiant de leçon, mêmes étoiles).
  */
 
-import { hrefFor } from "../../app/routes";
+import { hrefFor, TRACKS_HOME } from "../../app/routes";
 import type { Text } from "../../shared/i18n";
 import type { ChapterColor, Lesson } from "../lessons/catalog";
 import type { ContentId } from "../lessons/content";
@@ -14,8 +14,8 @@ import type { LessonProgress, LessonRecord } from "../lessons/store";
 
 /** Préfixe des adresses des parcours (`#/lecons/metiers…`). */
 export const TRACKS_PREFIX = "metier";
-/** Liste des parcours. */
-export const TRACKS_HOME = "metiers";
+/** Liste des parcours (`#/lecons/metiers`, voir `routes.ts`). */
+export { TRACKS_HOME };
 
 export type TrackIcon = "briefcase" | "table" | "code" | "graduation";
 
@@ -315,7 +315,7 @@ export const TRACKS: readonly Track[] = [
 ];
 
 /** Adresse de la liste des parcours. */
-export const tracksHref = () => hrefFor("lessons", TRACKS_HOME);
+export const tracksHref = () => hrefFor("tracks");
 
 /** Fin de l'adresse du certificat d'un parcours. */
 export const CERTIFICATE_SUFFIX = "-certificat";
