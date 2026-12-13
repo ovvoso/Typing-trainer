@@ -259,10 +259,15 @@ export function Checkout({
                   fr: "Paiement reçu : ton certificat est débloqué.",
                   en: "Payment received: your certificate is unlocked.",
                 })
-              : t({
-                  fr: "Paiement reçu : bienvenue dans frappe Pro !",
-                  en: "Payment received: welcome to frappe Pro!",
-                })}
+              : offer === "class_monthly" || offer === "class_yearly"
+                ? t({
+                    fr: "Paiement reçu : tu peux créer tes classes !",
+                    en: "Payment received: you can create your classes!",
+                  })
+                : t({
+                    fr: "Paiement reçu : bienvenue dans frappe Pro !",
+                    en: "Payment received: welcome to frappe Pro!",
+                  })}
           </p>
           <Button size="lg" block onClick={onPaid}>
             {t({ fr: "Continuer", en: "Continue" })}

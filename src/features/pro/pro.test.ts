@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  hasClassesAccess,
+  isClassPlanActive,
   isCertificateUnlocked,
   isPromoCode,
   isProActive,
@@ -90,5 +92,46 @@ describe("frappe Pro", () => {
     const promo = { ...NO_PRO, proUntil: later };
     expect(offerAction(promo, "monthly", now)).toBe("included");
     expect(offerAction(promo, "yearly", now)).toBe("upgrade");
+  });
+
+  it("offre Classe : mêmes règles, à part de Pro", () => {
+    const now = 0;
+    const later = 30 * RENEW_WINDOW_MS;
+    const teacher = {
+      ...NO_PRO,
+      proUntil: later,
+      proSource: "class" as const,
+      classUntil: later,
+      classPlan: "class_monthly" as const,
+    };
+    expect(offerAction(NO_PRO, "class_monthly", now)).toBe("buy");
+    expect(offerAction(teacher, "class_monthly", now)).toBe("current");
+    expect(offerAction(teacher, "class_yearly", now)).toBe("upgrade");
+    // Pro perso actif : l'offre Classe reste à prendre.
+    const pro = { ...NO_PRO, proUntil: later, plan: "yearly" as const };
+    expect(offerAction(pro, "class_monthly", now)).toBe("buy");
+  });
+
+  it("menu Classes : formateur abonné, ancien formateur ou élève", () => {
+    expect(hasClassesAccess(NO_PRO, 0)).toBe(false);
+    expect(isClassPlanActive({ ...NO_PRO, classUntil: 10 }, 0)).toBe(true);
+    expect(isClassPlanActive({ ...NO_PRO, classUntil: 10 }, 20)).toBe(false);
+    expect(hasClassesAccess({ ...NO_PRO, classUntil: 10 }, 0)).toBe(true);
+    expect(hasClassesAccess({ ...NO_PRO, classOwner: true }, 0)).toBe(true);
+    expect(hasClassesAccess({ ...NO_PRO, classMember: true }, 0)).toBe(true);
+  });
+
+  it("code promo Classe", () => {
+    expect(
+      parseRedeemResult({
+        status: "ok",
+        grants: "class",
+        class_until: "2027-01-01T00:00:00Z",
+      }),
+    ).toEqual({
+      status: "ok",
+      grants: "class",
+      classUntil: Date.parse("2027-01-01T00:00:00Z"),
+    });
   });
 });

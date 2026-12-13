@@ -141,7 +141,8 @@ test("Pro : paiement fermé, offres « bientôt »", async ({ page }) => {
   await signIn(page);
   await mockPayments(page, "off");
   await open(page, "#/pro");
-  await expect(page.getByRole("button", { name: "Bientôt" })).toHaveCount(2);
+  // Deux offres Pro et deux offres Classe.
+  await expect(page.getByRole("button", { name: "Bientôt" })).toHaveCount(4);
   await expect(page.getByRole("button", { name: /^Choisir/ })).toHaveCount(0);
 });
 

@@ -10,7 +10,7 @@ import { BottomNav, Logo, Sidebar } from "./Navigation";
 import { UpdateToast } from "../features/pwa/UpdateToast";
 import { AccountMenu } from "../features/account/AccountMenu";
 import { useAccount } from "../features/account/useAccount";
-import { hrefFor, navigate, useAppLocation } from "./routes";
+import { hrefFor, navigate, useAppLocation, type NavRoute } from "./routes";
 import { clearHistory } from "../features/stats/history";
 import { useTheme } from "../features/settings/useTheme";
 import { useT } from "../shared/i18n";
@@ -33,7 +33,11 @@ import { userData, useUserData } from "../features/sync/userData";
 import { useSync } from "../features/sync/useSync";
 import { useLeagueXp } from "../features/leagues/useLeagueXp";
 import { useClassSync } from "../features/classes/useClassSync";
-import { isProActive } from "../features/pro/access";
+import {
+  hasClassesAccess,
+  isClassPlanActive,
+  isProActive,
+} from "../features/pro/access";
 import { usePro } from "../features/pro/usePro";
 import { useReminders } from "../features/reminders/useReminders";
 import { ProButton } from "../features/pro/ProButton";
@@ -191,6 +195,19 @@ export default function App() {
   );
   const isPro =
     pro.view.status === "ready" && isProActive(pro.view.value, dailyNow);
+  // Offre Classe : le menu Classes n'apparaît qu'aux formateurs abonnés et
+  // aux élèves (une invitation #/classes/rejoindre/… marche pour tous).
+  const classPlan =
+    pro.view.status === "ready"
+      ? isClassPlanActive(pro.view.value, dailyNow)
+      : null;
+  const hiddenRoutes = useMemo<readonly NavRoute[]>(
+    () =>
+      pro.view.status === "ready" && hasClassesAccess(pro.view.value, dailyNow)
+        ? []
+        : ["classes"],
+    [pro.view, dailyNow],
+  );
   // Gel de série (frappe Pro) : posé au retour sur les jours manqués.
   useEffect(() => {
     if (!isPro) return;
@@ -302,6 +319,7 @@ export default function App() {
       <div className="flex min-h-full">
         <Sidebar
           route={route}
+          hidden={hiddenRoutes}
           footer={
             <>
               {/* Grand écran : la barre du haut est masquée, Pro reste en vue. */}
@@ -428,7 +446,12 @@ export default function App() {
                 )}
 
                 {route === "classes" && (
-                  <ClassesPage account={account.state} sub={sub} />
+                  <ClassesPage
+                    account={account.state}
+                    sub={sub}
+                    classPlan={classPlan}
+                    onAccessChange={pro.refresh}
+                  />
                 )}
 
                 {route === "pro" && (
@@ -489,7 +512,7 @@ export default function App() {
             )}
           </div>
 
-          <BottomNav route={route} />
+          <BottomNav route={route} hidden={hiddenRoutes} />
         </div>
 
         <UpdateToast />

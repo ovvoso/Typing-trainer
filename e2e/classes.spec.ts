@@ -56,13 +56,41 @@ const HOMEWORK = {
   created_at: "2026-12-12T10:10:00Z",
 };
 
+/** Droits du compte : formateur avec l'offre Classe active. */
+const TEACHER_ACCESS = {
+  pro_until: "2999-01-01T00:00:00Z",
+  plan: null,
+  pro_source: "class",
+  class_until: "2999-01-01T00:00:00Z",
+  class_plan: "class_yearly",
+  class_owner: true,
+  class_member: false,
+};
+
+const NO_ACCESS = {
+  pro_until: null,
+  plan: null,
+  pro_source: null,
+  class_until: null,
+  class_plan: null,
+  class_owner: false,
+  class_member: false,
+};
+
 async function mockClasses(
   page: Page,
   classes: unknown[],
   homework: { assignments?: unknown[]; done?: unknown[] } = {},
+  access: object = TEACHER_ACCESS,
 ) {
   const joins: unknown[] = [];
   const assigned: unknown[] = [];
+  await page.route(`${SUPABASE}/rest/v1/rpc/access_status`, (route) =>
+    route.fulfill({ json: access }),
+  );
+  await page.route(`${SUPABASE}/rest/v1/certificates**`, (route) =>
+    route.fulfill({ json: [] }),
+  );
   await page.route(`${SUPABASE}/rest/v1/class_assignments**`, (route) =>
     route.fulfill({ json: homework.assignments ?? [] }),
   );
@@ -224,4 +252,42 @@ test("l'élève voit ses devoirs en haut des leçons", async ({ page }) => {
     "href",
     "#/entrainement",
   );
+});
+
+test("sans offre Classe : pas de menu Classes, l'offre est proposée", async ({
+  page,
+}) => {
+  await signIn(page);
+  await mockClasses(page, [], {}, NO_ACCESS);
+  await open(page, "#/lecons");
+  const nav = page.getByRole("navigation", { name: "Sections" });
+  await nav.getByRole("button", { name: "Plus", exact: true }).click();
+  await expect(nav.getByRole("link", { name: "Réglages" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Classes" })).toHaveCount(0);
+  await nav.getByRole("button", { name: "Plus", exact: true }).click();
+
+  // Une invitation reste ouverte à tous ; créer une classe demande l'offre.
+  await open(page, "#/classes");
+  await expect(page.getByLabel("Code de la classe")).toBeVisible();
+  await expect(page.getByLabel("Nouvelle classe")).toHaveCount(0);
+  await page.getByRole("link", { name: "Voir l'offre Classe" }).click();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Offre Classe" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 3, name: "Classe mensuel" }),
+  ).toBeVisible();
+});
+
+test("avec l'offre Classe, le menu Classes apparaît", async ({ page }) => {
+  await signIn(page);
+  await mockClasses(page, [CLASS]);
+  await open(page, "#/lecons");
+  const nav = page.getByRole("navigation", { name: "Sections" });
+  await nav.getByRole("button", { name: "Plus", exact: true }).click();
+  await nav.getByRole("link", { name: "Classes" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Classes" }),
+  ).toBeVisible();
+  await expect(page.getByText("Bureautique du soir")).toBeVisible();
 });

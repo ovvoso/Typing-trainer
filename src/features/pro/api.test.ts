@@ -57,25 +57,73 @@ function fakeClient({
 }
 
 describe("API de frappe Pro", () => {
-  it("lit l'abonnement et les certificats débloqués", async () => {
-    const { client } = fakeClient({
-      access: { data: { pro_until: "2027-01-01T00:00:00Z" }, error: null },
+  it("lit les offres et les certificats débloqués", async () => {
+    const { client, calls } = fakeClient({
+      rpc: {
+        data: {
+          pro_until: "2027-01-01T00:00:00Z",
+          plan: null,
+          pro_source: "teacher",
+          class_until: null,
+          class_plan: null,
+          class_owner: false,
+          class_member: true,
+        },
+        error: null,
+      },
       certificates: { data: [{ code: "FRP-AAAA-BBBB" }], error: null },
     });
     const status = await fetchProStatus(client, "u1");
+    expect(calls[0]).toEqual(["access_status", undefined]);
     expect(status.proUntil).toBe(Date.parse("2027-01-01T00:00:00Z"));
+    expect(status.proSource).toBe("teacher");
+    expect(status.classMember).toBe(true);
+    expect(status.classOwner).toBe(false);
     expect([...status.certificates]).toEqual(["FRP-AAAA-BBBB"]);
+  });
+
+  it("lit l'offre Classe du formateur", async () => {
+    const { client } = fakeClient({
+      rpc: {
+        data: {
+          pro_until: "2027-01-01T00:00:00Z",
+          pro_source: "class",
+          class_until: "2027-01-01T00:00:00Z",
+          class_plan: "class_yearly",
+          class_owner: true,
+          class_member: false,
+        },
+        error: null,
+      },
+    });
+    const status = await fetchProStatus(client, "u1");
+    expect(status.classUntil).toBe(Date.parse("2027-01-01T00:00:00Z"));
+    expect(status.classPlan).toBe("class_yearly");
+    expect(status.classOwner).toBe(true);
+  });
+
+  it("serveur sans offre Classe : lit l'abonnement Pro", async () => {
+    const { client } = fakeClient({
+      rpc: { data: null, error: { code: "PGRST202", message: "x" } },
+      access: { data: { pro_until: "2999-01-01T00:00:00Z" }, error: null },
+    });
+    const status = await fetchProStatus(client, "u1");
+    expect(status.proUntil).toBe(Date.parse("2999-01-01T00:00:00Z"));
+    expect(status.proSource).toBe("pro");
+    expect(status.classUntil).toBeNull();
   });
 
   it("sans abonnement : aucune date de fin", async () => {
     const { client } = fakeClient({});
     const status = await fetchProStatus(client, "u1");
     expect(status.proUntil).toBeNull();
+    expect(status.proSource).toBeNull();
     expect(status.certificates.size).toBe(0);
   });
 
   it("serveur sans Pro : erreur dédiée", async () => {
     const { client } = fakeClient({
+      rpc: { data: null, error: { code: "PGRST202", message: "x" } },
       access: { data: null, error: { code: "PGRST205", message: "x" } },
     });
     await expect(fetchProStatus(client, "u1")).rejects.toBeInstanceOf(
