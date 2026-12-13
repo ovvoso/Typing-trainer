@@ -3,14 +3,20 @@ import {
   ArrowLeft,
   Award,
   Briefcase,
+  Calculator,
   Check,
   ChevronRight,
   Code2,
   Crown,
   GraduationCap,
+  Headset,
   Lock,
+  Newspaper,
   Play,
+  Scale,
   Sheet,
+  Stethoscope,
+  Store,
   Trophy,
   type LucideIcon,
 } from "lucide-react";
@@ -42,6 +48,12 @@ const ICONS: Readonly<Record<TrackIcon, LucideIcon>> = {
   table: Sheet,
   code: Code2,
   graduation: GraduationCap,
+  headset: Headset,
+  calculator: Calculator,
+  scale: Scale,
+  stethoscope: Stethoscope,
+  newspaper: Newspaper,
+  store: Store,
 };
 
 const GOLD = "bg-[#ffc21a] text-[#5c3d00]";
@@ -71,7 +83,7 @@ export function TracksCard() {
       className="flex items-center gap-4 rounded-3xl border-2 border-info/40 bg-info/10 p-5 transition-colors hover:bg-info/15"
     >
       <span className="flex -space-x-3" aria-hidden="true">
-        {TRACKS.map((track) => (
+        {TRACKS.slice(0, 4).map((track) => (
           <TrackBadge key={track.id} track={track} size={40} />
         ))}
       </span>

@@ -30,6 +30,7 @@ import {
   REFERENCES,
   NOTES_TEST,
 } from "./trackTexts";
+import { CAREER_CONTENT } from "./careerTexts";
 
 export interface LessonContent {
   /** Mots tirés au hasard. */
@@ -1249,6 +1250,7 @@ const CONTENT = {
   "track-summaries": { texts: SUMMARIES },
   "track-references": { texts: REFERENCES },
   "track-notes": { texts: NOTES_TEST },
+  ...CAREER_CONTENT,
 } as const satisfies Readonly<Record<string, LessonContent>>;
 
 export type ContentId = keyof typeof CONTENT;
