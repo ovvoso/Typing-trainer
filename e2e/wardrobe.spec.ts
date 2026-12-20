@@ -25,3 +25,28 @@ test("la garde-robe habille Clac et propose les accessoires Pro à l'essai", asy
     await page.evaluate(() => localStorage.getItem("frappe.clac-head")),
   ).toBeNull();
 });
+
+test("pendant Noël, Clac récupère ses accessoires de fête pour toujours", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+  await open(page, "#/clac");
+  await expect(page.getByText("C'est la fête : Noël !")).toBeVisible();
+
+  await page.getByRole("button", { name: "Fêtes" }).click();
+  await expect(page.getByRole("button", { name: /Kufi brodé/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Couronne/ })).toHaveCount(0);
+
+  await page.getByRole("button", { name: /Bonnet de Noël/ }).click();
+  await expect(page.getByText("Bonnet de Noël récupéré !")).toBeVisible();
+  expect(
+    await page.evaluate(() => localStorage.getItem("frappe.clac-head")),
+  ).toBe("santa");
+
+  // Hors saison : le kufi du Ramadan s'essaie seulement.
+  await page.getByRole("button", { name: /Kufi brodé/ }).click();
+  await expect(page.getByText(/il revient pendant le Ramadan/)).toBeVisible();
+  expect(
+    await page.evaluate(() => localStorage.getItem("frappe.clac-head")),
+  ).toBe("santa");
+});

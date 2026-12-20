@@ -207,12 +207,11 @@ export default function App() {
     pro.view.status === "ready"
       ? isClassPlanActive(pro.view.value, dailyNow)
       : null;
+  const hasClasses =
+    pro.view.status === "ready" && hasClassesAccess(pro.view.value, dailyNow);
   const hiddenRoutes = useMemo<readonly NavRoute[]>(
-    () =>
-      pro.view.status === "ready" && hasClassesAccess(pro.view.value, dailyNow)
-        ? []
-        : ["classes"],
-    [pro.view, dailyNow],
+    () => (hasClasses ? [] : ["classes"]),
+    [hasClasses],
   );
   // Gel de série (frappe Pro) : posé au retour sur les jours manqués.
   useEffect(() => {
@@ -222,15 +221,15 @@ export default function App() {
       if (next) userData.set({ daily: next });
     });
   }, [isPro, daily, dailyNow]);
-  // Abonnement terminé : Clac rend ses accessoires Pro.
+  // Abonnement terminé : Clac rend ses accessoires Pro ou Classe.
   const proKnown =
     pro.view.status === "ready" || account.state.status === "signedOut";
   useEffect(() => {
-    if (!proKnown || isPro) return;
+    if (!proKnown || (isPro && hasClasses)) return;
     void import("../features/mascot/outfit").then(
-      ({ outfitStore, withoutPro }) => {
+      ({ outfitStore, withoutLapsed }) => {
         const outfit = outfitStore.get();
-        const kept = withoutPro(outfit);
+        const kept = withoutLapsed(outfit, { pro: isPro, classes: hasClasses });
         if (
           kept.head !== outfit.head ||
           kept.eyes !== outfit.eyes ||
@@ -240,7 +239,7 @@ export default function App() {
         }
       },
     );
-  }, [proKnown, isPro]);
+  }, [proKnown, isPro, hasClasses]);
   useReminders(daily);
   usePrefetchPages();
   const signOut = useCallback(() => {
@@ -446,7 +445,9 @@ export default function App() {
 
                 {route === "badges" && <BadgesPage />}
 
-                {route === "wardrobe" && <WardrobePage xp={xp} pro={isPro} />}
+                {route === "wardrobe" && (
+                  <WardrobePage xp={xp} pro={isPro} classes={hasClasses} />
+                )}
 
                 {route === "leagues" && (
                   <LeaguesPage
