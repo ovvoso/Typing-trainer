@@ -6,6 +6,7 @@ import {
   badgeProgress,
   CATEGORIES,
   RARITY_NAMES,
+  RARITY_ORDER,
   type BadgeProgress,
   type Rarity,
 } from "./badges";
@@ -19,6 +20,8 @@ const RARITY_CHIPS: Readonly<Record<Rarity, string>> = {
   gold: "bg-accent/20 text-accent-ink",
   diamond: "bg-info/20 text-info-ink",
   legendary: "bg-purple/20 text-xp-ink",
+  mythic:
+    "bg-[linear-gradient(90deg,#22d3ee33,#ff5fa233,#ffc80033)] text-text ring-1 ring-[#ff5fa2]/50",
 };
 
 function useBadges(): BadgeProgress[] {
@@ -131,10 +134,11 @@ export function BadgesPreview() {
   const badges = useBadges();
   const earned = badges.filter((b) => b.earned);
   // Les plus rares d'abord.
-  const order: Rarity[] = ["legendary", "diamond", "gold", "silver", "bronze"];
   const shown = [...earned]
     .sort(
-      (a, b) => order.indexOf(a.badge.rarity) - order.indexOf(b.badge.rarity),
+      (a, b) =>
+        RARITY_ORDER.indexOf(a.badge.rarity) -
+        RARITY_ORDER.indexOf(b.badge.rarity),
     )
     .slice(0, 8);
 

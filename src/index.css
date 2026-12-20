@@ -508,3 +508,33 @@
 .hands-bump {
   animation: hands-lit 1.2s ease-in-out infinite;
 }
+
+/* Badges mythiques : rayons qui tournent lentement, étincelles. */
+.medal-rays {
+  transform-origin: 60px 60px;
+  animation: medal-spin 24s linear infinite;
+}
+.medal-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: medal-twinkle 1.8s ease-in-out infinite;
+}
+.medal-sparkle:nth-child(2n) {
+  animation-delay: 0.9s;
+}
+@keyframes medal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes medal-twinkle {
+  0%,
+  100% {
+    transform: scale(0.4);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

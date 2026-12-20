@@ -4,6 +4,8 @@ import {
   ArrowDown,
   ArrowUp,
   AtSign,
+  Briefcase,
+  Calculator,
   AudioLines,
   CalendarCheck,
   CaseSensitive,
@@ -17,15 +19,21 @@ import {
   GraduationCap,
   Hand,
   Hash,
+  Headset,
   Languages,
   Lock,
   Mountain,
+  Newspaper,
   Parentheses,
   PenLine,
   Quote,
+  Scale,
   Scroll,
   SpellCheck,
   Star,
+  Stethoscope,
+  Store,
+  Table,
   Timer,
   Zap,
 } from "lucide-react";
@@ -38,12 +46,23 @@ const METALS: Readonly<Record<Rarity, readonly [string, string, string]>> = {
   gold: ["#fff3b0", "#ffc800", "#a86b00"],
   diamond: ["#eafcff", "#7fdcff", "#2f6fd0"],
   legendary: ["#ffe1ff", "#d68cff", "#5b22a8"],
+  mythic: ["#fff7d6", "#ff5fa2", "#3b1a8f"],
 };
+
+/** Métal irisé des badges mythiques : cyan, rose, or, violet. */
+const MYTHIC_STOPS: readonly (readonly [number, string])[] = [
+  [0, "#c4f6ff"],
+  [0.3, "#22d3ee"],
+  [0.55, "#ff5fa2"],
+  [0.78, "#ffc800"],
+  [1, "#6d28d9"],
+];
 
 const CATEGORY_LOOKS: Readonly<
   Record<BadgeCategory, { Icon: LucideIcon; color: string }>
 > = {
   chapters: { Icon: GraduationCap, color: "var(--color-success)" },
+  tracks: { Icon: Briefcase, color: "var(--color-info)" },
   legends: { Icon: Crown, color: "var(--color-yellow)" },
   streak: { Icon: Flame, color: "var(--color-streak)" },
   quests: { Icon: Scroll, color: "var(--color-indigo)" },
@@ -79,7 +98,27 @@ const CHAPTER_LOOKS: Readonly<
   expert: { Icon: Crown, color: "var(--color-purple)" },
 };
 
+/** Illustration de chaque parcours métier (comme sur la page des parcours). */
+const TRACK_LOOKS: Readonly<
+  Record<string, { Icon: LucideIcon; color: string }>
+> = {
+  secretariat: { Icon: Briefcase, color: "var(--color-info)" },
+  saisie: { Icon: Table, color: "var(--color-success)" },
+  code: { Icon: Code, color: "var(--color-purple)" },
+  etudes: { Icon: GraduationCap, color: "var(--color-streak)" },
+  client: { Icon: Headset, color: "var(--color-teal)" },
+  compta: { Icon: Calculator, color: "var(--color-success)" },
+  juridique: { Icon: Scale, color: "var(--color-indigo)" },
+  medical: { Icon: Stethoscope, color: "var(--color-red)" },
+  redaction: { Icon: Newspaper, color: "var(--color-pink)" },
+  commerce: { Icon: Store, color: "var(--color-yellow)" },
+};
+
 function lookFor(badge: Badge): { Icon: LucideIcon; color: string } {
+  if (badge.metric.startsWith("track:")) {
+    const look = TRACK_LOOKS[badge.metric.slice("track:".length)];
+    if (look) return look;
+  }
   if (badge.metric === "perfectDays") {
     return { Icon: CalendarCheck, color: "var(--color-pink)" };
   }
@@ -152,6 +191,14 @@ function Shape({
           {...rest}
         />
       );
+    case "mythic":
+      return (
+        <polygon
+          points={polygon(16, size * 1.16, size * 0.9)}
+          strokeLinejoin="round"
+          {...rest}
+        />
+      );
   }
 }
 
@@ -172,7 +219,9 @@ export function Medal({
   const uid = useId().replace(/:/g, "");
   const { Icon, color } = lookFor(badge);
   const [light, mid, dark] = METALS[badge.rarity];
-  const rare = badge.rarity === "diamond" || badge.rarity === "legendary";
+  const mythic = badge.rarity === "mythic";
+  const rare =
+    badge.rarity === "diamond" || badge.rarity === "legendary" || mythic;
   const filled =
     badge.category === "streak" ||
     badge.category === "xp" ||
@@ -188,9 +237,17 @@ export function Medal({
     >
       <defs>
         <linearGradient id={`${uid}-metal`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={light} />
-          <stop offset="0.45" stopColor={mid} />
-          <stop offset="1" stopColor={dark} />
+          {mythic ? (
+            MYTHIC_STOPS.map(([offset, stop]) => (
+              <stop key={offset} offset={offset} stopColor={stop} />
+            ))
+          ) : (
+            <>
+              <stop offset="0" stopColor={light} />
+              <stop offset="0.45" stopColor={mid} />
+              <stop offset="1" stopColor={dark} />
+            </>
+          )}
         </linearGradient>
         <radialGradient id={`${uid}-core`} cx="0.35" cy="0.3" r="0.85">
           <stop
@@ -217,13 +274,32 @@ export function Medal({
 
       {/* Rayons derrière les médailles rares. */}
       {rare && earned && (
-        <g opacity="0.55">
-          {Array.from({ length: 12 }, (_, i) => (
+        <g opacity="0.55" className={mythic ? "medal-rays" : undefined}>
+          {Array.from({ length: mythic ? 16 : 12 }, (_, i) => (
             <polygon
               key={i}
-              points="60,60 56,2 64,2"
-              fill={mid}
-              transform={`rotate(${String(i * 30)} 60 60)`}
+              points={mythic ? "60,60 55,-6 65,-6" : "60,60 56,2 64,2"}
+              fill={mythic ? (MYTHIC_STOPS[(i % 4) + 1]?.[1] ?? mid) : mid}
+              transform={`rotate(${String(i * (mythic ? 22.5 : 30))} 60 60)`}
+            />
+          ))}
+        </g>
+      )}
+      {/* Étincelles des badges mythiques. */}
+      {mythic && earned && (
+        <g fill="#fff">
+          {(
+            [
+              [14, 18, 5],
+              [104, 22, 4],
+              [108, 92, 5],
+              [10, 86, 3.5],
+            ] as const
+          ).map(([x, y, r]) => (
+            <path
+              key={`${String(x)}-${String(y)}`}
+              d={`M${String(x)} ${String(y - r * 2)} Q${String(x)} ${String(y)} ${String(x + r * 2)} ${String(y)} Q${String(x)} ${String(y)} ${String(x)} ${String(y + r * 2)} Q${String(x)} ${String(y)} ${String(x - r * 2)} ${String(y)} Q${String(x)} ${String(y)} ${String(x)} ${String(y - r * 2)} Z`}
+              className="medal-sparkle"
             />
           ))}
         </g>
