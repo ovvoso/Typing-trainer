@@ -24,8 +24,8 @@ describe("parcours métiers", () => {
       "redaction",
       "commerce",
     ]);
-    // Les six nouveaux parcours ont déjà leurs 12 leçons en 3 étapes.
-    for (const track of TRACKS.slice(4)) {
+    // Chaque parcours a 12 leçons : 4, 4 et 3 par étape, puis l'examen.
+    for (const track of TRACKS) {
       expect(track.lessons, track.id).toHaveLength(12);
       expect(
         track.stages.map((s) => s.lessons.length),
@@ -47,6 +47,21 @@ describe("parcours métiers", () => {
       expect(findLesson(id)).toBeUndefined();
       expect(trackOfLesson(id)?.track.lessons.some((l) => l.id === id)).toBe(
         true,
+      );
+    }
+  });
+
+  it("garde les anciens numéros des quatre premiers parcours", () => {
+    for (const id of ["secretariat", "saisie", "code", "etudes"]) {
+      const track = TRACKS.find((t) => t.id === id);
+      expect(track?.lessons[0]?.id).toBe(`metier-${id}-1`);
+      // L'examen garde son numéro d'avant l'ajout des leçons 6 à 12.
+      expect(track?.lessons.at(-1)?.id).toBe(`metier-${id}-5`);
+      expect(track?.lessons.map((l) => l.id).sort()).toEqual(
+        Array.from(
+          { length: 12 },
+          (_, i) => `metier-${id}-${String(i + 1)}`,
+        ).sort(),
       );
     }
   });

@@ -5,6 +5,8 @@
  * guillemets « », de majuscules accentuées ni de symbole degré).
  */
 
+import type { LessonContent } from "./content";
+
 /* Secrétariat et courriers ------------------------------------------ */
 
 export const POLITENESS = [
@@ -245,3 +247,360 @@ export const NOTES_TEST = [
   "Rappel : exposé à rendre le 18/05, max. 5 pages, avec une bibliographie d'au moins 3 sources.",
   "Formules à connaître : aire du disque = pi x r x r ; périmètre = 2 x pi x r.",
 ];
+
+/* Leçons ajoutées pour passer ces quatre parcours à 12 leçons ---------- */
+
+/**
+ * Contenus `track-<parcours>-<n>` des leçons 6 à 12 des quatre premiers
+ * parcours (les leçons 1 à 5 gardent leurs anciens contenus).
+ */
+export const MORE_TRACK_TEXTS = {
+  /* Secrétariat et courriers */
+  "track-secretariat-6": {
+    list: [
+      "agenda",
+      "dossier",
+      "courrier",
+      "classeur",
+      "tampon",
+      "signature",
+      "parapheur",
+      "archives",
+      "photocopie",
+      "imprimante",
+      "standard",
+      "rendez-vous",
+      "accusé de réception",
+      "pièce jointe",
+    ],
+  },
+  "track-secretariat-7": {
+    list: [
+      "Madame,",
+      "Monsieur,",
+      "Madame, Monsieur,",
+      "Monsieur le Directeur,",
+      "Madame la Présidente,",
+      "Chers collègues,",
+      "Bonjour à tous,",
+      "Suite à votre courrier,",
+      "Comme convenu,",
+      "Par la présente,",
+      "Je vous informe que",
+      "J'ai l'honneur de",
+      "Nous avons bien reçu",
+    ],
+  },
+  "track-secretariat-8": {
+    texts: [
+      "Note de service numéro 12 : à compter du lundi 6 avril, les bureaux ouvriront à 7 h 30 et fermeront à 16 h 30.",
+      "Note à l'attention de tout le personnel : la cantine sera fermée vendredi pour travaux. Merci de prendre vos dispositions.",
+      "Il est rappelé à chacun que les demandes de congé doivent être déposées au secrétariat au moins quinze jours à l'avance.",
+      "La direction informe le personnel qu'une formation aux logiciels de bureau aura lieu du 12 au 14 mai, salle de conférence.",
+      "Les badges d'accès seront renouvelés la semaine prochaine. Merci de passer au secrétariat avec une photo d'identité.",
+    ],
+  },
+  "track-secretariat-9": {
+    texts: [
+      "Vous êtes convié à l'assemblée générale qui se tiendra le samedi 20 juin à 10 heures, à la Maison des jeunes de Rufisque.",
+      "Ordre du jour : rapport moral, rapport financier, renouvellement du bureau et questions diverses.",
+      "Le conseil d'administration se réunira le jeudi 4 mars à 15 heures. Votre présence est vivement souhaitée.",
+      "Nous avons le plaisir de vous inviter à la cérémonie de remise des diplômes, le 30 juillet à 17 heures.",
+      "Merci de confirmer votre participation avant le 15 mai auprès du secrétariat, au poste 214.",
+    ],
+  },
+  "track-secretariat-10": {
+    texts: [
+      "Message pour M. Sarr : Mme Diop a appelé à 10 h 15. Elle rappellera cet après-midi au sujet du contrat.",
+      "Appel de la banque : le rendez-vous de jeudi est avancé à mercredi, même heure. Rappeler au 33 889 10 20.",
+      "M. Faye souhaite recevoir le devis avant vendredi. Son numéro : 77 640 18 32.",
+      "Pendant votre absence, le transporteur est passé déposer deux colis. Ils sont rangés au secrétariat.",
+      "Mme Kane demande un rendez-vous la semaine prochaine, de préférence le matin. Urgent.",
+    ],
+  },
+  "track-secretariat-11": {
+    texts: [
+      "Rapport d'activité du premier trimestre. Le service a traité 1 240 courriers, organisé 18 réunions et accueilli 3 stagiaires.",
+      "Les délais de réponse aux courriers sont passés de 10 à 6 jours en moyenne, grâce au nouveau logiciel de suivi.",
+      "Difficultés rencontrées : pannes répétées de l'imprimante et manque de classeurs pour l'archivage.",
+      "Propositions : acheter une imprimante réseau, numériser les archives de 2020 à 2024 et former deux agents.",
+    ],
+  },
+  "track-secretariat-12": {
+    texts: [
+      "Madame, Monsieur, titulaire d'un BTS en secrétariat de direction, je me permets de vous proposer ma candidature au poste d'assistante.",
+      "Au cours de mon stage de six mois, j'ai géré l'agenda du directeur, rédigé les courriers et organisé les réunions du service.",
+      "Rigoureuse et discrète, je maîtrise les logiciels de bureau et je tape plus de 40 mots par minute sans regarder le clavier.",
+      "Je serais heureuse de vous rencontrer pour vous présenter ma motivation lors d'un entretien.",
+    ],
+  },
+
+  /* Saisie de données et chiffres */
+  "track-saisie-6": {
+    list: [
+      "147",
+      "258",
+      "369",
+      "1 024",
+      "2 048",
+      "4 096",
+      "7 410",
+      "8 520",
+      "9 630",
+      "10 000",
+      "33 333",
+      "45 678",
+      "90 817",
+      "123 456",
+      "999 999",
+    ],
+  },
+  "track-saisie-7": {
+    list: [
+      "Ndiaye",
+      "Diop",
+      "Fall",
+      "Sow",
+      "Ba",
+      "Gueye",
+      "Diallo",
+      "Faye",
+      "Mbaye",
+      "Sarr",
+      "Cissé",
+      "Thiam",
+      "Camara",
+      "Touré",
+    ],
+  },
+  "track-saisie-8": {
+    texts: [
+      "Adresse : villa 214, cité Keur Gorgui, Dakar. Boîte postale : BP 4521.",
+      "Courriel : contact@sahel-bureautique.sn ; site : www.sahel-bureautique.sn.",
+      "Siège : 45, avenue Lamine Gueye, 3e étage, porte 12, Dakar Plateau.",
+      "Agence de Ziguinchor : quartier Boucotte, rue 7, à côté de la pharmacie.",
+      "Livrer chez M. Mamadou Thiam, HLM Grand Yoff, villa 88, tél. 78 301 22 47.",
+    ],
+  },
+  "track-saisie-9": {
+    texts: [
+      "Inventaire du 31/03 : 48 rames de papier, 12 classeurs, 6 cartouches noires et 3 cartouches couleur.",
+      "Entrée en stock : 250 sacs de ciment, lot LOT-12B, reçus le 04/04/2026 à 10:45.",
+      "Sortie de stock : 18 cartons d'eau minérale pour le séminaire du 07/04/2026.",
+      "Stock minimal atteint pour l'article ART-3305 : il reste 5 unités sur 40.",
+      "Un écart est constaté : 2 claviers manquants entre le stock théorique et le stock réel.",
+    ],
+  },
+  "track-saisie-10": {
+    texts: [
+      "Bon de commande BC-55/2026 : 20 stylos à 150 FCFA, 10 cahiers à 500 FCFA et 5 agrafeuses à 2 750 FCFA.",
+      "Fournisseur : Librairie Clairafrique ; livraison souhaitée le 15/05/2026 avant 12:00.",
+      "Commande CMD-8102 : 3 ventilateurs à 27 500 FCFA pièce, soit 82 500 FCFA.",
+      "Conditions de paiement : 50 % à la commande, le solde à la livraison.",
+      "Annule et remplace la commande CMD-8099 du 02/05/2026.",
+    ],
+  },
+  "track-saisie-11": {
+    texts: [
+      "Ventes de janvier : 1 245 600 FCFA ; février : 1 108 250 FCFA ; mars : 1 389 900 FCFA.",
+      "Agence de Dakar : 412 ventes ; Thiès : 187 ; Saint-Louis : 96 ; Kaolack : 143.",
+      "Produit le plus vendu : riz parfumé 5 kg, 1 320 unités, soit 13,4 % du chiffre d'affaires.",
+      "Total du trimestre : 3 743 750 FCFA, en hausse de 8,5 % par rapport à l'an dernier.",
+    ],
+  },
+  "track-saisie-12": {
+    texts: [
+      "Relevé du compte 0123 4567 8901 du 01/04 au 30/04/2026. Solde initial : 452 300 FCFA.",
+      "05/04 : virement reçu, salaire d'avril, + 385 000 FCFA. 07/04 : retrait au guichet, - 50 000 FCFA.",
+      "12/04 : paiement Wave, facture d'électricité, - 23 450 FCFA. 18/04 : frais de tenue de compte, - 1 500 FCFA.",
+      "Solde final au 30/04/2026 : 762 350 FCFA. Aucun incident de paiement ce mois-ci.",
+    ],
+  },
+
+  /* Programmeur */
+  "track-code-6": {
+    list: [
+      "const",
+      "let",
+      "if",
+      "else",
+      "for",
+      "while",
+      "return",
+      "function",
+      "class",
+      "import",
+      "export",
+      "async",
+      "await",
+      "true",
+      "false",
+      "null",
+      "new",
+      "this",
+    ],
+  },
+  "track-code-7": {
+    list: [
+      "prixTotal",
+      "nomClient",
+      "listeEleves",
+      "estConnecte",
+      "date_creation",
+      "nombre_max",
+      "MAX_TAILLE",
+      "API_URL",
+      "getUser()",
+      "setNom(nom)",
+      "user.id",
+      "items.length",
+      "data[0].nom",
+    ],
+  },
+  "track-code-8": {
+    list: [
+      "a === b",
+      "a !== b",
+      "x > 0",
+      "x < 100",
+      "n % 2 === 0",
+      "a ?? b",
+      "user?.nom",
+      "i += 2",
+      "total -= remise",
+      "[...liste]",
+      "{ ...objet }",
+      "(a, b) => a + b",
+      "!estVide",
+    ],
+  },
+  "track-code-9": {
+    texts: [
+      "def saluer(nom): return 'Bonjour ' + nom",
+      "moyenne = sum(notes) / len(notes)",
+      "carres = [i * i for i in range(10)]",
+      "if solde < 0: print('Compte à découvert')",
+      "eleves = {'Fatou': 15, 'Moussa': 13}",
+      "donnees = json.loads(texte)",
+    ],
+  },
+  "track-code-10": {
+    texts: [
+      "cd projets/boutique && npm install",
+      "git status",
+      "git add . && git commit -m 'Ajoute la page panier'",
+      "git checkout -b correction-paiement",
+      "git push origin main",
+      "mkdir images && ls -la",
+      "npm run build",
+    ],
+  },
+  "track-code-11": {
+    texts: [
+      '{ "id": 42, "nom": "Fatou Sarr", "ville": "Dakar", "actif": true }',
+      '{ "produits": [{ "nom": "stylo", "prix": 250 }, { "nom": "cahier", "prix": 500 }] }',
+      "const reponse = await fetch('/api/clients?ville=Dakar');",
+      "const clients = await reponse.json();",
+      "fetch('/api/commandes', { method: 'POST', body: JSON.stringify(commande) });",
+    ],
+  },
+  "track-code-12": {
+    texts: [
+      "function estMajeur(age) { return age >= 18; }",
+      "function total(panier) { return panier.reduce((s, p) => s + p.prix * p.qte, 0); }",
+      "async function chargerProfil(id) { const res = await fetch('/api/profils/' + id); return res.json(); }",
+      "class Compte { constructor(solde) { this.solde = solde; } }",
+    ],
+  },
+
+  /* Études et prise de notes */
+  "track-etudes-6": {
+    list: [
+      "=",
+      "+",
+      "-",
+      "->",
+      "<-",
+      "=>",
+      "x2",
+      "1)",
+      "2)",
+      "a)",
+      "b)",
+      "NB :",
+      "Ex. :",
+      "Déf. :",
+    ],
+  },
+  "track-etudes-7": {
+    list: [
+      "donc",
+      "car",
+      "mais",
+      "ainsi",
+      "cependant",
+      "en effet",
+      "de plus",
+      "par contre",
+      "en revanche",
+      "par exemple",
+      "en conclusion",
+      "tout d'abord",
+      "ensuite",
+      "enfin",
+    ],
+  },
+  "track-etudes-8": {
+    list: [
+      "atome",
+      "molécule",
+      "cellule",
+      "énergie",
+      "vitesse",
+      "masse",
+      "volume",
+      "hypothèse",
+      "expérience",
+      "résultat",
+      "équation",
+      "fraction",
+      "pourcentage",
+      "théorème",
+    ],
+  },
+  "track-etudes-9": {
+    texts: [
+      "La cellule est l'unité de base de tout être vivant. Elle contient un noyau, du cytoplasme et une membrane.",
+      "Le climat du Sénégal est de type tropical, avec une saison sèche et une saison des pluies de juin à octobre.",
+      "Une phrase complexe contient plusieurs verbes conjugués, donc plusieurs propositions.",
+      "L'empire du Mali atteint son apogée au XIVe siècle sous le règne de Kankou Moussa.",
+      "Le professeur insiste : une source doit toujours être citée, avec l'auteur, le titre et la date.",
+    ],
+  },
+  "track-etudes-10": {
+    texts: [
+      "Vitesse moyenne : v = d / t. Exemple : 120 km en 2 h, donc v = 60 km/h.",
+      "Théorème de Pythagore : dans un triangle rectangle, a x a + b x b = c x c.",
+      "Masse volumique : rho = m / V, exprimée en kg/m3 ou en g/cm3.",
+      "Pourcentage : 15 % de 2 000 = 2 000 x 15 / 100 = 300.",
+      "Loi d'Ohm : U = R x I, avec U en volts, R en ohms et I en ampères.",
+    ],
+  },
+  "track-etudes-11": {
+    texts: [
+      "Sujet : l'école doit-elle préparer au métier ? Introduction : amorce, problématique, annonce du plan.",
+      "I. L'école donne des savoirs utiles au travail : lire, écrire, compter, raisonner.",
+      "II. Mais elle forme aussi des citoyens et des esprits libres, pas seulement des travailleurs.",
+      "III. Une école idéale relie les deux : savoirs de base, projets concrets et ouverture sur le monde.",
+      "Conclusion : bilan de la réflexion et ouverture sur la formation tout au long de la vie.",
+    ],
+  },
+  "track-etudes-12": {
+    texts: [
+      "Fiche de révision, SVT, chap. 2 : la digestion. Bouche -> estomac -> intestin grêle -> gros intestin.",
+      "Retenir : les enzymes découpent les aliments en nutriments, absorbés dans l'intestin grêle.",
+      "Dates clés à revoir : 1444, 1815, 1848, 1960. Pour chacune, noter un fait et une conséquence.",
+      "Méthode : relire la fiche 3 fois, se faire interroger, puis refaire les exercices du manuel p. 87.",
+    ],
+  },
+} as const satisfies Record<string, LessonContent>;

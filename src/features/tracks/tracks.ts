@@ -70,6 +70,12 @@ interface Step {
   list?: boolean;
   length: number;
   targetWpm: number;
+  /**
+   * Numéro de la leçon dans son identifiant (`metier-<parcours>-<n>`), s'il
+   * diffère de sa place : les leçons ajoutées après coup gardent ainsi les
+   * progrès déjà enregistrés sous les anciens numéros.
+   */
+  n?: number;
 }
 
 function track(
@@ -78,6 +84,10 @@ function track(
   steps: readonly Step[],
   exam: Omit<Step, "stage" | "length" | "list"> & { minWpm: number },
 ): Track {
+  // Rangées par étape ; l'ordre d'écriture est gardé dans chaque étape.
+  const ordered = [1, 2, 3].flatMap((stage) =>
+    steps.filter((step) => step.stage === stage),
+  );
   const lesson = (step: Omit<Step, "stage">, n: number): Lesson => ({
     id: `${TRACKS_PREFIX}-${id}-${String(n)}`,
     name: step.name,
@@ -89,11 +99,11 @@ function track(
     targetWpm: step.targetWpm,
     content: step.content,
   });
-  const lessons = steps.map((s, i) => lesson(s, i + 1));
+  const lessons = ordered.map((s, i) => lesson(s, s.n ?? i + 1));
   const final: Lesson = {
     ...lesson(
       { ...exam, length: exam.minWpm * EXAM_MINUTES },
-      steps.length + 1,
+      exam.n ?? steps.length + 1,
     ),
     kind: "test",
     minWpm: exam.minWpm,
@@ -102,7 +112,7 @@ function track(
   const stages = ([1, 2, 3] as const)
     .map((stage) => ({
       id: stage,
-      lessons: lessons.filter((_, i) => steps[i]?.stage === stage),
+      lessons: lessons.filter((_, i) => ordered[i]?.stage === stage),
     }))
     .filter((stage) => stage.lessons.length > 0);
   return {
@@ -175,6 +185,7 @@ export const TRACKS: readonly Track[] = [
         content: "track-politeness",
         length: 40,
         targetWpm: 25,
+        n: 1,
       },
       {
         name: {
@@ -185,6 +196,7 @@ export const TRACKS: readonly Track[] = [
         content: "track-headers",
         length: 40,
         targetWpm: 25,
+        n: 2,
       },
       {
         name: { fr: "Courriels professionnels", en: "Business emails" },
@@ -192,6 +204,7 @@ export const TRACKS: readonly Track[] = [
         content: "track-emails",
         length: 45,
         targetWpm: 28,
+        n: 3,
       },
       {
         name: { fr: "Compte rendu de réunion", en: "Meeting minutes" },
@@ -199,6 +212,68 @@ export const TRACKS: readonly Track[] = [
         content: "track-minutes",
         length: 50,
         targetWpm: 28,
+        n: 4,
+      },
+      {
+        name: { fr: "Vocabulaire du bureau", en: "Office vocabulary" },
+        stage: 1,
+        content: "track-secretariat-6",
+        list: true,
+        length: 25,
+        targetWpm: 22,
+        n: 6,
+      },
+      {
+        name: { fr: "Débuts de lettre", en: "Letter openings" },
+        stage: 1,
+        content: "track-secretariat-7",
+        list: true,
+        length: 25,
+        targetWpm: 22,
+        n: 7,
+      },
+      {
+        name: { fr: "Notes de service", en: "Internal memos" },
+        stage: 2,
+        content: "track-secretariat-8",
+        length: 45,
+        targetWpm: 28,
+        n: 8,
+      },
+      {
+        name: {
+          fr: "Convocations et invitations",
+          en: "Notices and invitations",
+        },
+        stage: 2,
+        content: "track-secretariat-9",
+        length: 45,
+        targetWpm: 28,
+        n: 9,
+      },
+      {
+        name: { fr: "Messages téléphoniques", en: "Phone messages" },
+        stage: 2,
+        content: "track-secretariat-10",
+        length: 40,
+        targetWpm: 28,
+        n: 10,
+      },
+      {
+        name: { fr: "Rapport d'activité", en: "Activity report" },
+        stage: 3,
+        content: "track-secretariat-11",
+        length: 55,
+        targetWpm: 30,
+        n: 11,
+      },
+      {
+        name: { fr: "Lettre de motivation", en: "Cover letter" },
+        stage: 3,
+        content: "track-secretariat-12",
+        length: 55,
+        targetWpm: 30,
+        n: 12,
       },
     ],
     {
@@ -208,6 +283,7 @@ export const TRACKS: readonly Track[] = [
       },
       content: "track-letter",
       targetWpm: 30,
+      n: 5,
       minWpm: 25,
     },
   ),
@@ -233,6 +309,7 @@ export const TRACKS: readonly Track[] = [
         list: true,
         length: 25,
         targetWpm: 18,
+        n: 1,
       },
       {
         name: {
@@ -243,6 +320,7 @@ export const TRACKS: readonly Track[] = [
         content: "track-dates",
         length: 35,
         targetWpm: 20,
+        n: 2,
       },
       {
         name: { fr: "Références et codes", en: "References and codes" },
@@ -251,6 +329,7 @@ export const TRACKS: readonly Track[] = [
         list: true,
         length: 20,
         targetWpm: 16,
+        n: 3,
       },
       {
         name: { fr: "Fiches clients", en: "Customer records" },
@@ -258,12 +337,72 @@ export const TRACKS: readonly Track[] = [
         content: "track-records",
         length: 40,
         targetWpm: 22,
+        n: 4,
+      },
+      {
+        name: { fr: "Grands nombres", en: "Big numbers" },
+        stage: 1,
+        content: "track-saisie-6",
+        list: true,
+        length: 25,
+        targetWpm: 18,
+        n: 6,
+      },
+      {
+        name: { fr: "Noms de famille", en: "Family names" },
+        stage: 1,
+        content: "track-saisie-7",
+        list: true,
+        length: 25,
+        targetWpm: 20,
+        n: 7,
+      },
+      {
+        name: { fr: "Adresses et coordonnées", en: "Addresses and contacts" },
+        stage: 2,
+        content: "track-saisie-8",
+        length: 35,
+        targetWpm: 20,
+        n: 8,
+      },
+      {
+        name: { fr: "Stocks et inventaire", en: "Stock and inventory" },
+        stage: 2,
+        content: "track-saisie-9",
+        length: 35,
+        targetWpm: 20,
+        n: 9,
+      },
+      {
+        name: { fr: "Bons de commande", en: "Purchase orders" },
+        stage: 2,
+        content: "track-saisie-10",
+        length: 35,
+        targetWpm: 20,
+        n: 10,
+      },
+      {
+        name: { fr: "Tableau des ventes", en: "Sales figures" },
+        stage: 3,
+        content: "track-saisie-11",
+        length: 40,
+        targetWpm: 22,
+        n: 11,
+      },
+      {
+        name: { fr: "Relevé bancaire", en: "Bank statement" },
+        stage: 3,
+        content: "track-saisie-12",
+        length: 40,
+        targetWpm: 22,
+        n: 12,
       },
     ],
     {
       name: { fr: "Examen : facture", en: "Exam: invoice" },
       content: "track-invoice",
       targetWpm: 25,
+      n: 5,
       minWpm: 20,
     },
   ),
@@ -286,6 +425,7 @@ export const TRACKS: readonly Track[] = [
         list: true,
         length: 25,
         targetWpm: 15,
+        n: 1,
       },
       {
         name: { fr: "JavaScript", en: "JavaScript" },
@@ -293,6 +433,7 @@ export const TRACKS: readonly Track[] = [
         content: "track-js",
         length: 35,
         targetWpm: 18,
+        n: 2,
       },
       {
         name: { fr: "HTML et CSS", en: "HTML and CSS" },
@@ -300,6 +441,7 @@ export const TRACKS: readonly Track[] = [
         content: "track-web",
         length: 30,
         targetWpm: 18,
+        n: 3,
       },
       {
         name: { fr: "Requêtes SQL", en: "SQL queries" },
@@ -307,12 +449,73 @@ export const TRACKS: readonly Track[] = [
         content: "track-sql",
         length: 35,
         targetWpm: 20,
+        n: 4,
+      },
+      {
+        name: { fr: "Mots-clés", en: "Keywords" },
+        stage: 1,
+        content: "track-code-6",
+        list: true,
+        length: 25,
+        targetWpm: 16,
+        n: 6,
+      },
+      {
+        name: { fr: "Noms de variables", en: "Variable names" },
+        stage: 1,
+        content: "track-code-7",
+        list: true,
+        length: 20,
+        targetWpm: 15,
+        n: 7,
+      },
+      {
+        name: { fr: "Opérateurs", en: "Operators" },
+        stage: 1,
+        content: "track-code-8",
+        list: true,
+        length: 20,
+        targetWpm: 15,
+        n: 8,
+      },
+      {
+        name: { fr: "Python", en: "Python" },
+        stage: 2,
+        content: "track-code-9",
+        length: 30,
+        targetWpm: 18,
+        n: 9,
+      },
+      {
+        name: { fr: "Terminal et Git", en: "Terminal and Git" },
+        stage: 2,
+        content: "track-code-10",
+        length: 30,
+        targetWpm: 18,
+        n: 10,
+      },
+      {
+        name: { fr: "JSON et API", en: "JSON and APIs" },
+        stage: 3,
+        content: "track-code-11",
+        length: 35,
+        targetWpm: 20,
+        n: 11,
+      },
+      {
+        name: { fr: "Fonctions complètes", en: "Full functions" },
+        stage: 3,
+        content: "track-code-12",
+        length: 35,
+        targetWpm: 20,
+        n: 12,
       },
     ],
     {
       name: { fr: "Examen : code", en: "Exam: code" },
       content: "track-code-test",
       targetWpm: 22,
+      n: 5,
       minWpm: 18,
     },
   ),
@@ -335,6 +538,7 @@ export const TRACKS: readonly Track[] = [
         list: true,
         length: 25,
         targetWpm: 20,
+        n: 1,
       },
       {
         name: { fr: "Définitions de cours", en: "Course definitions" },
@@ -342,6 +546,7 @@ export const TRACKS: readonly Track[] = [
         content: "track-definitions",
         length: 45,
         targetWpm: 28,
+        n: 2,
       },
       {
         name: { fr: "Résumés et idées clés", en: "Summaries and key ideas" },
@@ -349,6 +554,7 @@ export const TRACKS: readonly Track[] = [
         content: "track-summaries",
         length: 45,
         targetWpm: 28,
+        n: 3,
       },
       {
         name: { fr: "Références de livres", en: "Book references" },
@@ -356,12 +562,76 @@ export const TRACKS: readonly Track[] = [
         content: "track-references",
         length: 40,
         targetWpm: 24,
+        n: 4,
+      },
+      {
+        name: { fr: "Symboles de notes", en: "Note symbols" },
+        stage: 1,
+        content: "track-etudes-6",
+        list: true,
+        length: 20,
+        targetWpm: 18,
+        n: 6,
+      },
+      {
+        name: { fr: "Mots de liaison", en: "Linking words" },
+        stage: 1,
+        content: "track-etudes-7",
+        list: true,
+        length: 25,
+        targetWpm: 22,
+        n: 7,
+      },
+      {
+        name: { fr: "Vocabulaire scientifique", en: "Science vocabulary" },
+        stage: 1,
+        content: "track-etudes-8",
+        list: true,
+        length: 25,
+        targetWpm: 22,
+        n: 8,
+      },
+      {
+        name: { fr: "Notes en cours", en: "Notes in class" },
+        stage: 2,
+        content: "track-etudes-9",
+        length: 45,
+        targetWpm: 28,
+        n: 9,
+      },
+      {
+        name: {
+          fr: "Formules de maths et physique",
+          en: "Maths and physics formulas",
+        },
+        stage: 2,
+        content: "track-etudes-10",
+        length: 40,
+        targetWpm: 24,
+        n: 10,
+      },
+      {
+        name: { fr: "Plan de dissertation", en: "Essay outline" },
+        stage: 3,
+        content: "track-etudes-11",
+        length: 50,
+        targetWpm: 28,
+        n: 11,
+      },
+      {
+        name: { fr: "Fiche de révision", en: "Revision sheet" },
+        stage: 3,
+        content: "track-etudes-12",
+        length: 50,
+        targetWpm: 28,
+        n: 12,
       },
     ],
     {
       name: { fr: "Examen : prise de notes", en: "Exam: note-taking" },
       content: "track-notes",
       targetWpm: 32,
+      n: 5,
       minWpm: 25,
     },
   ),
@@ -628,7 +898,9 @@ export function trackSummary(track: Track, progress: LessonProgress) {
     passed,
     stars,
     total: track.lessons.length,
-    certified: passed === track.lessons.length,
+    // L'examen réussi suffit : il n'ouvre qu'après toutes les leçons, et un
+    // certificat obtenu reste valable quand le parcours gagne des leçons.
+    certified: progress[track.lessons.at(-1)?.id ?? ""]?.passed === true,
   };
 }
 

@@ -29,6 +29,7 @@ import {
   SUMMARIES,
   REFERENCES,
   NOTES_TEST,
+  MORE_TRACK_TEXTS,
 } from "./trackTexts";
 import { CAREER_CONTENT } from "./careerTexts";
 
@@ -1250,6 +1251,7 @@ const CONTENT = {
   "track-summaries": { texts: SUMMARIES },
   "track-references": { texts: REFERENCES },
   "track-notes": { texts: NOTES_TEST },
+  ...MORE_TRACK_TEXTS,
   ...CAREER_CONTENT,
 } as const satisfies Readonly<Record<string, LessonContent>>;
 
