@@ -11,6 +11,7 @@ import {
   questTotals,
 } from "./badges";
 import { questsFor, type RewardsState } from "./rewards";
+import { TRACKS } from "../tracks/tracks";
 
 const day = (met: boolean, ms = 0) => ({ ms: { a: ms }, met });
 
@@ -47,7 +48,7 @@ describe("badges", () => {
     const [first] = chapters;
     const last = first?.lessons.at(-1);
     if (!first || !last) throw new Error("catalogue vide");
-    expect(BADGES.filter((b) => b.category === "legends")).toHaveLength(
+    expect(BADGES.filter((b) => b.metric.startsWith("legend:"))).toHaveLength(
       chapters.length,
     );
     const stat = { passed: true, bestWpm: 30, bestAcc: 100, stars: 3 };
@@ -59,6 +60,35 @@ describe("badges", () => {
         `legend-${first.id}`,
       ),
     ).toBe(true);
+  });
+
+  it("a des badges mythiques au sommet des échelles", () => {
+    const mythic = BADGES.filter((b) => b.rarity === "mythic");
+    expect(mythic.length).toBeGreaterThanOrEqual(8);
+    expect(BADGES.length).toBeGreaterThanOrEqual(110);
+  });
+
+  it("récompense les certificats de parcours métiers", () => {
+    const [track] = TRACKS;
+    const exam = track?.lessons.at(-1);
+    if (!track || !exam) throw new Error("parcours manquant");
+    const stat = { passed: true, bestWpm: 30, bestAcc: 97, stars: 2 };
+    const got = earned(data({ lessons: { [exam.id]: stat } }));
+    expect(got.has(`track-${track.id}`)).toBe(true);
+    expect(got.has("tracks-1")).toBe(true);
+    expect(got.has("tracks-3")).toBe(false);
+  });
+
+  it("compte les jours d'entraînement", () => {
+    const days: DailyState["days"] = {};
+    for (let i = 1; i <= 7; i++)
+      days[`2026-11-0${String(i)}`] = day(false, 60_000);
+    days["2026-11-08"] = day(false, 0);
+    const got = earned(
+      data({ daily: { goalMinutes: DEFAULT_GOAL, goalUpdatedAt: 0, days } }),
+    );
+    expect(got.has("days-7")).toBe(true);
+    expect(got.has("days-30")).toBe(false);
   });
 
   it("trouve la plus longue série, même ancienne", () => {

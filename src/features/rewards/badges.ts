@@ -1,5 +1,6 @@
 import { dayMs, type DailyState } from "../goals/daily";
 import { chapters, lessons } from "../lessons/catalog";
+import { TRACKS } from "../tracks/tracks";
 import type { Locale, Text } from "../../shared/i18n";
 import type { UserData } from "../sync/userData";
 import { questProgress, totalXp, type RewardsState } from "./rewards";
@@ -12,6 +13,7 @@ import { questProgress, totalXp, type RewardsState } from "./rewards";
 
 export type BadgeCategory =
   | "chapters"
+  | "tracks"
   | "legends"
   | "streak"
   | "quests"
@@ -23,7 +25,18 @@ export type BadgeCategory =
   | "time";
 
 /** Du plus courant au plus rare : forme et métal de la médaille. */
-export type Rarity = "bronze" | "silver" | "gold" | "diamond" | "legendary";
+export type Rarity =
+  "bronze" | "silver" | "gold" | "diamond" | "legendary" | "mythic";
+
+/** Raretés, de la plus haute à la plus courante. */
+export const RARITY_ORDER: readonly Rarity[] = [
+  "mythic",
+  "legendary",
+  "diamond",
+  "gold",
+  "silver",
+  "bronze",
+];
 
 export const RARITY_NAMES: Readonly<Record<Rarity, Text>> = {
   bronze: { fr: "Bronze", en: "Bronze" },
@@ -31,6 +44,7 @@ export const RARITY_NAMES: Readonly<Record<Rarity, Text>> = {
   gold: { fr: "Or", en: "Gold" },
   diamond: { fr: "Diamant", en: "Diamond" },
   legendary: { fr: "Légendaire", en: "Legendary" },
+  mythic: { fr: "Mythique", en: "Mythic" },
 };
 
 /** Grandeur mesurée pour un badge. */
@@ -44,6 +58,10 @@ type Metric =
   | "speed"
   | "flawless"
   | "hours"
+  | "days"
+  | "legends"
+  | "tracks"
+  | `track:${string}`
   | `chapter:${string}`
   | `legend:${string}`;
 
@@ -60,6 +78,7 @@ export interface Badge {
 
 export const CATEGORIES: readonly { id: BadgeCategory; title: Text }[] = [
   { id: "chapters", title: { fr: "Chapitres", en: "Chapters" } },
+  { id: "tracks", title: { fr: "Parcours métiers", en: "Career tracks" } },
   { id: "legends", title: { fr: "Légendes", en: "Legends" } },
   { id: "streak", title: { fr: "Séries", en: "Streaks" } },
   { id: "quests", title: { fr: "Quêtes", en: "Quests" } },
@@ -147,6 +166,70 @@ export const BADGES: readonly Badge[] = [
     target: 1,
   })),
   ...ladder(
+    "legends",
+    "legends",
+    (n) =>
+      n === chapters.length
+        ? {
+            fr: "Réussis tous les défis légendaires",
+            en: "Complete every legendary challenge",
+          }
+        : {
+            fr: `Réussis ${String(n)} défis légendaires`,
+            en: `Complete ${String(n)} legendary challenges`,
+          },
+    [
+      [5, { fr: "Légende montante", en: "Rising legend" }, "diamond"],
+      [
+        chapters.length,
+        { fr: "Légende absolue", en: "Absolute legend" },
+        "mythic",
+      ],
+    ],
+  ),
+  // Parcours métiers : un badge par certificat de parcours.
+  ...TRACKS.map((track): Badge => ({
+    id: `track-${track.id}`,
+    category: "tracks",
+    name: track.title,
+    description: {
+      fr: "Réussis l'examen du parcours",
+      en: "Pass the track exam",
+    },
+    rarity: "gold",
+    metric: `track:${track.id}`,
+    target: 1,
+  })),
+  ...ladder(
+    "tracks",
+    "tracks",
+    (n) =>
+      n === TRACKS.length
+        ? {
+            fr: "Obtiens le certificat de tous les parcours",
+            en: "Get the certificate of every track",
+          }
+        : n === 1
+          ? {
+              fr: "Obtiens un certificat de parcours",
+              en: "Get a track certificate",
+            }
+          : {
+              fr: `Obtiens ${String(n)} certificats de parcours`,
+              en: `Get ${String(n)} track certificates`,
+            },
+    [
+      [1, { fr: "Premier métier", en: "First career" }, "silver"],
+      [3, { fr: "Polyvalent", en: "All-rounder" }, "diamond"],
+      [5, { fr: "Touche-à-tout", en: "Jack of all trades" }, "legendary"],
+      [
+        TRACKS.length,
+        { fr: "Toutes les carrières", en: "Every career" },
+        "mythic",
+      ],
+    ],
+  ),
+  ...ladder(
     "streak",
     "streak",
     (n) => ({
@@ -161,6 +244,7 @@ export const BADGES: readonly Badge[] = [
       [50, { fr: "Inarrêtable", en: "Unstoppable" }, "gold"],
       [100, { fr: "Centenaire", en: "Centurion" }, "diamond"],
       [365, { fr: "Une année entière", en: "A whole year" }, "legendary"],
+      [1000, { fr: "Flamme éternelle", en: "Eternal flame" }, "mythic"],
     ],
   ),
   ...ladder(
@@ -179,6 +263,7 @@ export const BADGES: readonly Badge[] = [
       [50, { fr: "Chasseur de quêtes", en: "Quest hunter" }, "silver"],
       [150, { fr: "Héros des quêtes", en: "Quest hero" }, "gold"],
       [500, { fr: "Légende des quêtes", en: "Quest legend" }, "diamond"],
+      [1000, { fr: "Mythe des quêtes", en: "Quest myth" }, "mythic"],
     ],
   ),
   ...ladder(
@@ -217,6 +302,7 @@ export const BADGES: readonly Badge[] = [
       [5000, { fr: "Expert", en: "Expert" }, "gold"],
       [10000, { fr: "Maître", en: "Master" }, "diamond"],
       [25000, { fr: "Grand maître", en: "Grandmaster" }, "legendary"],
+      [50000, { fr: "Titan du clavier", en: "Keyboard titan" }, "mythic"],
     ],
   ),
   ...ladder(
@@ -278,8 +364,10 @@ export const BADGES: readonly Badge[] = [
       [40, { fr: "Rapide", en: "Fast" }, "silver"],
       [50, { fr: "Fulgurant", en: "Blazing" }, "silver"],
       [60, { fr: "Éclair", en: "Lightning" }, "gold"],
+      [70, { fr: "Tornade", en: "Tornado" }, "gold"],
       [80, { fr: "Supersonique", en: "Supersonic" }, "diamond"],
       [100, { fr: "Vitesse lumière", en: "Light speed" }, "legendary"],
+      [120, { fr: "Au-delà de la lumière", en: "Beyond light" }, "mythic"],
     ],
   ),
   ...ladder(
@@ -294,6 +382,8 @@ export const BADGES: readonly Badge[] = [
       [10, { fr: "Précis", en: "Precise" }, "silver"],
       [25, { fr: "Chirurgien", en: "Surgeon" }, "gold"],
       [50, { fr: "Infaillible", en: "Infallible" }, "diamond"],
+      [100, { fr: "Perfection", en: "Perfection" }, "legendary"],
+      [250, { fr: "Zéro défaut", en: "Zero defect" }, "mythic"],
     ],
   ),
   ...ladder(
@@ -310,6 +400,29 @@ export const BADGES: readonly Badge[] = [
       [25, { fr: "Endurant", en: "Enduring" }, "gold"],
       [50, { fr: "Marathonien", en: "Marathoner" }, "diamond"],
       [100, { fr: "Ultra-marathonien", en: "Ultramarathoner" }, "legendary"],
+      [250, { fr: "Doigts d'or", en: "Golden fingers" }, "mythic"],
+    ],
+  ),
+  ...ladder(
+    "time",
+    "days",
+    (n) => ({
+      fr: `Entraîne-toi ${String(n)} jours différents`,
+      en: `Practice on ${String(n)} different days`,
+    }),
+    [
+      [
+        7,
+        { fr: "Une semaine de pratique", en: "A week of practice" },
+        "bronze",
+      ],
+      [30, { fr: "Un mois de pratique", en: "A month of practice" }, "silver"],
+      [100, { fr: "Cent jours au clavier", en: "A hundred days" }, "gold"],
+      [
+        365,
+        { fr: "Une année au clavier", en: "A year at the keyboard" },
+        "legendary",
+      ],
     ],
   ),
 ];
@@ -361,7 +474,12 @@ export function questTotals(rewards: RewardsState): {
 export function metricValues(data: UserData): Map<Metric, number> {
   const stats = Object.values(data.lessons);
   let ms = 0;
-  for (const entry of Object.values(data.daily.days)) ms += dayMs(entry);
+  let days = 0;
+  for (const entry of Object.values(data.daily.days)) {
+    const spent = dayMs(entry);
+    ms += spent;
+    if (spent > 0) days++;
+  }
   const { quests, perfectDays } = questTotals(data.rewards);
   const values = new Map<Metric, number>([
     ["streak", longestStreak(data.daily)],
@@ -380,7 +498,18 @@ export function metricValues(data: UserData): Map<Metric, number> {
     ],
     ["flawless", stats.filter((s) => s.passed && s.bestAcc >= 100).length],
     ["hours", Math.floor(ms / 3_600_000)],
+    ["days", days],
   ]);
+  let legends = 0;
+  let certified = 0;
+  for (const track of TRACKS) {
+    // Le certificat s'obtient en réussissant l'examen, dernière leçon.
+    const exam = track.lessons.at(-1);
+    const done = exam && data.lessons[exam.id]?.passed === true ? 1 : 0;
+    values.set(`track:${track.id}`, done);
+    certified += done;
+  }
+  values.set("tracks", certified);
   for (const chapter of chapters) {
     values.set(
       `chapter:${chapter.id}`,
@@ -388,11 +517,11 @@ export function metricValues(data: UserData): Map<Metric, number> {
     );
     // Le défi légendaire est porté par la dernière leçon du chapitre.
     const last = chapter.lessons.at(-1);
-    values.set(
-      `legend:${chapter.id}`,
-      last && data.lessons[last.id]?.legend === true ? 1 : 0,
-    );
+    const legend = last && data.lessons[last.id]?.legend === true ? 1 : 0;
+    values.set(`legend:${chapter.id}`, legend);
+    legends += legend;
   }
+  values.set("legends", legends);
   return values;
 }
 
