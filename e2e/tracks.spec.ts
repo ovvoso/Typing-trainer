@@ -96,6 +96,7 @@ test("les étapes, l'examen, puis le certificat du parcours", async ({
   await page.addInitScript(() => {
     const done = { passed: true, bestWpm: 30, bestAcc: 97, stars: 2 };
     const data: Record<string, unknown> = {};
+    // Certificat obtenu avant l'ajout des leçons 6 à 12 : il reste valable.
     for (let n = 1; n <= 4; n++) data[`metier-secretariat-${String(n)}`] = done;
     data["metier-secretariat-5"] = {
       ...done,
