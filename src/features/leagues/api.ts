@@ -93,3 +93,47 @@ export async function fetchGroup(
     return member ? [member] : [];
   });
 }
+
+/** Résultat final d'une semaine passée (voir `league_results()`). */
+export interface WeekResult {
+  week: string;
+  division: number;
+  rank: number;
+  size: number;
+  xp: number;
+}
+
+function parseResult(row: unknown): WeekResult | null {
+  if (
+    !isRecord(row) ||
+    typeof row.week !== "string" ||
+    !isFiniteNumber(row.division) ||
+    !isFiniteNumber(row.rank) ||
+    !isFiniteNumber(row.size) ||
+    !isFiniteNumber(row.xp)
+  ) {
+    return null;
+  }
+  return {
+    week: row.week,
+    division: row.division,
+    rank: row.rank,
+    size: row.size,
+    xp: row.xp,
+  };
+}
+
+/** Résultats des semaines passées du joueur, de la plus récente à la plus ancienne. */
+export async function fetchResults(
+  client: SupabaseClient,
+): Promise<WeekResult[]> {
+  const result: { data: unknown; error: ServerError | null } =
+    await client.rpc("league_results");
+  if (result.error) fail(result.error);
+  return Array.isArray(result.data)
+    ? result.data.flatMap((row) => {
+        const parsed = parseResult(row);
+        return parsed ? [parsed] : [];
+      })
+    : [];
+}

@@ -25,6 +25,7 @@ import {
   type LeagueMember,
 } from "./leagues";
 import { LeagueShield } from "./LeagueShield";
+import { TrophyCase } from "./TrophyCase";
 import { useLocale, useT, type Locale } from "../../shared/i18n";
 
 /** Classement relu toutes les minutes tant que la page est ouverte. */
@@ -195,6 +196,7 @@ function League({
         />
       )}
       <Standings me={me} members={view.members} userId={userId} now={now} />
+      <TrophyCase />
     </>
   );
 }
